@@ -39,6 +39,10 @@ header small{display:block;color:var(--mut);font-size:13px;margin-top:2px;font-w
 .hm{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .hm:last-child{border-bottom:0}.hm span{font-size:14px;text-transform:capitalize}.hm small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .sec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin:14px 0 4px}
+.cb{display:flex;flex-direction:column;gap:14px;margin-top:6px}.cbt{display:flex;justify-content:space-between;font-size:14px;margin-bottom:7px}.cbt b{font-weight:700}.cbt small{color:var(--mut);font-weight:500;margin-left:4px}
+.cbb{height:10px;border-radius:99px;background:#1c1729;overflow:hidden}.cbb i{display:block;height:100%;border-radius:99px}
+.cbtot{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}.cbtot b{color:var(--tx)}
+.chip{font-size:12px;font-weight:700;color:#34D399;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);border-radius:99px;padding:6px 10px;white-space:nowrap}.chip.neg{color:#F87171;background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35)}
 .btn.danger{background:rgba(248,113,113,.08);border:1px solid var(--out);color:var(--out)}
 .add{display:none!important}
 .mini span{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
@@ -254,22 +258,56 @@ function donut(data,total){
 function vResumen(k){
   const by={};S.movs.forEach(m=>{if(m.t==="out"&&inMonth(m.f,k))by[m.cat]=(by[m.cat]||0)+m.m});
   const arr=Object.entries(by).map(([c,v])=>({c,v})).sort((a,b)=>b.v-a.v);const tot=arr.reduce((s,a)=>s+a.v,0);
-  let h=vSalud(k)+vRitmo(k)+`<div class="card"><h3>¿En qué se fue el dinero?</h3><div class="sub">Egresos por categoría este mes</div>`;
-  h+=tot?`<div class="donut">${donut(arr,tot)}<div class="legend">${arr.map((a,ix)=>`<div><span class="dot" style="background:${COLORS[ix%COLORS.length]}"></span><span>${esc(a.c)}</span><b>${Math.round(a.v/tot*100)}%</b></div>`).join("")}</div></div>`:`<div class="empty">Aún no hay egresos este mes.<br>Toca <b>+</b> para agregar uno.</div>`;
+  let h=vPulso(k)+vSalud(k)+vRitmo(k)+`<div class="card"><h3>¿En qué se fue el dinero?</h3><div class="sub">Egresos por categoría este mes</div>`;
+  h+=tot?`<div class="cb">${arr.map((a,ix)=>`<div class="cbr"><div class="cbt"><span>${ICON[a.c]||"•"} ${esc(a.c)}</span><b>${money(a.v)} <small>${Math.round(a.v/tot*100)}%</small></b></div><div class="cbb"><i style="width:${Math.max(3,a.v/arr[0].v*100)}%;background:${COLORS[ix%COLORS.length]}"></i></div></div>`).join("")}<div class="cbtot">Total gastado <b>${money(tot)}</b></div></div>`:`<div class="empty">Aún no hay egresos este mes.<br>Toca <b>－ Egreso</b> para agregar uno.</div>`;
   h+=`</div>`;
   // barras 6 meses
   const ms=[];for(let x=5;x>=0;x--){const d=new Date(cur.getFullYear(),cur.getMonth()-x,1);ms.push({d,...monthTotals(mk(d))})}
   const mx=Math.max(1,...ms.map(m=>Math.max(m.i,m.o)));
-  const W=320,H=150,bw=16;
-  const bars=ms.map((m,ix)=>{const x=ix*(W/6)+12;const hi=m.i/mx*(H-20),ho=m.o/mx*(H-20);return `<rect x="${x}" y="${H-hi}" width="${bw}" height="${hi}" rx="5" fill="#34D399"/><rect x="${x+bw+4}" y="${H-ho}" width="${bw}" height="${ho}" rx="5" fill="#F87171"/><text x="${x+bw+2}" y="${H+16}" text-anchor="middle" fill="#9C97A8" font-size="10" font-family="Inter">${MESES[m.d.getMonth()].slice(0,3)}</text>`}).join("");
+  const W=320,H=150,T=14,x=ix=>16+ix*(W-32)/5,y=v=>H-(v/mx)*(H-T-6);
+  const path=key=>{const p=ms.map((m,ix)=>[x(ix),y(m[key])]);let d=`M${p[0][0]},${p[0][1]}`;for(let n=1;n<p.length;n++){const [x0,y0]=p[n-1],[x1,y1]=p[n],cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}return d};
+  const area=key=>path(key)+` L${x(5)},${H} L${x(0)},${H} Z`;
+  const dots=(key,c)=>ms.map((m,ix)=>`<circle cx="${x(ix)}" cy="${y(m[key])}" r="${ix===5?4.5:3}" fill="${c}" stroke="#0E0B18" stroke-width="2"/>`).join("");
+  const labs=ms.map((m,ix)=>`<text x="${x(ix)}" y="${H+16}" text-anchor="middle" fill="${ix===5?"#E9E4FF":"#9C97A8"}" font-size="10" font-family="Inter">${MESES[m.d.getMonth()].slice(0,3)}</text>`).join("");
+  const grid=[.25,.5,.75].map(f=>`<line x1="8" x2="${W-8}" y1="${T+(H-T)*f}" y2="${T+(H-T)*f}" stroke="#231d33" stroke-dasharray="3 5"/>`).join("");
   h+=vBalMeses();
-  h+=`<div class="card"><h3>Ingresos vs egresos</h3><div class="sub"><span class="dot" style="background:#34D399"></span> Ingresos &nbsp; <span class="dot" style="background:#F87171"></span> Egresos · últimos 6 meses</div><svg viewBox="0 0 ${W} ${H+22}" width="100%">${bars}</svg></div>`;
+  h+=`<div class="card"><h3>Ingresos vs egresos</h3><div class="sub"><span class="dot" style="background:#34D399"></span> Ingresos &nbsp; <span class="dot" style="background:#F87171"></span> Egresos · últimos 6 meses</div>
+  <svg viewBox="0 0 ${W} ${H+22}" width="100%"><defs><linearGradient id="gi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34D399" stop-opacity=".35"/><stop offset="1" stop-color="#34D399" stop-opacity="0"/></linearGradient><linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F87171" stop-opacity=".28"/><stop offset="1" stop-color="#F87171" stop-opacity="0"/></linearGradient></defs>
+  ${grid}<path d="${area("i")}" fill="url(#gi)"/><path d="${area("o")}" fill="url(#go)"/><path d="${path("i")}" fill="none" stroke="#34D399" stroke-width="2.6" stroke-linecap="round"/><path d="${path("o")}" fill="none" stroke="#F87171" stroke-width="2.6" stroke-linecap="round"/>${dots("i","#34D399")}${dots("o","#F87171")}${labs}</svg>
+  <div class="cbtot">Este mes: <b style="color:#34D399">+${money(ms[5].i)}</b> · <b style="color:#F87171">-${money(ms[5].o)}</b></div></div>`;
   // próximos pagos
   const pend=pagosDelMes(k).filter(p=>!p.paid).slice(0,4);
   h+=`<div class="card"><h3>Próximos pagos</h3><div class="sub">Lo que falta pagar este mes</div>${pend.length?`<div class="list">${pend.map(pagoRow).join("")}</div>`:`<div class="empty">Nada pendiente 🎉</div>`}</div>`;
   // metas
   if(S.metas.length) h+=`<div class="card"><h3>Metas de ahorro</h3><div class="sub">Tu avance</div>${S.metas.map(m=>`<div class="goal"><div class="top"><b>${esc(m.n)}</b><span>${money(m.ab)} de ${money(m.meta)}</span></div><div class="bar"><i style="width:${Math.min(100,m.ab/m.meta*100)}%"></i></div></div>`).join("")}</div>`;
   h+=vHist();return h;
+}
+function vPulso(k){
+  const [Y,M]=k.split("-").map(Number);const td=today();const isCur=td.slice(0,7)===k;
+  const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  let endD=isCur?new Date(+td.slice(0,4),+td.slice(5,7)-1,+td.slice(8,10)):new Date(Y,M,0);
+  let startD=isCur?new Date(endD.getFullYear(),endD.getMonth(),endD.getDate()-29):new Date(Y,M-1,1);
+  const days=[];for(let d=new Date(startD);d<=endD;d.setDate(d.getDate()+1))days.push(fmt(d));
+  if(!S.movs.some(m=>m.f))return "";
+  const s0=days[0];let base=0;const per={};
+  S.movs.forEach(m=>{if(!m.f)return;const v=m.t==="in"?m.m:-m.m;if(m.f<s0)base+=v;else if(m.f<=days[days.length-1])per[m.f]=(per[m.f]||0)+v});
+  const pts=[];let acc=base;days.forEach((d,i)=>{acc+=per[d]||0;pts.push([i,acc,d])});
+  const vals=pts.map(p=>p[1]);let mn=Math.min(0,...vals),mxv=Math.max(...vals);if(mxv===mn)mxv=mn+1;
+  const n=pts.length,W=320,H=150,T=34,x=i=>12+i*(W-24)/Math.max(1,n-1),y=v=>T+(1-(v-mn)/(mxv-mn))*(H-T-8);
+  const line=pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(p[1]).toFixed(1)).join(" ");
+  const area=line+` L${x(n-1).toFixed(1)},${H} L${x(0)},${H} Z`;
+  const lp=pts[n-1],ch=lp[1]-base;
+  const dots=pts.filter(p=>per[p[2]]).map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="2.6" fill="#B9A3FF"/>`).join("");
+  const zero=mn<0?`<line x1="8" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="#F87171" stroke-opacity=".5" stroke-dasharray="4 4"/>`:"";
+  const lab=d=>{const [yy,mm,dd]=d.split("-");return +dd+" "+MESES[+mm-1].slice(0,3)};
+  const ticks=[0,Math.round((n-1)/2),n-1].map(i=>`<text x="${x(i)}" y="${H+15}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" fill="#9C97A8" font-size="10" font-family="Inter">${lab(pts[i][2])}</text>`).join("");
+  const tx=Math.min(Math.max(x(n-1),50),W-50),ty=Math.max(2,y(lp[1])-34);
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h3>Así se mueve tu dinero</h3><div class="sub">${isCur?"Lo que tienes día a día · últimos 30 días":"Lo que tenías día a día ese mes"}</div></div><span class="chip ${ch<0?"neg":""}">${ch<0?"▼":"▲"} ${money(Math.abs(ch))}</span></div>
+  <svg viewBox="0 0 ${W} ${H+20}" width="100%"><defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".55"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient></defs>
+  ${[.33,.66].map(f=>`<line x1="8" x2="${W-8}" y1="${T+(H-T)*f}" y2="${T+(H-T)*f}" stroke="#231d33" stroke-dasharray="3 5"/>`).join("")}${zero}
+  <path d="${area}" fill="url(#gp)"/><path d="${line}" fill="none" stroke="#B9A3FF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${dots}
+  <circle cx="${x(n-1)}" cy="${y(lp[1])}" r="9" fill="#8B5CF6" opacity=".25"/><circle cx="${x(n-1)}" cy="${y(lp[1])}" r="4.5" fill="#fff"/>
+  <rect x="${tx-44}" y="${ty}" width="88" height="20" rx="10" fill="#1d1530" stroke="#8B5CF6"/><text x="${tx}" y="${ty+14}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Inter">${money(lp[1])}</text>${ticks}</svg></div>`;
 }
 function vHist(){
   const ks=[...new Set(S.movs.filter(m=>m.f).map(m=>m.f.slice(0,7)))].sort().reverse();
