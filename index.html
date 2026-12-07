@@ -31,6 +31,16 @@ header small{display:block;color:var(--mut);font-size:13px;margin-top:2px;font-w
 .hero .big{font-size:40px;font-weight:800;letter-spacing:-.03em;margin:8px 0 18px}
 .hero .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .mini{background:rgba(0,0,0,.35);border-radius:18px;padding:14px}
+.acum{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:14px;border-top:1px solid rgba(185,163,255,.18);font-size:13px;color:var(--mut)}
+.acum b{display:block;font-size:17px;color:var(--tx);margin-top:3px}
+.qadd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.qadd button{border:0;border-radius:18px;padding:16px;font-size:16px;font-weight:700;color:#06120c}
+.qadd .qi{background:var(--in)}.qadd .qo{background:var(--out);color:#fff}
+.hm{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.hm:last-child{border-bottom:0}.hm span{font-size:14px;text-transform:capitalize}.hm small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.sec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin:14px 0 4px}
+.btn.danger{background:rgba(248,113,113,.08);border:1px solid var(--out);color:var(--out)}
+.add{display:none!important}
 .mini span{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
 .mini b{display:block;font-size:19px;margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -124,6 +134,10 @@ textarea{width:100%;height:120px;background:var(--card);border:1px solid var(--l
       <div class="mini"><span><i class="dot" style="background:var(--in)"></i>Ingresos</span><b id="hIn" style="color:var(--in)">$0</b></div>
       <div class="mini"><span><i class="dot" style="background:var(--out)"></i>Egresos</span><b id="hOut" style="color:var(--out)">$0</b></div>
     </div>
+    <div class="acum"><div>Traías de meses pasados<b id="hPrev">$0</b></div><div style="text-align:right">Total que tienes<b id="hTot">$0</b></div></div>
+  </section>
+  <div class="qadd"><button class="qi" id="qIn">＋ Ingreso</button><button class="qo" id="qOut">－ Egreso</button></div>
+  <section style="display:none">
   </section>
   <div class="tiles">
     <div class="tile" style="--c:var(--pend)"><span>Por pagar este mes</span><b id="tPend">$0</b></div>
@@ -179,6 +193,8 @@ function init(){
   let bk="nunca";try{bk=localStorage.getItem("mfBk")||"nunca"}catch(e){}
   $("saveSt").textContent=local?"Guardado ✓":"Listo para empezar";
   render();
+  let seen=null;try{seen=localStorage.getItem("mfV2")}catch(e){}
+  if(!seen&&local&&(S.movs.length||S.pagos.length))setTimeout(sheetWipe,600);
 }
 function sheetBackup(){
   const data=JSON.stringify(S);
@@ -186,13 +202,22 @@ function sheetBackup(){
   <div class="sub" style="color:var(--mut);font-size:13px;margin-bottom:14px">Guarda tu respaldo en Notas o en Archivos. Si cambias de celular o se borra la app, lo pegas aquí y recuperas todo.<br><b style="color:var(--pl)">Último respaldo: ${(()=>{try{return localStorage.getItem("mfBk")||"nunca"}catch(e){return "nunca"}})()}</b></div>
   <div class="row2" style="margin-bottom:18px"><button class="btn p" id="cp" style="margin:0">Copiar respaldo</button><button class="btn" id="dl">Descargar archivo</button></div>
   <label>Restaurar: pega aquí tu respaldo</label><textarea id="ta" placeholder='{"movs":[...'></textarea>
-  <div class="row2" style="margin-top:10px"><button class="btn" id="rs">Restaurar</button><label class="btn" style="text-align:center;margin:0;color:var(--tx);font-size:14px">Abrir archivo<input type="file" id="fi" accept=".json,application/json,text/plain" style="display:none"></label></div>`);
+  <div class="row2" style="margin-top:10px"><button class="btn" id="rs">Restaurar</button><label class="btn" style="text-align:center;margin:0;color:var(--tx);font-size:14px">Abrir archivo<input type="file" id="fi" accept=".json,application/json,text/plain" style="display:none"></label></div>
+  <button class="btn danger" id="wipe" style="margin-top:22px;width:100%">Empezar de cero</button>`);
   const mark=()=>{const d=new Date();const t=d.getDate()+" "+MESES[d.getMonth()].slice(0,3);try{localStorage.setItem("mfBk",t)}catch(e){};save()};
   $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(data);mark();toast("Respaldo copiado. Pégalo en Notas")}catch(e){$("ta").value=data;$("ta").select();toast("Cópialo del cuadro de abajo")}};
   $("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="respaldo-finanzas-"+today()+".json";document.body.appendChild(a);a.click();a.remove();mark();toast("Respaldo descargado")};
   const restore=txt=>{try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.movs))throw 0;S={movs:[],pagos:[],metas:[],deudas:[],...o};done("Datos restaurados ✓")}catch(e){toast("Ese respaldo no es válido")}};
   $("rs").onclick=()=>restore($("ta").value.trim());
+  $("wipe").onclick=()=>sheetWipe();
   $("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)};
+}
+function sheetWipe(){
+  openSheet(`<h2>¿Empezar de cero?</h2><div class="sub" style="color:var(--mut);font-size:14px;margin-bottom:16px">Se borran todos tus movimientos, pagos, ahorros y deudas. Antes se descarga un respaldo por si te arrepientes. También puedes tocar ↶ para deshacer.</div>
+  <button class="btn danger" id="wYes" style="width:100%">Sí, borrar todo y empezar de cero</button><button class="btn" id="wNo" style="width:100%;margin-top:10px">No, conservar mis datos</button>`);
+  $("wNo").onclick=()=>{try{localStorage.setItem("mfV2","1")}catch(e){};closeSheet()};
+  $("wYes").onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="respaldo-antes-de-borrar-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}catch(e){}
+    try{localStorage.setItem("mfV2","1")}catch(e){};S={movs:[],pagos:[],metas:[],deudas:[]};cur=new Date();cur.setDate(1);tab="resumen";done("Listo, empezamos de cero ✓")};
 }
 /* ---------- cálculos ---------- */
 const inMonth=(f,k)=>f&&f.slice(0,7)===k;
@@ -212,6 +237,8 @@ function render(){
   const {i,o}=monthTotals(k);
   $("hBal").textContent=money(i-o); $("hBal").style.color=(i-o)<0?"var(--out)":"var(--in)";
   $("hIn").textContent=money(i); $("hOut").textContent=money(o);
+  let pi=0,po=0;S.movs.forEach(m=>{if(m.f&&m.f.slice(0,7)<k){m.t==="in"?pi+=m.m:po+=m.m}});
+  const prev=pi-po,tot=prev+i-o;$("hPrev").textContent=money(prev);$("hTot").textContent=money(tot);$("hTot").style.color=tot<0?"var(--out)":"var(--in)";
   $("tPend").textContent=money(pendTotal(k));
   $("tAho").textContent=money(S.metas.reduce((s,m)=>s+m.ab,0));
   $("tDebo").textContent=money(S.deudas.filter(d=>d.tipo==="debo").reduce((s,d)=>s+Math.max(0,d.total-d.pag),0));
@@ -242,7 +269,14 @@ function vResumen(k){
   h+=`<div class="card"><h3>Próximos pagos</h3><div class="sub">Lo que falta pagar este mes</div>${pend.length?`<div class="list">${pend.map(pagoRow).join("")}</div>`:`<div class="empty">Nada pendiente 🎉</div>`}</div>`;
   // metas
   if(S.metas.length) h+=`<div class="card"><h3>Metas de ahorro</h3><div class="sub">Tu avance</div>${S.metas.map(m=>`<div class="goal"><div class="top"><b>${esc(m.n)}</b><span>${money(m.ab)} de ${money(m.meta)}</span></div><div class="bar"><i style="width:${Math.min(100,m.ab/m.meta*100)}%"></i></div></div>`).join("")}</div>`;
-  return h;
+  h+=vHist();return h;
+}
+function vHist(){
+  const ks=[...new Set(S.movs.filter(m=>m.f).map(m=>m.f.slice(0,7)))].sort().reverse();
+  if(!ks.length)return "";
+  let acc=0;const asc=[...ks].reverse(),run={};asc.forEach(x=>{const t=monthTotals(x);acc+=t.i-t.o;run[x]=acc});
+  return `<div class="card"><h3>Historial de meses</h3><div class="sub">Nada se borra al cambiar de mes. Toca uno para verlo.</div>${ks.map(x=>{const t=monthTotals(x),b=t.i-t.o,[y,mo]=x.split("-");
+  return `<div class="hm" data-hk="${x}"><div><span>${MESES[+mo-1]} ${y}</span><small><span style="color:var(--in)">+${money(t.i)}</span> · <span style="color:var(--out)">-${money(t.o)}</span></small></div><div style="text-align:right"><b style="color:${b<0?"var(--out)":"var(--in)"}">${b<0?"-":"+"}${money(Math.abs(b))}</b><small>acumulado ${money(run[x])}</small></div></div>`}).join("")}</div>`;
 }
 function vSalud(k){
   const {i,o}=monthTotals(k); const pct=i?o/i*100:(o?999:0); const dif=i-o;
@@ -283,7 +317,11 @@ function vBalMeses(){
 function movRow(m){return `<div class="it" data-mov="${m.id}"><span class="ico">${ICON[m.cat]||"•"}</span><div class="tx"><b>${esc(m.c||m.cat)}</b><span>${esc(m.cat)} · ${fdate(m.f)}</span></div><span class="amt ${m.t}">${m.t==="in"?"+":"-"}${money(m.m)}</span></div>`}
 function vMovs(k){
   const ms=S.movs.filter(m=>inMonth(m.f,k)).sort((a,b)=>b.f.localeCompare(a.f));
-  return `<div class="card"><h3>Movimientos</h3><div class="sub">Toca uno para editar o borrar</div>${ms.length?`<div class="list">${ms.map(movRow).join("")}</div>`:`<div class="empty">Sin movimientos este mes.</div>`}</div>`;
+  const ins=ms.filter(m=>m.t==="in"),outs=ms.filter(m=>m.t!=="in");
+  const sum=a=>a.reduce((s,m)=>s+m.m,0);
+  return `<div class="card"><h3>Movimientos</h3><div class="sub">Toca uno para editar o borrar</div>
+  <div class="sec" style="color:var(--in)">↓ Ingresos · ${money(sum(ins))}</div>${ins.length?`<div class="list">${ins.map(movRow).join("")}</div>`:`<div class="empty">Sin ingresos este mes.</div>`}
+  <div class="sec" style="color:var(--out);margin-top:22px">↑ Egresos · ${money(sum(outs))}</div>${outs.length?`<div class="list">${outs.map(movRow).join("")}</div>`:`<div class="empty">Sin egresos este mes.</div>`}</div>`;
 }
 function pagoRow(p){
   const t=today();let tag="";
@@ -315,10 +353,11 @@ function bindCats(){$("sheet").querySelectorAll("[data-cat]").forEach(b=>b.oncli
 const selCat=()=>{const b=$("sheet").querySelector("[data-cat].on");return b?b.dataset.cat:"Otros"};
 const num=id=>parseFloat(String($(id).value).replace(/[^0-9.]/g,""))||0;
 
-function sheetAdd(){
-  openSheet(`<h2>Agregar</h2><div class="seg" id="seg"><button data-k="out" class="on">Egreso</button><button data-k="in">Ingreso</button><button data-k="pago">Por pagar</button><button data-k="meta">Ahorro</button><button data-k="debo">Deuda</button></div><div id="frm"></div>`);
+function sheetAdd(start){
+  openSheet(`<h2>Agregar</h2><div class="seg" id="seg"><button data-k="in" class="on">Ingreso</button><button data-k="out">Egreso</button><button data-k="pago">Por pagar</button><button data-k="meta">Ahorro</button><button data-k="debo">Deuda</button></div><div id="frm"></div>`);
   const seg=$("seg");seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");form(b.dataset.k)});
-  form("out");
+  form(start||"in");
+  if(start){seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.k===start))}
 }
 function form(k,obj){
   const f=$("frm")||$("sheet");
@@ -383,6 +422,8 @@ $("undoBtn").onclick=doUndo;
 $("bkBtn").onclick=sheetBackup;
 $("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
 $("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
+$("qIn").onclick=()=>sheetAdd("in");$("qOut").onclick=()=>sheetAdd("out");
+$("view").addEventListener("click",e=>{const h=e.target.closest("[data-hk]");if(!h)return;const [y,m]=h.dataset.hk.split("-");cur=new Date(+y,+m-1,1);window.scrollTo({top:0,behavior:"smooth"});render()});
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;render()};
 $("view").onclick=e=>{
   const t=e.target.closest("[data-mov],[data-pay],[data-pago],[data-new],[data-abono],[data-meta],[data-abd],[data-deuda]");if(!t)return;
