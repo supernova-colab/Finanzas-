@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Supernova Academia</title>
-<meta name="description" content="Cursos prácticos de finanzas, ejercicio, redes e IA, con su app incluida.">
+<meta name="description" content="Cursos prácticos de finanzas, redes sociales e inteligencia artificial para tu negocio, con su herramienta incluida.">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -66,6 +66,15 @@ input,select{font:16px Inter,sans-serif;min-height:50px;padding:0 14px;border-ra
 .les.done .n{background:var(--p);color:#fff}
 .les.lock{opacity:.55;cursor:default}
 .les .t{flex:1}.les small{display:block;color:var(--mute);font-size:13px}
+.pts{margin:0 0 18px;padding-left:20px;color:var(--soft)}.pts li{margin:8px 0}.pts b{color:var(--ink)}
+.box.nuevo{border-color:rgba(139,92,246,.6);background:linear-gradient(160deg,#1b1430,#0d0a17)}
+.ej{font-style:italic;color:var(--soft)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pill2{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:99px;padding:9px 16px;font:600 14px Inter,sans-serif;cursor:pointer}.pill2.sel{background:var(--p);border-color:var(--p);color:#fff}
+.pr2{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px}.pr2 p{margin:0 0 12px;color:var(--soft)}
+.g2f{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:560px){.g2f{grid-template-columns:1fr}}
+.chk{display:flex!important;align-items:center;gap:10px;margin:8px 0;cursor:pointer}.chk input{width:20px;height:20px;accent-color:#8B5CF6;margin:0}
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:760px){.vids{grid-template-columns:1fr;max-width:360px;margin:0 auto}}
+header .cta{flex-wrap:nowrap}
 .box{background:var(--card2);border:1px solid #2a2535;border-radius:18px;padding:18px;margin:16px 0}
 .box b{color:var(--pl)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{color:var(--mute);font-weight:600}
@@ -88,6 +97,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 
 <footer>Supernova Academia · <a href="https://instagram.com/supernova.digitall">@supernova.digitall</a> · WhatsApp 228 160 1014<br><span class="mute">Contenido educativo. No es asesoría financiera personalizada.</span></footer>
 
+<script src="datos.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -99,13 +109,13 @@ const $ = s => document.querySelector(s);
 const app = $('#app'), hdr = $('#hdr');
 
 const CURSOS = [
-  {id:'finanzas', ico:'💰', t:'Finanzas', d:'Ordena tu dinero, ahorra y crece. Incluye la app Mis finanzas.', on:true},
-  {id:'ejercicio', ico:'🏋️', t:'Ejercicio', d:'Rutina híbrida que progresa cada semana. Incluye la app Élite Club.'},
-  {id:'redes', ico:'📸', t:'Redes', d:'Un perfil fino y atractivo: fotos, reels, textos y constancia.'},
-  {id:'ia', ico:'🤖', t:'IA para tu día', d:'Usa la IA para escribir, editar fotos y organizar tu negocio.'}
+  {id:'finanzas', ico:'💰', t:'Finanzas', full:'Finanzas <em>personales</em>', d:'Ordena tu dinero, ahorra y crece. Incluye la app Mis finanzas.', on:true, prem:'la app Mis finanzas'},
+  {id:'redes', ico:'📸', t:'Redes que venden', full:'Redes que <em>venden</em>', d:'Perfil fino, qué publicar, carruseles, reels, historias y mensajes que venden. Incluye tu Kit de Redes.', on:true, prem:'tu Kit de Redes'},
+  {id:'ia', ico:'🤖', t:'IA para tu negocio', full:'IA para tu <em>negocio</em>', d:'Textos, fotos, carruseles y reels con IA. Lo más nuevo, explicado fácil. Incluye tu Kit de IA.', on:true, prem:'tu Kit de IA'},
+  {id:'ejercicio', ico:'🏋️', t:'Ejercicio', full:'Ejercicio', d:'Rutina híbrida que progresa cada semana. Incluye la app Élite Club.'}
 ];
 const DIAS = [0,7,10,14,17,21,24];
-const LECC = [
+const LEC_FIN = [
   {t:'¿A dónde se va tu dinero?', r:'No es que ganes poco: es que no sabes a dónde se va. Esta semana anotas todo lo que gastas, sin juzgarte y sin cambiar nada todavía. Al final sumas por categoría: comida, transporte, gustos y servicios. Casi siempre los gastos chiquitos son los que más se llevan.', tarea:'Siete días, cero gastos sin anotar. Usa una libreta o las notas de tu celular.'},
   {t:'Tu presupuesto real', r:'Primero anotas lo que entra (sueldo, ventas, extras) y después lo que sale en tres grupos: lo necesario, lo que te gusta y tu futuro (ahorro y deudas). Guía sencilla: 50 / 30 / 20. Si hoy no te sale exacto, ajústalo poco a poco: cada peso con un trabajo antes de la quincena.', tarea:'Arma tu presupuesto del mes con lo que anotaste en la lección 1.'},
   {t:'Tu fondo de emergencia', r:'Dinero que no se toca, solo para imprevistos de verdad. La meta final es juntar de 3 a 6 meses de tus gastos necesarios, pero empiezas chiquito: tu primera meta son $1,000. Guárdalo aparte y separa el efectivo de lo que tienes en tarjeta. Si lo usas, lo vuelves a llenar.', tarea:'Abre tu fondo y aparta hoy tu primer ahorro, aunque sean $100.'},
@@ -115,6 +125,8 @@ const LECC = [
   {t:'Tu plan de aquí en adelante', r:'Cada mes haz tu revisión de 10 minutos: cuánto entró, cuánto salió y cuánto ahorraste. Ajusta y sigue: no se trata de ser perfecto, se trata de no soltarlo. Al completar esta lección se desbloquea tu app de finanzas y tu certificado.', tarea:'Escribe tu meta financiera para el año que viene.'}
 ];
 
+const LECC = {finanzas:LEC_FIN, redes:window.LEC_REDES||[], ia:window.LEC_IA||[]};
+const CUR = id => CURSOS.find(c=>c.id===id);
 const DIAG = [
   {p:'¿Sabes en qué se te fue el dinero la quincena pasada?', o:[['Sí, lo tengo anotado',2],['Más o menos',1],['Ni idea',0]]},
   {p:'Si mañana tuvieras un gasto inesperado de $3,000, ¿con qué lo pagas?', o:[['Con mi ahorro',2],['Con la tarjeta o pidiendo prestado',0],['No sabría cómo',0]]},
@@ -151,15 +163,20 @@ function landing(){
   <section class="hero"><div class="wrap two">
     <div>
       <div class="eb">Supernova Academia</div>
-      <h1>Aprende y llévate <em>la app</em> para aplicarlo.</h1>
+      <h1>Aprende y llévate <em>la herramienta</em> para aplicarlo.</h1>
       <p class="lead">Cursos cortos, por días, con tareas prácticas. Al terminar, te quedas con tu herramienta para seguir avanzando.</p>
       <div class="cta"><a class="btn" href="#diagnostico">Haz tu diagnóstico gratis</a><button class="btn g" data-go="login">Ya tengo cuenta</button></div>
     </div>
     <div><div class="eb" style="text-align:center">Primera lección gratis</div><video class="vid" src="videos/finanzas-1.mp4" poster="videos/finanzas-1.jpg" controls playsinline preload="none"></video></div>
   </div></section>
   <section><div class="wrap">
-    <div class="eb">Programas</div><h2>Cada curso trae <em>su app</em>.</h2>
-    <div class="grid" style="margin-top:22px">${CURSOS.map(c=>`<div class="card ${c.on?'on':''}"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${esc(c.d)}</p><span class="pill">${c.on?'Disponible · 4 semanas':'Próximamente'}</span></div>`).join('')}</div>
+    <div class="eb">Programas</div><h2>Cada curso trae <em>su herramienta</em>.</h2>
+    <div class="grid" style="margin-top:22px">${CURSOS.map(c=>`<div class="card ${c.on?'on':''}"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${esc(c.d)}</p>${c.on?`<a class="pill" href="${WA+encodeURIComponent('Hola, quiero el curso de '+c.t+' de Supernova Academia')}">Disponible · 4 semanas · Pedir</a>`:'<span class="pill">Próximamente</span>'}</div>`).join('')}</div>
+    <div class="card on" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px"><div><div class="ico">🚀</div><h3>Todo en uno</h3><p class="mute" style="margin:0">Finanzas + Redes + IA, con la app y los dos kits.</p></div><a class="btn" href="${WA+encodeURIComponent('Hola, quiero el paquete Todo en uno de Supernova Academia')}">Quiero todo</a></div>
+  </div></section>
+  <section><div class="wrap">
+    <div class="eb">Pruébalo gratis</div><h2>La primera lección de <em>cada curso</em>.</h2>
+    <div class="vids" style="margin-top:22px">${['finanzas','redes','ia'].map(id=>`<div><div class="mute" style="text-align:center;margin-bottom:8px">${CUR(id).ico} ${CUR(id).t}</div><video class="vid" src="videos/${id}-1.mp4" poster="videos/${id}-1.jpg" controls playsinline preload="none"></video></div>`).join('')}</div>
   </div></section>
   <section id="diagnostico"><div class="wrap" style="max-width:720px">
     <div class="eb">Gratis · 1 minuto</div><h2>¿Cómo están <em>tus finanzas</em>?</h2>
@@ -169,7 +186,7 @@ function landing(){
   <section><div class="wrap">
     <div class="card on" style="text-align:center;padding:40px 24px">
       <h2>¿Listo para empezar?</h2><p class="lead" style="margin:0 auto 22px">Escríbenos y te damos de alta. Recibes tu usuario y contraseña por WhatsApp.</p>
-      <a class="btn" href="${WA+encodeURIComponent('Hola, quiero inscribirme al curso de Finanzas de Supernova Academia')}">Quiero inscribirme</a>
+      <a class="btn" href="${WA+encodeURIComponent('Hola, quiero inscribirme a Supernova Academia')}">Quiero inscribirme</a>
     </div>
   </div></section>`;
   diag();
@@ -218,115 +235,240 @@ function panel(){
     <p class="lead">Tus cursos se van abriendo por días. Una lección, una tarea.</p>
     <div class="grid">${CURSOS.map(c=>{
       const ins = inscr.find(x=>x.curso===c.id && x.activo);
-      if(ins && c.id==='finanzas'){
-        const hechas = avance.filter(a=>a.curso===c.id).length, pct=Math.round(hechas/LECC.length*100);
-        return `<button class="card on" style="text-align:left;color:inherit;font:inherit;cursor:pointer" data-go="curso"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${hechas} de ${LECC.length} lecciones</p><div class="bar"><i style="width:${pct}%"></i></div></button>`;
+      if(ins && LECC[c.id]){
+        const L=LECC[c.id], hechas = avance.filter(a=>a.curso===c.id).length, pct=Math.round(hechas/L.length*100);
+        return `<button class="card on" style="text-align:left;color:inherit;font:inherit;cursor:pointer" data-cur="${c.id}"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${hechas} de ${L.length} lecciones</p><div class="bar"><i style="width:${pct}%"></i></div></button>`;
       }
-      return `<div class="card"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${esc(c.d)}</p><span class="pill">${c.on?'Pide tu acceso':'Próximamente'}</span></div>`;
+      return `<div class="card"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${esc(c.d)}</p>${c.on?`<a class="pill" href="${WA+encodeURIComponent('Hola, quiero agregar el curso de '+c.t+' en Supernova Academia')}">Pide tu acceso</a>`:'<span class="pill">Próximamente</span>'}</div>`;
     }).join('')}</div>
   </div></section>`;
 }
 
-function curso(){
-  const ins = inscr.find(x=>x.curso==='finanzas' && x.activo);
-  if(!ins){ route('panel'); return; }
-  const d = diasDesde(ins.inicio), hechas = new Set(avance.filter(a=>a.curso==='finanzas').map(a=>a.leccion));
-  const terminado = hechas.has(7);
+function insDe(id){ return inscr.find(x=>x.curso===id && x.activo); }
+function premio(id){
+  if(id==='finanzas') return `<a class="btn" href="${APP_URL}">Abrir Mis finanzas</a>`;
+  return `<button class="btn" data-kit="${id}">Abrir ${id==='redes'?'Kit de Redes':'Kit de IA'}</button>`;
+}
+function curso(id){
+  const c=CUR(id), L=LECC[id], ins=insDe(id);
+  if(!c||!L||!ins){ route('panel'); return; }
+  const d = diasDesde(ins.inicio), hechas = new Set(avance.filter(a=>a.curso===id).map(a=>a.leccion));
+  const terminado = hechas.has(L.length);
   app.innerHTML = `<section><div class="wrap" style="max-width:760px">
     <button class="btn g s noprint" data-go="panel">← Mis cursos</button>
-    <div class="eb" style="margin-top:22px">Curso · 4 semanas</div><h1>Finanzas <em>personales</em></h1>
-    <div class="bar" style="margin:8px 0 26px"><i style="width:${Math.round(hechas.size/7*100)}%"></i></div>
-    ${terminado?`<div class="card on" style="margin-bottom:18px"><div class="ico">🔓</div><h3>Tu app está desbloqueada</h3><p class="mute">Ya puedes usar Mis finanzas todos los días. Agrégala a tu pantalla de inicio.</p><div class="cta"><a class="btn" href="${APP_URL}">Abrir Mis finanzas</a><button class="btn g" data-go="cert">Ver mi certificado</button></div></div>`:''}
-    <div class="lessons">${LECC.map((l,i)=>{
+    <div class="eb" style="margin-top:22px">Curso · 4 semanas</div><h1>${c.full}</h1>
+    <div class="bar" style="margin:8px 0 26px"><i style="width:${Math.round(hechas.size/L.length*100)}%"></i></div>
+    ${terminado?`<div class="card on" style="margin-bottom:18px"><div class="ico">🔓</div><h3>Desbloqueaste ${c.prem}</h3><p class="mute">Es tuyo para seguir usándolo todos los días.</p><div class="cta">${premio(id)}<button class="btn g" data-cert="${id}">Ver mi certificado</button></div></div>`:`<div class="box"><b>🎁 Al terminar:</b> se desbloquea ${c.prem} y tu certificado.</div>`}
+    <div class="lessons">${L.map((l,i)=>{
       const n=i+1, abierta = d>=DIAS[i], hecha=hechas.has(n);
       const sub = hecha?'Completada ✓':abierta?'Disponible':`Se abre el ${fechaCorta(ins.inicio,DIAS[i])}`;
-      return `<button class="les ${hecha?'done':''} ${abierta?'':'lock'}" ${abierta?`data-les="${n}"`:'disabled'}><span class="n">${abierta?n:'🔒'}</span><span class="t"><b>${l.t}</b><small>${sub}</small></span></button>`;
+      return `<button class="les ${hecha?'done':''} ${abierta?'':'lock'}" ${abierta?`data-les="${id}-${n}"`:'disabled'}><span class="n">${abierta?n:'🔒'}</span><span class="t"><b>${l.t}</b><small>${sub}</small></span></button>`;
     }).join('')}</div>
   </div></section>`;
 }
 
-function leccion(n){
-  const ins = inscr.find(x=>x.curso==='finanzas' && x.activo); const l=LECC[n-1];
-  if(!ins || diasDesde(ins.inicio)<DIAS[n-1]){ route('curso'); return; }
-  const hecha = avance.some(a=>a.curso==='finanzas'&&a.leccion===n);
+function leccion(id,n){
+  const L=LECC[id], ins=insDe(id), l=L?.[n-1];
+  if(!l || !ins || diasDesde(ins.inicio)<DIAS[n-1]){ route('curso-'+id); return; }
+  const hecha = avance.some(a=>a.curso===id&&a.leccion===n), tot=L.length;
   app.innerHTML = `<section><div class="wrap two lesgrid" style="align-items:start">
-    <video class="vid" src="videos/finanzas-${n}.mp4" poster="videos/finanzas-${n}.jpg" controls playsinline preload="none"></video>
+    <video class="vid" src="videos/${id}-${n}.mp4" poster="videos/${id}-${n}.jpg" controls playsinline preload="none"></video>
     <div>
-      <button class="btn g s" data-go="curso">← Lecciones</button>
-      <div class="eb" style="margin-top:22px">Lección ${n} de 7</div><h1 style="font-size:clamp(32px,6vw,48px)">${l.t}</h1>
+      <button class="btn g s" data-go="curso-${id}">← Lecciones</button>
+      <div class="eb" style="margin-top:22px">${CUR(id).t} · Lección ${n} de ${tot}</div><h1 style="font-size:clamp(32px,6vw,48px)">${l.t}</h1>
       <p class="lead">${l.r}</p>
+      ${l.p?`<ul class="pts">${l.p.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+      ${l.ej?`<div class="box"><div class="eb">Pídelo así · cópialo</div><p class="ej" style="margin:0 0 12px">${esc(l.ej)}</p><button class="btn g s" data-copy="${esc(l.ej)}">Copiar</button></div>`:''}
+      ${l.n?`<div class="box nuevo"><div class="eb">⚡ Lo más nuevo</div><p style="margin:0">${l.n}</p></div>`:''}
       <div class="box"><div class="eb">Tu tarea</div><p style="margin:0">${l.tarea}</p></div>
-      <div class="cta">${hecha?'<span class="ok">✓ Lección completada</span>':`<button class="btn" id="hecho">Marcar como completada</button>`}${n<7&&hecha?`<button class="btn g" data-les="${n+1}">Siguiente lección</button>`:''}</div>
+      <div class="cta">${hecha?'<span class="ok">✓ Lección completada</span>':`<button class="btn" id="hecho">Marcar como completada</button>`}${n<tot&&hecha?`<button class="btn g" data-les="${id}-${n+1}">Siguiente lección</button>`:''}</div>
       <div class="err" id="er"></div>
     </div>
   </div></section>`;
   $('#hecho')?.addEventListener('click', async ()=>{
     $('#hecho').disabled=true;
-    const {error} = await sb.from('avance').insert({user_id:user.id, curso:'finanzas', leccion:n});
+    const {error} = await sb.from('avance').insert({user_id:user.id, curso:id, leccion:n});
     if(error && !String(error.message).includes('duplicate')){ $('#er').textContent='No se pudo guardar. Intenta de nuevo.'; $('#hecho').disabled=false; return; }
-    await cargar(); n===7 ? route('curso') : leccion(n);
+    await cargar(); n===tot ? route('curso-'+id) : leccion(id,n);
   });
 }
 
-function cert(){
-  if(!avance.some(a=>a.curso==='finanzas'&&a.leccion===7)){ route('curso'); return; }
-  const f = new Date(avance.find(a=>a.leccion===7).completada).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+function cert(id){
+  const c=CUR(id), L=LECC[id]; const fin=avance.find(a=>a.curso===id&&a.leccion===L?.length);
+  if(!fin){ route('curso-'+id); return; }
+  const f = new Date(fin.completada).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
   app.innerHTML = `<section><div class="wrap">
-    <div class="cta noprint" style="margin-bottom:18px"><button class="btn g s" data-go="curso">← Curso</button><button class="btn s" onclick="window.print()">Guardar / imprimir</button></div>
+    <div class="cta noprint" style="margin-bottom:18px"><button class="btn g s" data-go="curso-${id}">← Curso</button><button class="btn s" onclick="window.print()">Guardar / imprimir</button></div>
     <div class="cert"><div style="letter-spacing:.2em;font-size:12px;font-weight:700;color:#5b2fd6">SUPERNOVA ACADEMIA</div>
     <h1 style="margin-top:18px">Certificado</h1><p>Se otorga a</p><div class="nm">${esc(perfil?.nombre)}</div>
-    <p>por completar el curso <b>Finanzas personales</b><br>(7 lecciones · 4 semanas)</p><p style="color:#666">${f}</p></div>
+    <p>por completar el curso <b>${c.t}</b><br>(${L.length} lecciones · 4 semanas)</p><p style="color:#666">${f}</p></div>
   </div></section>`;
+}
+
+/* ---------- KITS ---------- */
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+function kitOk(id){ const L=LECC[id]; return perfil?.es_admin || avance.some(a=>a.curso===id&&a.leccion===L.length); }
+function datosForm(){
+  const d=lsGet('kitdatos',{giro:'',zona:'',cliente:'',tono:'cálido y cercano'});
+  return {d, html:`<div class="card" style="margin-bottom:22px"><h3>Tu negocio</h3><p class="mute" style="margin-top:0">Llénalo una vez y todo se arma con tus datos.</p>
+  <div class="g2f"><label>Giro<input id="kg" value="${esc(d.giro)}" placeholder="pastelería, barbería, gimnasio…"></label>
+  <label>Zona<input id="kz" value="${esc(d.zona)}" placeholder="Coatepec, Xalapa…"></label>
+  <label>Tu cliente<input id="kc" value="${esc(d.cliente)}" placeholder="mamás de 25 a 45 años…"></label>
+  <label>Tono<input id="kt" value="${esc(d.tono)}"></label></div></div>`};
+}
+function bindDatos(redraw){
+  ['kg','kz','kc','kt'].forEach(i=>$('#'+i).addEventListener('input',()=>{lsSet('kitdatos',{giro:$('#kg').value,zona:$('#kz').value,cliente:$('#kc').value,tono:$('#kt').value});redraw();}));
+}
+const F=(d)=>({G:d.giro||'[tu giro]',Z:d.zona||'[tu zona]',C:d.cliente||'[tu cliente]',T:d.tono||'cálido'});
+const copyBox=(t,txt)=>`<div class="pr2"><div class="eb" style="margin-bottom:8px">${t}</div><p>${esc(txt)}</p><button class="btn g s" data-copy="${esc(txt)}">Copiar</button></div>`;
+
+const PROMPTS = [
+ ['Ficha de tu negocio',[
+  ['Tu ficha (pégala al inicio de cada chat)',x=>`Contexto de mi negocio: tengo un negocio de ${x.G} en ${x.Z}. Mi cliente ideal: ${x.C}. Hablo en tono ${x.T}, como alguien de aquí, sin palabras rebuscadas. Usa esta información en todo lo que te pida.`]]],
+ ['Ideas',[
+  ['30 ideas del mes',x=>`Actúa como experto en redes para negocios locales. Dame 30 ideas de publicaciones para mi negocio de ${x.G} en ${x.Z}, dirigidas a ${x.C}. Repártelas en 4 tipos: enseñar, mostrar, conectar y vender (3 de valor por cada 1 de venta). Ponlas en tabla: día, tipo, formato (reel, carrusel o historia) e idea en una línea.`],
+  ['Preguntas de mis clientes',x=>`¿Cuáles son las 15 preguntas o dudas más comunes que tiene ${x.C} antes de comprar en un negocio de ${x.G}? Para cada una, sugiéreme un reel corto que la responda.`]]],
+ ['Textos',[
+  ['Caption para reel',x=>`Escribe 3 opciones de caption para un reel de mi negocio de ${x.G} sobre [tema]. Estructura: gancho en la primera línea, un tip útil y cierre invitando a escribir por WhatsApp. Tono ${x.T}. Máximo 4 líneas y 2 emojis.`],
+  ['Que suene a mí',x=>`Estos son 3 textos que yo escribí: [pega tus textos]. Analiza mi forma de escribir y, con ese mismo estilo, escribe un caption sobre [tema] para ${x.C}.`],
+  ['Bio de Instagram',x=>`Escribe 5 opciones de bio de Instagram para mi negocio de ${x.G} en ${x.Z}. Máximo 3 líneas: qué hago, qué me hace distinto y qué hacer ahora. Además sugiere el texto del campo nombre con palabras con las que me buscarían.`],
+  ['Promoción clara',x=>`Escribe una publicación para una promoción de mi negocio de ${x.G}: [describe la promo]. Que diga qué es, hasta cuándo y cómo pedir. Tono ${x.T}, sin exagerar.`],
+  ['Responder una reseña',x=>`Ayúdame a responder esta reseña de un cliente con calma y profesionalismo, en tono ${x.T}, sin discutir y ofreciendo solución: [pega la reseña].`]]],
+ ['Carruseles',[
+  ['Carrusel de 7 láminas',x=>`Hazme un carrusel de 7 láminas para Instagram sobre "[tema]" para ${x.C}. Lámina 1: gancho de máximo 8 palabras. Láminas 2 a 6: una idea cada una, título corto y una línea de explicación. Lámina 7: resumen y pide que lo guarden y escriban por WhatsApp.`],
+  ['3 errores',x=>`Dame 3 errores comunes que comete ${x.C} al elegir o usar ${x.G}, y para cada uno la solución en una línea. Formato carrusel: portada + 3 láminas + cierre.`]]],
+ ['Reels',[
+  ['5 ganchos',x=>`Dame 5 ganchos de una sola frase para un reel de ${x.G} sobre [tema]. Que atrapen en los primeros 3 segundos, sin clickbait falso.`],
+  ['Guion de 30 segundos',x=>`Escribe un guion de 30 segundos para un reel de mi negocio de ${x.G} en ${x.Z}: gancho, 3 puntos rápidos y cierre pidiendo que lo guarden. Indica qué mostrar en pantalla y qué texto poner en cada parte.`],
+  ['Semana de reels',x=>`Planea 3 reels para esta semana de mi negocio de ${x.G}: uno que enseñe, uno que muestre el proceso y uno que venda. Para cada uno: gancho, tomas a grabar (lista) y texto en pantalla. Quiero grabarlos todos el mismo día.`]]],
+ ['Fotos con IA',[
+  ['Foto de producto pro',x=>`Usa esta foto de mi producto. Mantén el producto exactamente igual (forma, color y etiqueta). Cambia el fondo por [escenario] con luz suave de mañana, estilo foto profesional, formato vertical 4:5.`],
+  ['Fondo limpio',x=>`Quita el fondo de esta foto y ponlo sobre un fondo liso color [color], con sombra suave debajo del producto. No cambies el producto.`],
+  ['Mejorar luz',x=>`Mejora la luz y el color de esta foto para que se vea natural y apetecible, sin cambiar el producto ni agregar cosas que no existen.`]]],
+ ['Ventas por mensaje',[
+  ['Respuestas guardadas',x=>`Escríbeme 5 respuestas guardadas para los mensajes de mi negocio de ${x.G}: precio, horario, ubicación, formas de pago y cómo pedir. Cada una debe saludar, responder corto y terminar con una pregunta que lleve al siguiente paso.`],
+  ['Seguimiento sin presionar',x=>`Un cliente preguntó precio y ya no contestó. Escríbeme 3 mensajes de seguimiento amables para mi negocio de ${x.G}, sin sonar insistente.`]]],
+ ['Analizar',[
+  ['Qué funcionó',x=>`Estos son los números de mis últimas publicaciones: [pega alcance, guardados, compartidos y mensajes de cada una]. Dime cuáles funcionaron mejor, por qué crees que pasó y qué 3 publicaciones me recomiendas hacer la próxima semana.`]]]
+];
+function kitIA(){
+  if(!kitOk('ia')){ route('curso-ia'); return; }
+  const {html}=datosForm();
+  app.innerHTML=`<section><div class="wrap" style="max-width:860px"><button class="btn g s" data-go="curso-ia">← Curso</button>
+   <div class="eb" style="margin-top:22px">Kit desbloqueado</div><h1>Kit de <em>IA</em></h1><p class="lead">Pedidos listos para pegar en ChatGPT, Gemini, Claude o Meta AI. Cambia lo que va entre [corchetes].</p>
+   ${html}<div class="tabs" id="tb">${PROMPTS.map((p,i)=>`<button class="pill2 ${i?'':'sel'}" data-tab="${i}">${p[0]}</button>`).join('')}</div><div id="kp"></div></div></section>`;
+  let tab=0;
+  const draw=()=>{ const x=F(lsGet('kitdatos',{})); $('#kp').innerHTML=PROMPTS[tab][1].map(([t,f])=>copyBox(t,f(x))).join(''); };
+  $('#tb').onclick=e=>{const b=e.target.closest('[data-tab]'); if(!b)return; tab=+b.dataset.tab; [...$('#tb').children].forEach(c=>c.classList.toggle('sel',c===b)); draw();};
+  bindDatos(draw); draw();
+}
+
+const GANCHOS=['3 errores que cometes al elegir {G}','Nadie te dice esto sobre {G}','Si vives en {Z}, tienes que ver esto','Antes de comprar {G}, mira esto','Lo que pasa detrás de cámaras en un negocio de {G}','¿Por qué el nuestro se ve así? Te explico','Guárdalo para tu próxima compra','Esto es lo que más nos preguntan','Un día normal en nuestro negocio en {Z}','Así se ve cuando sale perfecto','La diferencia entre uno barato y uno bien hecho','Te enseño un truco que usamos todos los días','Pediste esto y lo hicimos','Cómo pedir en 3 pasos','Lo que dijo un cliente y nos hizo el día'];
+const TIPOS=[['Enseña','🧠'],['Muestra','🎬'],['Conecta','❤️'],['Vende','🛒']];
+const IDEAS={Enseña:['3 errores comunes al elegir {G}','Cómo cuidar o aprovechar lo que compras','Responde la pregunta que más te hacen','Mito vs realidad en {G}','Checklist: qué revisar antes de comprar'],Muestra:['Proceso de principio a fin en 15 segundos','Detrás de cámaras de un día ocupado','Tu equipo y qué hace cada quien','Antes y después','Cómo preparas un pedido'],Conecta:['Por qué empezaste tu negocio','Un cliente contento (con su permiso)','Tu peor día y qué aprendiste','Lo que te hace distinto en {Z}','Agradece a tus clientes'],Vende:['Tu producto estrella y para quién es','Cómo pedir en 3 pasos','Promoción con fecha límite','Lo nuevo de la semana','Pregunta directa: ¿te lo aparto?']};
+function kitRedes(){
+  if(!kitOk('redes')){ route('curso-redes'); return; }
+  const {html}=datosForm();
+  const chk=lsGet('kitchk',{});
+  const CHK=['Foto de perfil clara','Nombre: marca + giro + zona','Bio en 3 líneas con acción','Un link a WhatsApp o catálogo','Destacadas: menú, opiniones, ubicación, cómo pedir','Cuenta profesional activada','3 días fijos para publicar','Respuestas guardadas listas','Banco de ideas en mis notas','Revisión mensual en el calendario'];
+  app.innerHTML=`<section><div class="wrap" style="max-width:860px"><button class="btn g s" data-go="curso-redes">← Curso</button>
+   <div class="eb" style="margin-top:22px">Kit desbloqueado</div><h1>Kit de <em>Redes</em></h1><p class="lead">Tu calendario de 30 días, ganchos, ideas y respuestas, con los datos de tu negocio.</p>
+   ${html}
+   <div class="tabs" id="tb">${['Calendario 30 días','Ganchos','Checklist','Respuestas'].map((t,i)=>`<button class="pill2 ${i?'':'sel'}" data-tab="${i}">${t}</button>`).join('')}</div><div id="kp"></div></div></section>`;
+  let tab=0;
+  const fill=(s,x)=>s.replaceAll('{G}',x.G).replaceAll('{Z}',x.Z);
+  const draw=()=>{ const x=F(lsGet('kitdatos',{}));
+    if(tab===0){
+      const dias=lsGet('kitdias',[1,3,5]), hoy=new Date(); let rows=[], k=0, cnt={};
+      for(let i=0;i<30;i++){ const f=new Date(hoy); f.setDate(hoy.getDate()+i); const dw=f.getDay();
+        if(dias.includes(dw)){ const tp=TIPOS[[0,1,2,0,1,3,2,0,3,1,2,3][k%12]]; cnt[tp[0]]=(cnt[tp[0]]||0); const idea=fill(IDEAS[tp[0]][cnt[tp[0]]++%5],x); const fmt=k%3===2?'Carrusel':'Reel';
+          rows.push(`<tr><td>${f.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'})}</td><td>${tp[1]} ${tp[0]}<br><small class="mute">${fmt}</small></td><td>${esc(idea)}</td></tr>`); k++; } }
+      $('#kp').innerHTML=`<div class="card"><p style="margin-top:0"><b>Tus días para publicar</b> (historias: todos los días)</p><div class="tabs" id="dw">${['D','L','M','Mi','J','V','S'].map((n,i)=>`<button class="pill2 ${dias.includes(i)?'sel':''}" data-dw="${i}">${n}</button>`).join('')}</div>
+      <div class="scroll"><table><thead><tr><th>Día</th><th>Tipo</th><th>Idea</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+      <p class="mute" style="margin-bottom:0">Tip: graba todo lo de la semana el mismo día. Usa el Kit de IA para el guion de cada idea.</p></div>`;
+      $('#dw').onclick=e=>{const b=e.target.closest('[data-dw]'); if(!b)return; let d=lsGet('kitdias',[1,3,5]); const v=+b.dataset.dw; d=d.includes(v)?d.filter(z=>z!==v):[...d,v]; lsSet('kitdias',d); draw();};
+    } else if(tab===1){
+      $('#kp').innerHTML=GANCHOS.map((g,i)=>copyBox('Gancho '+(i+1),fill(g,x))).join('');
+    } else if(tab===2){
+      const c=lsGet('kitchk',{}); const n=CHK.filter((_,i)=>c[i]).length;
+      $('#kp').innerHTML=`<div class="card"><div class="bar" style="margin-bottom:16px"><i style="width:${n*10}%"></i></div>${CHK.map((t,i)=>`<label class="chk"><input type="checkbox" data-ck="${i}" ${c[i]?'checked':''}> ${t}</label>`).join('')}</div>`;
+      $('#kp').onchange=e=>{const i=e.target.dataset.ck; if(i==null)return; const c=lsGet('kitchk',{}); c[i]=e.target.checked; lsSet('kitchk',c); draw();};
+    } else {
+      const R=[['Precio',`¡Hola! 😊 Gracias por escribir. Con gusto te paso precios: [precios]. ¿Para cuándo lo necesitas?`],['Horario',`¡Hola! Abrimos [días] de [hora] a [hora]. ¿Quieres que te apartemos algo?`],['Ubicación',`Estamos en [dirección], ${x.Z}. Aquí la ubicación: [link]. ¿Te esperamos hoy?`],['Formas de pago',`Aceptamos efectivo, transferencia y [otras]. ¿Cómo te queda mejor?`],['Cómo pedir',`Es muy fácil: 1) dime qué quieres, 2) te confirmo total y fecha, 3) apartas con [anticipo]. ¿Empezamos?`],['Seguimiento',`¡Hola de nuevo! Solo para saber si te quedó alguna duda. Si quieres, te lo aparto sin compromiso 🙌`]];
+      $('#kp').innerHTML='<p class="mute">Guárdalas en Respuestas guardadas de Instagram o WhatsApp Business.</p>'+R.map(([t,m])=>copyBox(t,m)).join('');
+    }
+  };
+  $('#tb').onclick=e=>{const b=e.target.closest('[data-tab]'); if(!b)return; tab=+b.dataset.tab; [...$('#tb').children].forEach(c=>c.classList.toggle('sel',c===b)); draw();};
+  bindDatos(draw); draw();
 }
 
 async function admin(){
   if(!perfil?.es_admin){ route('panel'); return; }
   const [p,i,a] = await Promise.all([sb.from('perfiles').select('*').order('creado',{ascending:false}), sb.from('inscripciones').select('*'), sb.from('avance').select('user_id,curso,leccion')]);
   const per=p.data||[], ins=i.data||[], av=a.data||[];
+  const disp=CURSOS.filter(c=>LECC[c.id]);
   app.innerHTML = `<section><div class="wrap">
     <div class="eb">Administrador</div><h1>Panel de <em>alumnos</em></h1>
+    <div class="cta" style="margin-bottom:22px"><button class="btn g s" data-kit="redes">Ver Kit de Redes</button><button class="btn g s" data-kit="ia">Ver Kit de IA</button></div>
     <div class="card on" style="max-width:560px;margin-bottom:28px"><h3>Dar de alta a un alumno</h3><p class="mute">Crea su cuenta y mándale sus datos por WhatsApp.</p>
       <form id="fa"><label>Nombre<input id="an" required></label><label>Correo<input id="ae" type="email" required></label>
       <label>Contraseña (mínimo 6)<input id="ap" required minlength="6"></label>
-      <label>Curso<select id="ac"><option value="finanzas">Finanzas</option></select></label>
+      <div style="margin:6px 0 14px"><div class="mute" style="font-size:14px;margin-bottom:8px">Cursos</div>${disp.map((c,k)=>`<label class="chk"><input type="checkbox" name="cur" value="${c.id}" ${k?'':'checked'}> ${c.ico} ${c.t}</label>`).join('')}</div>
       <div class="err" id="aer"></div><button class="btn" type="submit">Crear cuenta</button></form><div id="aok"></div></div>
     <h2>Alumnos (${per.filter(x=>!x.es_admin).length})</h2>
-    <div class="scroll"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Inicio</th><th>Avance</th><th></th></tr></thead><tbody>
-    ${per.filter(x=>!x.es_admin).map(x=>{ const s=ins.find(y=>y.user_id===x.id&&y.curso==='finanzas'); const n=av.filter(y=>y.user_id===x.id&&y.curso==='finanzas').length;
-      return `<tr><td>${esc(x.nombre)}</td><td>${esc(x.email)}</td><td>${s?esc(s.inicio):'—'}</td><td>${n}/7</td><td>${s?`<button class="btn g s" data-tog="${s.id}" data-act="${s.activo?0:1}">${s.activo?'Pausar':'Activar'}</button>`:''}</td></tr>`;}).join('') || '<tr><td colspan="5" class="mute">Aún no hay alumnos</td></tr>'}
+    <div class="scroll"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Cursos y avance</th><th>Agregar curso</th></tr></thead><tbody>
+    ${per.filter(x=>!x.es_admin).map(x=>{ const mis=ins.filter(y=>y.user_id===x.id); const faltan=disp.filter(c=>!mis.some(m=>m.curso===c.id));
+      return `<tr><td>${esc(x.nombre)}</td><td>${esc(x.email)}</td><td>${mis.map(s=>{const n=av.filter(y=>y.user_id===x.id&&y.curso===s.curso).length; return `<div style="margin:4px 0">${CUR(s.curso)?.ico||''} ${n}/${LECC[s.curso]?.length||7} <span class="mute">desde ${esc(s.inicio)}</span> <button class="btn g s" data-tog="${s.id}" data-act="${s.activo?0:1}">${s.activo?'Pausar':'Activar'}</button></div>`}).join('')||'—'}</td>
+      <td>${faltan.length?`<select data-addsel="${x.id}">${faltan.map(c=>`<option value="${c.id}">${c.t}</option>`).join('')}</select><button class="btn g s" data-add="${x.id}" style="margin-top:6px">Agregar</button>`:'<span class="mute">Todos</span>'}</td></tr>`;}).join('') || '<tr><td colspan="4" class="mute">Aún no hay alumnos</td></tr>'}
     </tbody></table></div>
   </div></section>`;
   $('#fa').addEventListener('submit', async e=>{
-    e.preventDefault(); $('#aer').textContent='Creando…';
+    e.preventDefault(); const curs=[...document.querySelectorAll('input[name=cur]:checked')].map(x=>x.value);
+    if(!curs.length){ $('#aer').textContent='Elige al menos un curso.'; return; }
+    $('#aer').textContent='Creando…';
     const nom=$('#an').value.trim(), em=$('#ae').value.trim(), pw=$('#ap').value;
-    const {error} = await sb.rpc('crear_alumno',{p_nombre:nom,p_email:em,p_pass:pw,p_curso:$('#ac').value});
+    const {data:uid,error} = await sb.rpc('crear_alumno',{p_nombre:nom,p_email:em,p_pass:pw,p_curso:curs[0]});
     if(error){ $('#aer').textContent=error.message; return; }
-    const msg = `¡Bienvenido a Supernova Academia, ${nom}! 🎉\n\nEntra aquí: ${location.href.split('#')[0]}\nCorreo: ${em}\nContraseña: ${pw}\n\nTu primera lección ya está abierta. Las siguientes se van abriendo por días.`;
+    if(curs.length>1) await sb.from('inscripciones').insert(curs.slice(1).map(c=>({user_id:uid,curso:c})));
+    const lista=curs.map(c=>'• '+CUR(c).t).join('\n');
+    const msg = `¡Bienvenido a Supernova Academia, ${nom}! 🎉\n\nTus cursos:\n${lista}\n\nEntra aquí: ${location.href.split('#')[0]}\nCorreo: ${em}\nContraseña: ${pw}\n\nTu primera lección ya está abierta. Las siguientes se van abriendo por días.`;
     $('#aer').textContent='';
-    $('#aok').innerHTML = `<div class="box"><p class="ok" style="margin-top:0">Cuenta creada.</p><p style="white-space:pre-line;margin:0 0 12px">${esc(msg)}</p><button class="btn g s" id="cp">Copiar mensaje</button></div>`;
-    $('#cp').onclick = async()=>{ try{ await navigator.clipboard.writeText(msg); $('#cp').textContent='Copiado ✓'; }catch{ $('#cp').textContent='Copia el texto a mano'; } };
+    $('#aok').innerHTML = `<div class="box"><p class="ok" style="margin-top:0">Cuenta creada.</p><p style="white-space:pre-line;margin:0 0 12px">${esc(msg)}</p><button class="btn g s" data-copy="${esc(msg)}">Copiar mensaje</button></div>`;
   });
-  app.addEventListener('click', async e=>{
-    const b=e.target.closest('[data-tog]'); if(!b) return;
-    b.disabled=true; await sb.from('inscripciones').update({activo:b.dataset.act==='1'}).eq('id',+b.dataset.tog); admin();
-  }, {once:true});
+  app.onclick = async e=>{
+    const b=e.target.closest('[data-tog]');
+    if(b){ b.disabled=true; await sb.from('inscripciones').update({activo:b.dataset.act==='1'}).eq('id',+b.dataset.tog); admin(); return; }
+    const ad=e.target.closest('[data-add]');
+    if(ad){ ad.disabled=true; const cur=document.querySelector(`[data-addsel="${ad.dataset.add}"]`).value; const {error}=await sb.from('inscripciones').insert({user_id:ad.dataset.add,curso:cur}); if(error) alert(error.message); admin(); }
+  };
 }
 
-function route(r, n){
-  location.hash = r==='leccion' ? 'leccion-'+n : r;
-  window.scrollTo(0,0);
-}
+function route(r){ location.hash = r; window.scrollTo(0,0); }
 async function render(){
   const h = location.hash.slice(1) || '';
-  header();
+  header(); app.onclick=null;
   if(!user){ if(h==='login') login(); else { landing(); if(h==='diagnostico') $('#diagnostico').scrollIntoView(); } return; }
-  if(h.startsWith('leccion-')) return leccion(+h.split('-')[1]);
-  ({curso, cert, admin}[h] || panel)();
+  let m;
+  if(m=h.match(/^leccion-(\w+)-(\d+)$/)) return leccion(m[1],+m[2]);
+  if(m=h.match(/^leccion-(\d+)$/)) return leccion('finanzas',+m[1]);
+  if(m=h.match(/^curso-(\w+)$/)) return curso(m[1]);
+  if(h==='curso') return curso('finanzas');
+  if(m=h.match(/^cert-(\w+)$/)) return cert(m[1]);
+  if(h==='cert') return cert('finanzas');
+  if(h==='kit-redes') return kitRedes();
+  if(h==='kit-ia') return kitIA();
+  if(h==='admin') return admin();
+  panel();
 }
 
 document.addEventListener('click', async e=>{
   const g = e.target.closest('[data-go]'); if(g){ e.preventDefault(); route(g.dataset.go); return; }
-  const l = e.target.closest('[data-les]'); if(l){ route('leccion', l.dataset.les); return; }
+  const cu = e.target.closest('[data-cur]'); if(cu){ route('curso-'+cu.dataset.cur); return; }
+  const l = e.target.closest('[data-les]'); if(l){ route('leccion-'+l.dataset.les); return; }
+  const k = e.target.closest('[data-kit]'); if(k){ route('kit-'+k.dataset.kit); return; }
+  const ce = e.target.closest('[data-cert]'); if(ce){ route('cert-'+ce.dataset.cert); return; }
+  const cp = e.target.closest('[data-copy]'); if(cp){ try{ await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent='Copiado ✓'; }catch{ cp.textContent='Mantén presionado el texto para copiar'; } setTimeout(()=>cp.textContent='Copiar',1800); return; }
   if(e.target.id==='salir'){ await sb.auth.signOut(); user=null; perfil=null; location.hash=''; render(); }
   if(e.target.closest('#home')){ e.preventDefault(); location.hash = user?'panel':''; }
 });
