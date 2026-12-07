@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--v2);outline-off
 #splash .mk{width:104px;height:104px;margin:0 auto 20px;border-radius:30px;animation:pulse 1.6s ease-in-out infinite;box-shadow:0 20px 50px -16px #c026d3}#splash .mk svg{display:block}
 @keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 40px -6px #d946ef}}
 #splash h1{font-weight:800;font-size:34px;letter-spacing:-.02em}
-#splash p{color:#d9ccf5;font-size:14px;margin-top:4px}
+#splash p{color:#ecdfff;font-size:15.5px;font-weight:600;margin:8px auto 0;max-width:300px;line-height:1.4;text-wrap:balance}
 #splash .ld{width:180px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);margin:26px auto 0;overflow:hidden}
 #splash .ld i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#a855f7,#f472b6);animation:load 1.3s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes load{to{width:100%}}
@@ -78,6 +78,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--v2);outline-off
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.01em}.brand svg{flex:none;border-radius:9px;box-shadow:0 6px 16px -6px #c026d3}.brand span{margin-left:-5px}
 .brand span{background:var(--lava);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tr{display:flex;align-items:center;gap:8px}
+.bell{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line)}
+.bell i{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#f472b6;box-shadow:0 0 8px #f472b6;display:none}
+.bell i.on{display:block}
+.nl{list-style:none;display:grid;gap:10px;margin:14px 0}
+.nl li{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:14px}
+.nl b{font-weight:800;font-size:15px}
+.nl small{display:block;color:var(--dim);font-size:12px}
 .streak{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:13px;font-weight:600}
 .streak b{background:var(--lava);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
@@ -85,7 +93,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--v2);outline-off
 <div class="veil" aria-hidden="true"></div>
 <header class="top"><div class="wrap"><div class="brand"><svg width="28" height="28" aria-hidden="true" viewBox="0 0 100 100"><defs><linearGradient id="mAh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset=".55" stop-color="#c026d3"/><stop offset="1" stop-color="#f472b6"/></linearGradient><radialGradient id="mBh" cx=".22" cy=".15" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="mCh" cx=".85" cy=".95" r=".65"><stop offset="0" stop-color="#2e1065" stop-opacity=".6"/><stop offset="1" stop-color="#2e1065" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" rx="28" fill="url(#mAh)"/><rect width="100" height="100" rx="28" fill="url(#mCh)"/><rect width="100" height="100" rx="28" fill="url(#mBh)"/><rect x=".75" y=".75" width="98.5" height="98.5" rx="27.4" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"><path d="M56 33 L48 52" stroke-width="4.6"/><path d="M55 36 L64 43 L71 37"/><path d="M54 37 L44 43 L37 39"/><path d="M48 52 L59 58 L55 70"/><path d="M48 52 L41 63 L29 63"/></g><circle cx="60" cy="24" r="5.6" fill="#fff"/><path d="M16 79 H38 L42 73 L47 85 L52 74 L55 79 H84" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 
-Élite <span>Club</span></div><div class="streak" id="streak"></div></div></header>
+Élite <span>Club</span></div><div class="tr"><div class="streak" id="streak"></div><button class="bell" id="bell" aria-label="Notificaciones"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bdot"></i></button></div></div></header>
 
 <style>
 .view{display:none;padding-top:22px}
@@ -594,6 +602,26 @@ function openOnb(){$("onbN").value=ls.get("name","");$("onb").classList.add("on"
 $("onbF").addEventListener("submit",e=>{e.preventDefault();const v=$("onbN").value.trim();if(!v){$("onbN").focus();return}ls.set("name",v);$("onb").classList.remove("on");buzz();renderHoy();burst();toast("Bienvenido al Élite Club, "+v)});
 $("rename").addEventListener("click",openOnb);
 
+/* notificaciones */
+const AV=[["10:00","Diario","💧 ¿Ya tomaste agua?"],["13:30","Diario","💧 Agua + proteína en la comida"],["16:30","Diario","💧 ¿Cuántos vasos llevas?"],["19:30","Lun a sáb","🔥 ¿Ya entrenaste hoy?"],["21:00","Diario","🍽️ Registra lo que comiste"],["07:30","Lunes","⚖️ Día de pesarte"]];
+const canN=()=>"Notification" in window;
+function notifState(){return !canN()?"no":Notification.permission}
+async function notify(t,b){try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(t,{body:b,icon:"icon-192.png",badge:"icon-192.png",tag:t});else new Notification(t,{body:b,icon:"icon-192.png"})}catch(e){}}
+function openBell(){const st=notifState();
+ $("sheet").innerHTML=`<div class="grab"></div><h3 id="sh-t">Notificaciones</h3><p class="note" style="margin-top:6px">Ya quedaron en tus <b>Recordatorios del iPhone</b>, así te llegan aunque la app esté cerrada:</p>
+ <ul class="nl">${AV.map(a=>`<li><b>${a[0]}</b><span>${esc(a[2])}<small>${a[1]}</small></span></li>`).join("")}</ul>
+ <p class="note">${st==="granted"?"Avisos de la app activados ✓ Cuando abras Élite Club te avisa si te falta entrenar o tomar agua.":st==="denied"?"Bloqueaste los avisos de la app. Actívalos en Ajustes del iPhone → Notificaciones → Élite Club.":st==="no"?"Para avisos de la app, ábrela desde el ícono de tu pantalla de inicio.":"Activa también los avisos de la app (funciona abriéndola desde tu pantalla de inicio)."}</p>
+ <div class="row" style="margin-top:16px">${st==="default"?`<button class="btn lv" id="nOn" style="flex:1">Activar avisos de la app</button>`:st==="granted"?`<button class="btn lv" id="nTest" style="flex:1">Probar notificación</button>`:""}<button class="btn" id="shx">Cerrar</button></div>`;
+ $("sbg").classList.add("open");$("sheet").classList.add("open");$("shx").onclick=closeSh;
+ if($("nOn"))$("nOn").onclick=async()=>{try{const r=await Notification.requestPermission();if(r==="granted"){notify("Élite Club","Así te van a llegar tus avisos 💪");toast("Avisos activados")}}catch(e){}openBell();bellDot()};
+ if($("nTest"))$("nTest").onclick=()=>{notify("🔥 Élite Club",(ls.get("name","")||"Crack")+", así te llegan tus avisos.");toast("Notificación enviada")}}
+function bellDot(){$("bdot").classList.toggle("on",notifState()==="default")}
+$("bell").addEventListener("click",()=>{buzz();openBell()});
+function smartNotify(){if(notifState()!=="granted")return;const h=new Date().getHours()+new Date().getMinutes()/60,sent=ls.get("ns-"+today,{}),f=food(today);
+ const send=(k,t,b)=>{if(!sent[k]){sent[k]=1;ls.set("ns-"+today,sent);notify(t,b)}};
+ if(wd>=1&&wd<=6&&h>=19.5&&pctOf(wd-1)<100)send("ent","🔥 ¿Ya entrenaste hoy?",`Te falta ${100-pctOf(wd-1)}% de ${D[wd-1].n}. Vamos.`);
+ if(h>=16.5&&(f.agua||0)<4)send("agua","💧 Toma agua",`Llevas ${f.agua||0} vasos. La meta es 8.`)}
+
 /* calendario */
 const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 let cm=new Date();cm.setDate(1);let csel=null;
@@ -693,9 +721,11 @@ $("amt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
 $("go").addEventListener("click",()=>{buzz();if(run){acc+=Date.now()-t0;run=false;clearInterval(iv);$("go").textContent="Seguir"}else{if(!acc)beep(660,250);t0=Date.now();run=true;iv=setInterval(loop,200);$("go").textContent="Pausa"}});
 $("stop").addEventListener("click",stopT);
 
-renderHoy();setMode("emom",12);
+renderHoy();setMode("emom",12);bellDot();setTimeout(smartNotify,4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)smartNotify()});
 {const H=ls.get("hist",{}),dd=ls.get("done",{});if(dd[today]&&!H[today]){H[today]=100;ls.set("hist",H)}}
-{const h=new Date().getHours(),sp=$("splp");const nm=ls.get("name","");sp.textContent=wd===0?"Hoy toca descanso"+(nm?", "+nm:""):(h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches")+(nm?", "+nm:"")+" · "+D[cur].n;
+{const h=new Date().getHours(),sp=$("splp");const nm=ls.get("name",""),sal=(h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches")+(nm?", "+nm:"");
+ const FR=wd===0?["descansar también es entrenar.","hoy recargas para romperla mañana.","el músculo crece cuando descansas."]:["hoy se construye el que quieres ser.","lo estás haciendo muy bien, crack.","nadie te va a regalar el cambio. Ve por él.","la élite no negocia con la flojera.","un día más cerca de tu mejor versión.","disciplina hoy, orgullo mañana.","tú contra tú. Y vas ganando.","el que constante, cambia.","entrena como si alguien te estuviera viendo. Tú.","tu cuerpo te va a dar las gracias.","hoy no se falla, campeón.","cada serie cuenta. Vamos.","sin excusas, puro progreso.","pequeños días, grandes cambios.","se nota cuando no te rindes."];
+ const fr=FR[Math.floor(Math.random()*FR.length)];sp.textContent=sal+". "+fr[0].toUpperCase()+fr.slice(1);
  setTimeout(()=>{$("splash").classList.add("out");if(!ls.get("name",""))openOnb()},matchMedia("(prefers-reduced-motion:reduce)").matches?200:1500)}
 }
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{})}
