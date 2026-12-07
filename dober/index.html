@@ -427,6 +427,21 @@ const D=[
  {d:"Sáb",n:"Pierna + híbrido",s:"Estaciones ligeras, mucho motor",sec:[["Calentamiento",[["Puente de glúteo + monster walk con banda","2×15",2]]],["Pierna",[["Prensa en rango cómodo","3×12",3],["Circuito: trineo ligero 25 m, 20 lunges sin carga, 20 wall balls, 500 m remo","3 rondas",3],["Farmer carry","3×40 m",3]]]],
   f:{t:"Mini HYROX",m:"Por tiempo",l:["500 m de SkiErg","20 m de jalón de trineo","30 wall balls a caja","40 m de farmer carry","500 m de remo"],tm:["up",0]}}
 ];
+const PH=[{n:"Base",t:"Encuentra tus pesos de trabajo. Termina cada serie con 2 o 3 repeticiones de sobra.",f:"Hazlo tal cual."},
+ {n:"Volumen",t:"Sube una serie en fuerza y 10% más en cardio. Mismo peso que la semana pasada o un poco más.",f:"Una ronda o 2 minutos más."},
+ {n:"Intensidad",t:"Más peso y menos repeticiones. Esta es la semana para romper tus marcas.",f:"Mismo formato, más carga y más ritmo."},
+ {n:"Descarga",t:"Mismos ejercicios y pesos, pero la mitad de las series. Aquí el cuerpo asimila todo el mes.",f:"Al 60%: menos tiempo, sin reventarte."}];
+const phNow=()=>Math.min(3,wkNow());
+function presc(str,ph){let m=str.match(/^(\d+)×(\d+)(?:–(\d+))?(.*)$/);
+ if(m){let st=+m[1],a=+m[2],b=m[3]?+m[3]:null,r=m[4];if(ph===1)st++;if(ph===3)st=Math.max(1,Math.ceil(st/2));
+  if(ph===2&&!/s\b/.test(r)){a=Math.max(3,a-2);if(b)b=Math.max(4,b-2);r+=" · más peso"}
+  return `${st}×${a}${b?"–"+b:""}${r}`}
+ m=str.match(/^(\d+)×(.*)$/);if(m){let st=+m[1];if(ph===1)st++;if(ph===3)st=Math.max(1,Math.ceil(st/2));return st+"×"+m[2]}
+ m=str.match(/^(\d+) rondas(.*)$/);if(m){let st=+m[1];if(ph===1)st++;if(ph===3)st=Math.max(1,st-1);return st+" rondas"+m[2]}
+ m=str.match(/^(\d+) min(.*)$/);if(m){let v=+m[1];if(ph===1)v=Math.round(v*1.1);if(ph===3)v=Math.round(v*.7);return v+" min"+m[2]+(ph===2?" · más ritmo":"")}
+ return str+(ph===1?" · +10%":ph===2?" · más rápido":ph===3?" · suave":"")}
+function setsFor(e,ph){const m=presc(e[1],ph).match(/^(\d+)(?:×| rondas)/);return m?+m[1]:(e[2]||3)}
+function tmFor(t,ph){let a=t[1];if(!a)return t;if(ph===1)a+=2;if(ph===3)a=Math.max(2,Math.round(a*.6));return[t[0],a]}
 function unitOf(k){return (ls.get("unit",{})[k])||"kg"}
 const DN=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const TIPS=[
@@ -489,9 +504,9 @@ function renderHoy(){
  renderRdy();
  const tp=tipToday();$("tipHoy").innerHTML=`<span class="ic">${tp[0]}</span><span><small>Consejo de comida de hoy</small><b>${esc(tp[1])}</b></span>`;
  $("dk").textContent=DN[cur]+(cur===wd-1?" · hoy":"");$("dn").textContent=x.n;$("ds").textContent=x.s;
- $("list").innerHTML=x.sec.map(s=>`<div class="lbl">${esc(s[0])}</div>`+s[1].map(e=>`<div class="ex${c[e[0]]?" on":""}" data-k="${esc(e[0])}"><button class="ck" data-a="ck" aria-label="Marcar ${esc(e[0])}">${tick}</button><button class="t" data-a="op"><b>${esc(e[0])}</b><small>${esc(e[1])}</small></button><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg><label class="kgr"><span>¿Cuánto cargaste?</span><input class="kgi" inputmode="decimal" placeholder="Opcional" data-kgi="${esc(e[0])}" value="${esc(kg[e[0]]||"")}"><button type="button" class="un${unitOf(e[0])==="lb"?" lb":""}" data-un="${esc(e[0])}" aria-label="Cambiar unidad">${unitOf(e[0])}</button></label></div>`).join("")).join("");
+ $("list").innerHTML=x.sec.map(s=>`<div class="lbl">${esc(s[0])}</div>`+s[1].map(e=>`<div class="ex${c[e[0]]?" on":""}" data-k="${esc(e[0])}"><button class="ck" data-a="ck" aria-label="Marcar ${esc(e[0])}">${tick}</button><button class="t" data-a="op"><b>${esc(e[0])}</b><small>${esc(presc(e[1],phNow()))}</small></button><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg><label class="kgr"><span>¿Cuánto cargaste?</span><input class="kgi" inputmode="decimal" placeholder="Opcional" data-kgi="${esc(e[0])}" value="${esc(kg[e[0]]||"")}"><button type="button" class="un${unitOf(e[0])==="lb"?" lb":""}" data-un="${esc(e[0])}" aria-label="Cambiar unidad">${unitOf(e[0])}</button></label></div>`).join("")).join("");
  const f=x.f;
- $("fin").innerHTML=`<div class="k">Finisher · ${esc(f.m)}</div><h3>${esc(f.t)}</h3><ul>${f.l.map(l=>`<li>${esc(l)}</li>`).join("")}</ul><div class="row"><button class="btn wh" data-a="tm">Abrir timer</button><button class="btn" data-a="fd">${c.FIN?"Hecho ✓":"Marcar hecho"}</button></div>`;
+ $("fin").innerHTML=`<div class="k">Finisher · ${esc(f.tm[1]?f.m.replace(/\d+/,tmFor(f.tm,phNow())[1]):f.m)} · semana ${phNow()+1}: ${esc(PH[phNow()].f)}</div><h3>${esc(f.t)}</h3><ul>${f.l.map(l=>`<li>${esc(l)}</li>`).join("")}</ul><div class="row"><button class="btn wh" data-a="tm">Abrir timer</button><button class="btn" data-a="fd">${c.FIN?"Hecho ✓":"Marcar hecho"}</button></div>`;
  ring();
 }
 /* chequeo de recuperación: estrés total (cortisol) vs. recuperación */
@@ -503,7 +518,7 @@ function renderRdy(){const r=ls.get("rd-"+today,{}),w=wkNow(),deload=w===3;
   let z=s>=6&&!low?["g","Verde: entrena completo","Recuperado. Ve por tu sesión y el finisher a tope."]:s>=4&&!(r.sue===0&&r.est===0)?["y","Amarillo: entrena, pero suave","Quita 1 serie a cada ejercicio y haz el finisher al 70%. Hoy no busques récord."]:["r","Rojo: día de recuperación","Solo 30 min de cardio suave y movilidad. Tu cuerpo está cargado de estrés; mañana rindes más."];
   if(sore&&z[0]!=="r")z[2]+=" Cuerpo adolorido: baja 10–15% el peso de hoy.";
   h+=`<div class="zone ${z[0]}"><span class="dt"></span><div><b>${z[1]}</b><p>${z[2]}</p></div></div>`}
- if(deload)h+=`<div class="zone y"><span class="dt"></span><div><b>Semana 4: descarga</b><p>Mismos ejercicios y pesos, pero la mitad de las series y finisher ligero. Aquí es donde el cuerpo asimila todo el mes.</p></div></div>`;
+ {const ph=phNow(),wk=wkNow();h+=`<div class="zone ${ph===3?"y":"g"}" style="background:rgba(217,70,239,.12)"><span class="dt" style="background:linear-gradient(135deg,#a855f7,#f472b6);box-shadow:0 0 12px #d946ef"></span><div><b>${wk===4?"Cierre del reto":"Semana "+(wk+1)} · ${PH[ph].n}</b><p>${PH[ph].t}</p></div></div>`}
  $("rdy").innerHTML=h}
 $("rdy").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=b.parentNode.dataset.q;if(!q)return;buzz();const r=ls.get("rd-"+today,{});r[q]=+b.dataset.v;ls.set("rd-"+today,r);renderRdy()});
 function ring(){const p=pctOf(cur);$("pct").textContent=p+"%";$("arc").style.strokeDashoffset=97.4*(1-p/100);$("streak").innerHTML=`<b>●</b> ${streak()} ${streak()===1?"día":"días"}`}
@@ -515,12 +530,12 @@ $("list").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-un]");if(!b)return;e.preventDefault();buzz();const k=b.dataset.un,U=ls.get("unit",{});U[k]=unitOf(k)==="kg"?"lb":"kg";ls.set("unit",U);b.textContent=U[k];b.classList.toggle("lb",U[k]==="lb");const v=ls.get("kg",{})[k];if(v){const h=ls.get("kgH",{});h[k]=h[k]||{};h[k][wkNow()]=v+" "+U[k];ls.set("kgH",h)}toast(U[k]==="lb"?"Ahora en libras":"Ahora en kilos")},true);
 $("list").addEventListener("input",e=>{const k=e.target.dataset.kgi;if(k==null)return;const v=e.target.value.trim(),kg=ls.get("kg",{});if(v)kg[k]=v;else delete kg[k];ls.set("kg",kg);const h=ls.get("kgH",{});h[k]=h[k]||{};if(v)h[k][wkNow()]=v+" "+unitOf(k);else delete h[k][wkNow()];ls.set("kgH",h)});
 $("list").addEventListener("change",e=>{if(e.target.dataset.kgi!=null&&e.target.value.trim())toast("Peso guardado ✓")});
-$("fin").addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a)return;if(a.dataset.a==="fd")setCk("FIN");else{const t=D[cur].f.tm;setMode(t[0],t[1]);go("tim")}});
+$("fin").addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a)return;if(a.dataset.a==="fd")setCk("FIN");else{const t=tmFor(D[cur].f.tm,phNow());setMode(t[0],t[1]);go("tim")}});
 $("reset").addEventListener("click",()=>{ls.set("chk-"+cur,{_d:today});const dd=ls.get("done",{});if(cur===wd-1){delete dd[today];ls.set("done",dd);const H=ls.get("hist",{});delete H[today];ls.set("hist",H)}renderHoy();toast("Checks reiniciados")});
 
 /* hoja del ejercicio */
-function openEx(k){const e=exs(cur).find(x=>x[0]===k),kg=ls.get("kg",{}),st=ls.get("sets-"+today,{}),n=e[2]||3,done=st[k]||0;
- $("sheet").innerHTML=`<div class="grab"></div><h3 id="sh-t">${esc(e[0])}</h3><span class="pre">${esc(e[1])}</span>
+function openEx(k){const e=exs(cur).find(x=>x[0]===k),kg=ls.get("kg",{}),st=ls.get("sets-"+today,{}),n=setsFor(e,phNow()),done=st[k]||0;
+ $("sheet").innerHTML=`<div class="grab"></div><h3 id="sh-t">${esc(e[0])}</h3><span class="pre">${esc(presc(e[1],phNow()))}</span>
  <div class="lbl" style="margin-top:18px">Series hechas</div><div class="sets" id="sets">${Array.from({length:n},(_,i)=>`<button data-s="${i+1}" class="${i<done?"on":""}" aria-label="Serie ${i+1}">${i+1}</button>`).join("")}</div>
  ${(()=>{const h=(ls.get("kgH",{})[k])||{},w=wkNow(),p=[];for(let i=0;i<w;i++)if(h[i])p.push(`S${i+1}: ${esc(/[a-z]/i.test(h[i])?h[i]:h[i]+" kg")}`);return p.length?`<div class="prev">Semanas anteriores · ${p.join(" · ")}</div>`:""})()}
  <label class="fld"><span>Peso usado esta semana (${unitOf(k)})</span><input class="inp" id="shkg" inputmode="decimal" value="${esc(kg[k]||"")}" placeholder="Ej. 60"></label>
