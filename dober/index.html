@@ -99,6 +99,13 @@ Dober <span>Session</span></div><div class="streak" id="streak"></div></div></he
 .ex .t b{display:block;font-weight:600;font-size:15px;line-height:1.3}
 .ex.on .t b{color:var(--mut)}
 .ex .t small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.ex{flex-wrap:wrap}
+.kgr{flex-basis:100%;display:flex;align-items:center;gap:10px;padding-left:48px;margin-top:-2px}
+.kgr span{font-size:13px;color:var(--mut);flex:1}
+.kgr input{width:104px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);text-align:center;outline:none;font-weight:600}
+.kgr input:focus{border-color:var(--v2);box-shadow:0 0 0 4px rgba(217,70,239,.18)}
+.kgr input::placeholder{color:var(--dim);font-weight:400}
+.kgr em{font-style:normal;font-size:13px;color:var(--mut)}
 .ex .kg{flex:none;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--line);white-space:nowrap}
 .ex .chev{flex:none;color:var(--dim)}
 .fin{position:relative;overflow:hidden;border-radius:26px;padding:20px;margin-top:16px;background:linear-gradient(140deg,rgba(168,85,247,.55),rgba(217,70,239,.45) 50%,rgba(91,33,182,.6));border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 60px -24px #c026d3}
@@ -458,7 +465,7 @@ function renderHoy(){
  renderRdy();
  const tp=tipToday();$("tipHoy").innerHTML=`<span class="ic">${tp[0]}</span><span><small>Consejo de comida de hoy</small><b>${esc(tp[1])}</b></span>`;
  $("dk").textContent=DN[cur]+(cur===wd-1?" · hoy":"");$("dn").textContent=x.n;$("ds").textContent=x.s;
- $("list").innerHTML=x.sec.map(s=>`<div class="lbl">${esc(s[0])}</div>`+s[1].map(e=>`<div class="ex${c[e[0]]?" on":""}" data-k="${esc(e[0])}"><button class="ck" data-a="ck" aria-label="Marcar ${esc(e[0])}">${tick}</button><button class="t" data-a="op"><b>${esc(e[0])}</b><small>${esc(e[1])}</small></button>${kg[e[0]]?`<span class="kg">${esc(kg[e[0]])} kg</span>`:`<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>`}</div>`).join("")).join("");
+ $("list").innerHTML=x.sec.map(s=>`<div class="lbl">${esc(s[0])}</div>`+s[1].map(e=>`<div class="ex${c[e[0]]?" on":""}" data-k="${esc(e[0])}"><button class="ck" data-a="ck" aria-label="Marcar ${esc(e[0])}">${tick}</button><button class="t" data-a="op"><b>${esc(e[0])}</b><small>${esc(e[1])}</small></button><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg><label class="kgr"><span>¿Cuánto cargaste?</span><input class="kgi" inputmode="decimal" placeholder="Opcional" data-kgi="${esc(e[0])}" value="${esc(kg[e[0]]||"")}"><em>kg</em></label></div>`).join("")).join("");
  const f=x.f;
  $("fin").innerHTML=`<div class="k">Finisher · ${esc(f.m)}</div><h3>${esc(f.t)}</h3><ul>${f.l.map(l=>`<li>${esc(l)}</li>`).join("")}</ul><div class="row"><button class="btn wh" data-a="tm">Abrir timer</button><button class="btn" data-a="fd">${c.FIN?"Hecho ✓":"Marcar hecho"}</button></div>`;
  ring();
@@ -481,6 +488,8 @@ function setCk(k,v){const c=ck(cur),was=pctOf(cur);c[k]=v===undefined?!c[k]:v;ls
  if(cur===wd-1){const H=ls.get("hist",{});H[today]=p;ls.set("hist",H)}
  renderHoy();if(p===100&&was<100){burst();toast("Día completo. Así se cambia el cuerpo 🔥")}}
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const k=b.closest(".ex").dataset.k;if(b.dataset.a==="ck")setCk(k);else openEx(k)});
+$("list").addEventListener("input",e=>{const k=e.target.dataset.kgi;if(k==null)return;const v=e.target.value.trim(),kg=ls.get("kg",{});if(v)kg[k]=v;else delete kg[k];ls.set("kg",kg);const h=ls.get("kgH",{});h[k]=h[k]||{};if(v)h[k][wkNow()]=v;else delete h[k][wkNow()];ls.set("kgH",h)});
+$("list").addEventListener("change",e=>{if(e.target.dataset.kgi!=null&&e.target.value.trim())toast("Peso guardado ✓")});
 $("fin").addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a)return;if(a.dataset.a==="fd")setCk("FIN");else{const t=D[cur].f.tm;setMode(t[0],t[1]);go("tim")}});
 $("reset").addEventListener("click",()=>{ls.set("chk-"+cur,{_d:today});const dd=ls.get("done",{});if(cur===wd-1){delete dd[today];ls.set("done",dd);const H=ls.get("hist",{});delete H[today];ls.set("hist",H)}renderHoy();toast("Checks reiniciados")});
 
