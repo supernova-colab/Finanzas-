@@ -112,7 +112,7 @@ const CURSOS = [
   {id:'finanzas', ico:'💰', t:'Finanzas', full:'Finanzas <em>personales</em>', d:'Ordena tu dinero, ahorra y crece. Incluye la app Mis finanzas.', on:true, prem:'la app Mis finanzas'},
   {id:'redes', ico:'📸', t:'Redes que venden', full:'Redes que <em>venden</em>', d:'Perfil fino, qué publicar, carruseles, reels, historias y mensajes que venden. Incluye tu Kit de Redes.', on:true, prem:'tu Kit de Redes'},
   {id:'ia', ico:'🤖', t:'IA para tu negocio', full:'IA para tu <em>negocio</em>', d:'Textos, fotos, carruseles y reels con IA. Lo más nuevo, explicado fácil. Incluye tu Kit de IA.', on:true, prem:'tu Kit de IA'},
-  {id:'ejercicio', ico:'🏋️', t:'Ejercicio', full:'Ejercicio', d:'Rutina híbrida que progresa cada semana. Incluye la app Élite Club.'}
+  {id:'ejercicio', ico:'🏋️', t:'Ejercicio', full:'Ejercicio', d:'Rutina híbrida que progresa cada semana. Incluye la app Élite Club.', extra:true}
 ];
 const DIAS = [0,7,10,14,17,21,24];
 const LEC_FIN = [
@@ -171,8 +171,9 @@ function landing(){
   </div></section>
   <section><div class="wrap">
     <div class="eb">Programas</div><h2>Cada curso trae <em>su herramienta</em>.</h2>
-    <div class="grid" style="margin-top:22px">${CURSOS.map(c=>`<div class="card ${c.on?'on':''}"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${esc(c.d)}</p>${c.on?`<a class="pill" href="${WA+encodeURIComponent('Hola, quiero el curso de '+c.t+' de Supernova Academia')}">Disponible · 4 semanas · Pedir</a>`:'<span class="pill">Próximamente</span>'}</div>`).join('')}</div>
+    <div class="grid" style="margin-top:22px">${CURSOS.filter(c=>!c.extra).map(c=>`<div class="card ${c.on?'on':''}"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${esc(c.d)}</p>${c.on?`<a class="pill" href="${WA+encodeURIComponent('Hola, quiero el curso de '+c.t+' de Supernova Academia')}">Disponible · 4 semanas · Pedir</a>`:'<span class="pill">Próximamente</span>'}</div>`).join('')}</div>
     <div class="card on" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px"><div><div class="ico">🚀</div><h3>Todo en uno</h3><p class="mute" style="margin:0">Finanzas + Redes + IA, con la app y los dos kits.</p></div><a class="btn" href="${WA+encodeURIComponent('Hola, quiero el paquete Todo en uno de Supernova Academia')}">Quiero todo</a></div>
+    ${CURSOS.filter(c=>c.extra).map(c=>`<div class="card on extra" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px"><div><div class="ico">${c.ico}</div><span class="pill" style="margin-bottom:10px">Extra · opcional</span><h3>${c.t}</h3><p class="mute" style="margin:0">${esc(c.d)} Se agrega aparte a cualquier curso.</p></div><a class="btn g" href="${WA+encodeURIComponent('Hola, quiero agregar el extra de '+c.t+' en Supernova Academia')}">Agregar extra</a></div>`).join('')}
   </div></section>
   <section><div class="wrap">
     <div class="eb">Pruébalo gratis</div><h2>La primera lección de <em>cada curso</em>.</h2>
@@ -233,13 +234,13 @@ function panel(){
   app.innerHTML = `<section><div class="wrap">
     <div class="eb">Tu espacio</div><h1>Hola, <em>${nombre||'bienvenido'}</em></h1>
     <p class="lead">Tus cursos se van abriendo por días. Una lección, una tarea.</p>
-    <div class="grid">${CURSOS.map(c=>{
+    <div class="grid">${[...CURSOS.filter(c=>!c.extra),...CURSOS.filter(c=>c.extra)].map(c=>{
       const ins = inscr.find(x=>x.curso===c.id && x.activo);
       if(ins && LECC[c.id]){
         const L=LECC[c.id], hechas = avance.filter(a=>a.curso===c.id).length, pct=Math.round(hechas/L.length*100);
         return `<button class="card on" style="text-align:left;color:inherit;font:inherit;cursor:pointer" data-cur="${c.id}"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${hechas} de ${L.length} lecciones</p><div class="bar"><i style="width:${pct}%"></i></div></button>`;
       }
-      return `<div class="card"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${esc(c.d)}</p>${c.on?`<a class="pill" href="${WA+encodeURIComponent('Hola, quiero agregar el curso de '+c.t+' en Supernova Academia')}">Pide tu acceso</a>`:'<span class="pill">Próximamente</span>'}</div>`;
+      return `<div class="card"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${esc(c.d)}</p>${c.extra?`<a class="pill" href="${WA+encodeURIComponent('Hola, quiero agregar el extra de '+c.t+' en Supernova Academia')}">Extra · opcional · Agregar</a>`:`<a class="pill" href="${WA+encodeURIComponent('Hola, quiero agregar el curso de '+c.t+' en Supernova Academia')}">Pide tu acceso</a>`}</div>`;
     }).join('')}</div>
   </div></section>`;
 }
