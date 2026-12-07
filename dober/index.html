@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0612">
@@ -22,7 +22,9 @@
    LAYOUT: una columna de app, barra superior de vidrio, navegación flotante abajo, hojas que suben */
 :root{--bg:#0a0612;--ink:#f4efff;--mut:#b3a8cc;--dim:#8a7fa3;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--line:rgba(255,255,255,.12);--v1:#8b5cf6;--v2:#d946ef;--v3:#5b21b6;--lava:linear-gradient(135deg,#a855f7,#d946ef 55%,#f472b6);--nav:68px;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}body{background:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body,button,input,select,label,a{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none}input,select{-webkit-user-select:text;user-select:text}body{background:transparent}
 body{color:var(--ink);font:15px/1.5 Sora,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:clip;padding-bottom:calc(var(--nav) + 40px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input{font:inherit;font-size:16px;color:var(--ink)}
@@ -721,6 +723,7 @@ $("amt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
 $("go").addEventListener("click",()=>{buzz();if(run){acc+=Date.now()-t0;run=false;clearInterval(iv);$("go").textContent="Seguir"}else{if(!acc)beep(660,250);t0=Date.now();run=true;iv=setInterval(loop,200);$("go").textContent="Pausa"}});
 $("stop").addEventListener("click",stopT);
 
+{let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<350&&!e.target.closest("input,select"))e.preventDefault();lt=n},{passive:false});["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})}
 renderHoy();setMode("emom",12);bellDot();setTimeout(smartNotify,4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)smartNotify()});
 {const H=ls.get("hist",{}),dd=ls.get("done",{});if(dd[today]&&!H[today]){H[today]=100;ls.set("hist",H)}}
 {const h=new Date().getHours(),sp=$("splp");const nm=ls.get("name",""),sal=(h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches")+(nm?", "+nm:"");
