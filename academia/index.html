@@ -252,6 +252,14 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 .vcard .vid{max-height:520px}
 .pq{min-height:100%}
 .sticky.on{transform:none}
+
+.pl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.pl:last-child{border:0}.pl small{display:block;color:var(--mute);font-size:12px}.pl b{font-size:17px;letter-spacing:.02em}
+.dol{display:grid;gap:10px;margin:14px 0}.dl{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1.35 Inter,sans-serif;cursor:pointer;transition:all .2s}
+.dl span{font-size:24px;flex:none}.dl.on{border-color:var(--p);background:linear-gradient(160deg,#21163f,#0f0b1c);box-shadow:0 0 0 1px var(--p),0 0 26px rgba(139,92,246,.35)}
+.dl.on:after{content:"✓";margin-left:auto;flex:none;width:24px;height:24px;border-radius:8px;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:800}
+.plan{border-radius:22px;padding:18px;background:linear-gradient(160deg,#1b1430,#0b0a12);border:1px solid rgba(139,92,246,.55);animation:rin .45s cubic-bezier(.2,.8,.2,1)}
+.pr3{padding:12px 0;border-bottom:1px solid var(--line)}.pr3:last-of-type{border:0}.ph3{font-size:17px}
+.todo{margin-top:12px;padding:14px;border-radius:16px;background:rgba(139,92,246,.15);border:1px dashed rgba(185,163,255,.6);display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
 </style>
 </head>
 <body>
@@ -267,13 +275,13 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 
 <script>
 /* auto-actualizar: si hay versión nueva publicada, recarga sola */
-const APP_V='1796705676';
+const APP_V='1796706007';
 (async()=>{try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); const v=(await r.text()).trim();
   if(v && v!==APP_V && sessionStorage.getItem('upd')!==v){ sessionStorage.setItem('upd',v); location.replace(location.pathname+'?v='+v+location.hash); }
 }catch(e){}})();
 </script>
-<script src="datos.js?v=1796705676"></script>
+<script src="datos.js?v=1796706007"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -481,23 +489,49 @@ function solicBox(){
     <h3 style="margin-top:6px">${x.cursos.map(c=>CUR(c)?.ico+' '+CUR(c)?.t).join(' · ')}</h3>
     ${x.estado==='pagado'?`<p class="mute" style="margin:0">Ya nos avisaste de tu pago${x.referencia?` (<b>${esc(x.referencia)}</b>)`:''}. En cuanto lo confirmemos se abre tu curso aquí mismo.</p>`:
     `<p class="mute" style="margin-top:0">Para activar tu curso haz tu pago y avísanos aquí.</p>
-     ${pago?`<div class="box" style="white-space:pre-line;margin:0 0 14px"><div class="eb">Datos para tu transferencia</div>${esc(pago)}</div>`:''}
+     ${pago?`<div class="box" style="margin:0 0 14px"><div class="eb">Datos para tu pago</div>${pago.split('\n').filter(Boolean).map(ln=>{const i=ln.indexOf(':'); const k=i>0?ln.slice(0,i):'', v=i>0?ln.slice(i+1).trim():ln; const num=/^[\d\s]{10,}$/.test(v); const vv=num?v.replace(/\s/g,''):v; return `<div class="pl"><div><small>${esc(k)}</small><b>${esc(num?vv.replace(/(\d{4})(?=\d)/g,'$1 '):v)}</b></div>${num?`<button class="btn g s" data-copy="${esc(vv)}">Copiar</button>`:''}</div>`}).join('')}</div>`:''}
      <label>Referencia o nombre de quien transfirió (opcional)<input id="ref${x.id}" maxlength="120"></label>
      <button class="btn" data-pague="${x.id}">Ya pagué</button>`}</div>`).join('');
 }
+const DOLORES=[
+ ['finanzas','💸','Llega la quincena y no sé a dónde se fue mi dinero'],
+ ['finanzas','🆘','Si surge una emergencia, no tengo ahorros'],
+ ['finanzas','📉','Tengo deudas que no bajan'],
+ ['redes','📵','Publico, pero casi nadie me escribe'],
+ ['redes','🤷','No sé qué subir ni cada cuándo'],
+ ['ia','🤖','Siento que la IA me está dejando atrás'],
+ ['ia','⏳','Pierdo horas haciendo textos, fotos o videos']];
+const PORQUE={finanzas:'Vas a saber a dónde se va cada peso, armar tu fondo de emergencia y un plan para salir de deudas. Te quedas con la app Mis finanzas.',redes:'Vas a tener un perfil que da confianza y un plan de qué subir, para que te escriban para comprar. Te quedas con tu Kit de Redes.',ia:'Vas a hacer en minutos lo que hoy te toma horas: textos, fotos y videos con IA. Te quedas con tu Kit de IA.'};
 function registro(pre){
-  const sel = pre==='todo'?['finanzas','redes','ia']:(pre?[pre]:[]);
-  app.innerHTML = `<section><div class="wrap" style="max-width:520px">
-    <div class="eb">Supernova Academia</div><h2>Crea tu <em>cuenta</em></h2>
-    <p class="mute">Te registras, haces tu pago y en cuanto lo confirmamos se abre tu curso.</p>
+  const sel0 = pre==='todo'?['finanzas','redes','ia']:(pre?[pre]:[]);
+  app.innerHTML = `<section><div class="wrap" style="max-width:560px">
+    <div class="eb">Paso 1 de 2 · 30 segundos</div><h2>¿Con cuáles <em>te identificas</em>?</h2>
+    <p class="mute" style="margin-top:0">Toca las que te pasan. Te decimos qué curso necesitas y por qué.</p>
+    <div class="dol">${DOLORES.map((d,i)=>`<button type="button" class="dl" data-dl="${i}"><span>${d[1]}</span>${d[2]}</button>`).join('')}</div>
+    <div id="plan"></div>
+    <div class="eb" style="margin-top:28px">Paso 2 de 2 · Tus datos</div><h2>Crea tu <em>cuenta</em></h2>
     <form id="fr"><label>Nombre completo<input id="rn" required maxlength="80" autocomplete="name"></label>
     <label>Correo<input id="re" type="email" required autocomplete="email"></label>
     <label>WhatsApp (10 dígitos)<input id="rw" type="tel" required inputmode="tel" autocomplete="tel"></label>
     <label>Crea una contraseña (mínimo 6)<input id="rp" type="password" required minlength="6" autocomplete="new-password"></label>
-    <div style="margin:6px 0 14px"><div class="mute" style="font-size:14px;margin-bottom:8px">¿Qué cursos quieres?</div>${CURSOS.map(c=>`<label class="chk"><input type="checkbox" name="rc" value="${c.id}" ${sel.includes(c.id)?'checked':''}> ${c.ico} ${c.t}${c.extra?' <span class="mute">(extra)</span>':''}</label>`).join('')}</div>
-    <div class="err" id="rer"></div><button class="btn" type="submit">Crear mi cuenta</button></form>
+    <div style="margin:6px 0 14px"><div class="mute" style="font-size:14px;margin-bottom:8px">Tus cursos (puedes ajustarlos)</div>${CURSOS.map(c=>`<label class="chk"><input type="checkbox" name="rc" value="${c.id}" ${sel0.includes(c.id)?'checked':''}> ${c.ico} ${c.t}</label>`).join('')}</div>
+    <div class="err" id="rer"></div><button class="btn shine" type="submit" style="width:100%;justify-content:center">Crear mi cuenta y ver cómo pagar</button>
+    <p class="mute" style="font-size:13px;margin:10px 0 0;text-align:center">Pagas por transferencia o depósito. Tu curso se abre al confirmar tu pago.</p></form>
     <p class="mute" style="margin-top:18px">¿Ya tienes cuenta? <a href="#login">Entra aquí</a></p>
   </div></section>`;
+  const marc=new Set();
+  const pintar=()=>{
+    const cnt={}; [...marc].forEach(i=>{const c=DOLORES[i][0]; cnt[c]=(cnt[c]||[]).concat(DOLORES[i][2]);});
+    const ids=Object.keys(cnt);
+    if(!ids.length){ $('#plan').innerHTML=''; return; }
+    document.querySelectorAll('input[name=rc]').forEach(x=>{ x.checked = ids.includes(x.value) || (sel0.includes(x.value)&&!marc.size); });
+    $('#plan').innerHTML=`<div class="plan"><div class="eb" style="margin:0 0 6px">✨ Tu plan recomendado</div>
+      ${ids.map(id=>`<div class="pr3"><div class="ph3">${CUR(id).ico} <b>${CUR(id).t}</b></div><p class="mute" style="margin:4px 0 6px">Porque marcaste: <i>“${cnt[id].join('”, “')}”</i></p><p style="margin:0">${PORQUE[id]}</p></div>`).join('')}
+      ${ids.length>=2?`<div class="todo">🚀 Marcaste cosas de ${ids.length} áreas. <b>Todo en uno</b> te da los 3 cursos con la app y los dos kits. <button type="button" class="btn s" id="todoBtn">Elegir Todo en uno</button></div>`:''}
+      <p class="mute" style="margin:10px 0 0;font-size:14px">Cada semana que lo dejas pasar, esto sigue igual. Empieza hoy con la lección 1.</p></div>`;
+    $('#todoBtn')?.addEventListener('click',()=>{ document.querySelectorAll('input[name=rc]').forEach(x=>x.checked=true); $('#rn').focus(); });
+  };
+  document.querySelector('.dol').addEventListener('click',e=>{ const b=e.target.closest('[data-dl]'); if(!b) return; const i=+b.dataset.dl; marc.has(i)?marc.delete(i):marc.add(i); b.classList.toggle('on'); pintar(); });
   $('#fr').addEventListener('submit', async e=>{
     e.preventDefault(); const cs=[...document.querySelectorAll('input[name=rc]:checked')].map(x=>x.value);
     if(!cs.length){ $('#rer').textContent='Elige al menos un curso.'; return; }
