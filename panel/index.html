@@ -260,6 +260,13 @@ code{display:block;margin-top:4px;font:13.5px ui-monospace,Menlo,monospace;color
 .ocl summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t3)}.ocl .row{padding-top:12px;margin-top:12px;border-top:1px solid var(--bd)}
 @media (max-width:600px){.lk{grid-template-columns:44px 1fr}.lk .lkb{grid-column:1/-1}}
 @media (min-width:768px){.links{grid-template-columns:1fr 1fr}}
+
+.pendsec h2:before{background:#FBBF24;box-shadow:0 0 10px #FBBF24}
+.app.pnd{grid-template-columns:52px 1fr;cursor:default;border-style:dashed;border-color:rgba(251,191,36,.3);background:linear-gradient(160deg,#141109,#0a0a0c)}
+.app.pnd .ico{filter:grayscale(.3)}
+.pn{display:block;color:var(--t3);font-size:12.5px;margin-top:6px;line-height:1.35}
+.pb{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.pb .ib{font-size:12px;padding:7px 10px}
+.app.pnd.add{cursor:pointer;border-color:#2c2838;background:transparent;opacity:.75}.app.pnd.add .ico{background:transparent;font-size:26px;color:var(--t3)}
 </style>
 </head>
 <body>
@@ -281,7 +288,7 @@ code{display:block;margin-top:4px;font:13.5px ui-monospace,Menlo,monospace;color
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796761425';
+const APP_V='1796761632';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -332,7 +339,7 @@ async function cargar(){
     sb.from('inscripciones').select('user_id,activo'),
     sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20)
   ]);
-  S.apps=(a.data||[]).filter(x=>x.activa); S.ocultas=(a.data||[]).filter(x=>!x.activa); S.chq={}; S.hist={};
+  S.apps=(a.data||[]).filter(x=>x.activa&&x.estado!=='pendiente'); S.pend=(a.data||[]).filter(x=>x.activa&&x.estado==='pendiente'); S.ocultas=(a.data||[]).filter(x=>!x.activa); S.chq={}; S.hist={};
   (c.data||[]).forEach(x=>{ if(!S.chq[x.app_id]||(S.chq[x.app_id].seo==null&&x.seo!=null)) S.chq[x.app_id]=S.chq[x.app_id]||x; (S.hist[x.app_id]=S.hist[x.app_id]||[]).push(x)});
   // último chequeo completo (con seo) por app
   for(const id in S.hist){const full=S.hist[id].find(x=>x.seo!=null); S.chq[id]={...S.hist[id][0],...(full?{seo:full.seo,checks:full.checks,kb:full.kb,google:full.google,google_nota:full.google_nota}:{})}}
@@ -409,6 +416,22 @@ async function quitarApp(a){preguntar(`¿Quitar ${a.nombre} del panel?`,'La app 
   const {error}=await sb.from('apps').update({activa:false}).eq('id',a.id);if(error){alert('No se pudo quitar.');return}
   clearTimeout(VT);await cargar();go(S.prev==='inicio'?'inicio':'apps')})}
 async function regresarApp(id){await sb.from('apps').update({activa:true}).eq('id',id);await cargar();S.live[id]=undefined;render();revisarVivo()}
+
+function secPend(){const L=S.pend||[];return `<div class="sec pendsec"><h2>⏳ Apps pendientes</h2><span>en GitHub, falta publicarlas · ${L.length}</span></div>
+  <div class="apps grid grid3">${L.map(a=>`<div class="app pnd"><div class="ico">${a.icono||'📱'}</div><div style="min-width:0"><div class="nm">${esc(a.nombre)}</div><div class="mt"><span class="pl g">⏳ Por publicar</span></div>${a.nota?`<small class="pn">${esc(a.nota)}</small>`:''}
+   <div class="pb"><button class="ib or" data-pmd="${a.id}">📨 Pedir a Claude</button><button class="ib" data-pok="${a.id}">✓ Ya está publicada</button><button class="ib" data-pdel="${a.id}">Quitar</button></div></div></div>`).join('')}
+   <div class="app pnd add" id="padd"><div class="ico">＋</div><div><div class="nm">Agregar pendiente</div><small class="pn">Una app que estás haciendo y aún no sale</small></div></div></div>`}
+function bindPend(){
+  A.querySelectorAll('[data-pmd]').forEach(b=>b.onclick=()=>{const a=S.pend.find(x=>x.id===b.dataset.pmd);mandar(b,'Terminar y publicar '+a.nombre,`Claude, termina y publica la app ${a.nombre}. ${a.nota||''} Repositorio/link actual: ${a.url}. Publícala en GitHub Pages de supernova-colab, revisa que se vea bien en celular y iPad, y cuando quede pásala a "publicada" en mi panel (tabla apps de Supabase npryoickunxvtdlkoswu, campo estado y url).`,a.id)});
+  A.querySelectorAll('[data-pok]').forEach(b=>b.onclick=()=>{const a=S.pend.find(x=>x.id===b.dataset.pok);
+    $('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px">¿Ya quedó <em>${esc(a.nombre)}</em>?</h1><p class="sub">Pega el link donde ya se ve publicada.</p><div class="lg" style="margin:0;padding:0;max-width:none;text-align:left"><input id="pu" placeholder="https://supernova-colab.github.io/…" inputmode="url" value="${a.url.includes('github.com/')?'':esc(a.url)}"><label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--t2);font-size:15px"><input type="checkbox" id="pp" ${a.publica?'checked':''} style="width:20px;height:20px;margin:0">Es pública (debe salir en Google)</label><button class="btn" id="pgo">Sí, ya está publicada ✓</button><div class="err" id="er"></div></div>`;
+    $('#sh').classList.add('on');$('#xx').onclick=cerrar;
+    $('#pgo').onclick=async()=>{let u=$('#pu').value.trim();if(u&&!/^https?:/.test(u))u='https://'+u;if(!u){$('#er').textContent='Pega el link.';return}
+      const {error}=await sb.from('apps').update({url:u,estado:'publicada',publica:$('#pp').checked}).eq('id',a.id);if(error){$('#er').textContent='No se pudo guardar.';return}
+      cerrar();await cargar();render();revisarVivo()}});
+  A.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const a=S.pend.find(x=>x.id===b.dataset.pdel);preguntar(`¿Quitar ${a.nombre} de pendientes?`,'No borra nada en GitHub; solo deja de salir aquí.','Sí, quitarla','Cancelar',async()=>{await sb.from('apps').update({activa:false}).eq('id',a.id);await cargar();render()})});
+  if($('#padd')) $('#padd').onclick=()=>nuevaApp(true);
+}
 function vInicio(){
   const h=new Date().getHours(), sal=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
   const vivos=Object.values(S.live), on=vivos.filter(x=>x.online).length, tot=S.apps.length;
@@ -428,6 +451,7 @@ function vInicio(){
   </div>
   ${secApps(S.apps.filter(a=>a.publica),false,W()?9:3)}
   ${secApps(S.apps.filter(a=>!a.publica),true,W()?9:3)}
+  ${secPend()}
   <div class="cols"><div>
   ${tareas.length?`<div class="sec"><h2>3 cosas para hoy</h2><span>${f?fecha(f):''}</span></div><div class="tasks">${tareas.map((t,i)=>[t,f+':'+i]).sort((x,y)=>!!S.done[x[1]]-!!S.done[y[1]]).map(([t,k])=>`<div class="task ${S.done[k]?'d':''}" data-t="${k}" data-tt="${esc(t)}"><i>${S.done[k]?'✓':''}</i><span>${esc(t)}</span>${S.done[k]?'<em class="hecha">Hecha</em>':''}</div>`).join('')}</div>${tareas.every((t,i)=>S.done[f+':'+i])?'<p class="note" style="margin:12px 4px 0">🎉 Día completo. Buen trabajo.</p>':''}`:''}
   <div class="sec"><h2>Academia</h2></div>
@@ -456,6 +480,8 @@ function vApps(){
   ${secApps(pub,false)}
   <div class="sep"></div>
   ${secApps(pri,true)}
+  <div class="sep"></div>
+  ${secPend()}
   <button class="btn" id="mdall" style="margin-top:26px">📨 Mandar errores a Claude · ${nErr()}</button>
   <button class="btn g" id="cpall">📋 Copiar para pegar en el chat</button>
   <button class="btn g" id="nueva">＋ Agregar app</button>
@@ -574,17 +600,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){cerrar();if(S.view=
 function preguntar(t,sub,si,no,ok){$('#cfb').innerHTML=`<h3>${esc(t)}</h3><p>${esc(sub)}</p><button class="btn" id="cfy">${esc(si)}</button><button class="btn g" id="cfn">${esc(no)}</button>`;$('#cf').classList.add('on');$('#cfy').onclick=()=>{$('#cf').classList.remove('on');ok()};$('#cfn').onclick=()=>$('#cf').classList.remove('on')}
 $('#sh').onclick=e=>{if(e.target.id==='sh')cerrar()};
 
-function nuevaApp(){
-  $('#sb').innerHTML=`<div class="grab"></div><h1 style="font-size:24px">Agregar <em>app</em></h1><p class="sub">Aparecerá en tu panel y el equipo la revisará cada mañana.</p>
+function nuevaApp(pend=false){
+  $('#sb').innerHTML=`<div class="grab"></div><h1 style="font-size:24px">Agregar <em>${pend?'app pendiente':'app'}</em></h1><p class="sub">Aparecerá en tu panel y el equipo la revisará cada mañana.</p>
   <div class="lg" style="margin:0;padding:0;max-width:none;text-align:left">
   <input id="n1" placeholder="Nombre (ej. Team Z Muay Thai)"><input id="n2" placeholder="Link de GitHub (https://supernova-colab.github.io/…)" inputmode="url"><input id="n3" placeholder="Emoji (ej. 🥊)" maxlength="4">
   <select id="n4" style="width:100%;margin-top:10px;background:var(--c1);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:15px;font:16px Inter"><option value="Cliente">Cliente</option><option value="Personal">Personal (mía)</option></select>
   <label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--t2);font-size:15px"><input type="checkbox" id="n5" checked style="width:20px;height:20px;margin:0">Es pública (debe salir en Google)</label>
   <button class="btn" id="ok">Guardar</button><button class="btn g" id="cl">Cancelar</button><div class="err" id="er"></div></div>`;
   $('#sh').classList.add('on'); $('#cl').onclick=cerrar;
-  $('#ok').onclick=async()=>{let u=$('#n2').value.trim();if(u&&!/^https?:/.test(u))u='https://'+u;const n=$('#n1').value.trim();if(!n||!u){$('#er').textContent='Pon nombre y link.';return}
+  $('#ok').onclick=async()=>{let u=$('#n2').value.trim();if(u&&!/^https?:/.test(u))u='https://'+u;const n=$('#n1').value.trim();if(pend&&!u)u='https://github.com/supernova-colab';if(!n||!u){$('#er').textContent='Pon nombre y link.';return}
     const id=n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'').slice(0,24)+Date.now().toString(36).slice(-3);
-    const {error}=await sb.from('apps').insert({id,nombre:n,url:u,icono:$('#n3').value||'📱',tipo:$('#n4').value,publica:$('#n5').checked,orden:99});
+    const {error}=await sb.from('apps').insert({id,nombre:n,url:u,icono:$('#n3').value||'📱',tipo:$('#n4').value,publica:$('#n5').checked,orden:99,estado:pend?'pendiente':'publicada'});
     if(error){$('#er').textContent='No se pudo guardar.';return} cerrar(); await cargar(); S.live[id]=await ping(u); render()};
 }
 
@@ -600,7 +626,8 @@ function render(){
     else preguntar('¿Ya quedó hecha?',e.dataset.tt,'Sí, ya quedó ✓','Todavía no',()=>set(true))});
   if($('#out')) $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
   if($('#rev')) $('#rev').onclick=async()=>{$('#rev').innerHTML='<span class="spin"></span> Revisando';S.live={};render();await revisarVivo(true)};
-  if($('#nueva')) $('#nueva').onclick=nuevaApp;
+  if($('#nueva')) $('#nueva').onclick=()=>nuevaApp(false);
+  bindPend();
   A.querySelectorAll('[data-cpl]').forEach(b=>b.onclick=()=>copiaSimple(b,b.dataset.cpl));
   if($('#cpls')) $('#cpls').onclick=()=>copiaSimple($('#cpls'),S.apps.map(a=>a.nombre+': '+a.url).join('\n'));
   A.querySelectorAll('[data-back-app]').forEach(b=>b.onclick=()=>regresarApp(b.dataset.backApp));
