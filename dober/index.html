@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-build" content="20261208-3">
+<meta name="app-build" content="20261208-4">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -139,6 +139,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--v2);outline-off
 .tb{flex:none;height:38px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(217,70,239,.18);border:1px solid rgba(217,70,239,.5);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tb.run{background:var(--lava);border-color:transparent;box-shadow:0 0 18px -4px #d946ef}
 .tb.rest{height:32px;font-size:12px;padding:0 12px}
+.rt{margin:4px 0 10px}
+.rtc{display:flex;gap:8px;flex-wrap:wrap}
+.rtc button{min-width:52px;height:44px;padding:0 12px;border-radius:14px;font-weight:700;font-size:14px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.rtc button.nx{border-color:var(--v2);box-shadow:0 0 0 3px rgba(217,70,239,.18)}
+.rtc button.ok{background:var(--lava);border-color:transparent}
+.rts{display:grid;gap:4px;margin-top:8px;font-size:12.5px;color:var(--mut)}
+.rts b{color:#fff;font-weight:600}
+.rtw{flex-basis:100%;padding-left:48px}
+.rtf{margin:-4px 0 14px}.rtf .rtc button{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3)}.rtf .rtc button.ok{background:#fff;color:#4c1d95}.rtf .rts{color:#f5e9ff}
+.fl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 6px}
+.fl button{height:52px;border-radius:14px;font-size:13px;font-weight:600;background:rgba(255,255,255,.07);border:1px solid var(--line);line-height:1.2}
+.fl button.on{background:var(--lava);border-color:transparent}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ex .chev{flex:none;color:var(--dim)}
 .fin{position:relative;overflow:hidden;border-radius:26px;padding:20px;margin-top:16px;background:linear-gradient(140deg,rgba(168,85,247,.55),rgba(217,70,239,.45) 50%,rgba(91,33,182,.6));border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 60px -24px #c026d3}
 .fin:after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.16),transparent);transform:translate3d(-120%,0,0);will-change:transform;animation:sheen 7s ease-in-out infinite;pointer-events:none}
@@ -482,6 +495,30 @@ function tbTick(){if(!TB)return;const left=Math.max(0,Math.ceil((TB.end-Date.now
   if(k!=="__rest"){const e=exs(cur).find(x=>x[0]===k);if(e){const st=ls.get("sets-"+today,{}),n=setsFor(e,phNow());st[k]=Math.min(n,(st[k]||0)+1);ls.set("sets-"+today,st);if(st[k]>=n){setCk(k,true);toast("¡Listo! "+k+" ✓");return}toast(`Serie ${st[k]} de ${n} lista`)}}else toast("Descanso terminado. ¡Vamos!");
   renderHoy()}}
 function tbStart(k,t){if(TB){const same=TB.k===k;clearInterval(TB.iv);TB=null;renderHoy();if(same){toast("Timer detenido");return}}buzz();beep(660,200);TB={k,t,end:Date.now()+t*1000,iv:setInterval(tbTick,250)};tbTick()}
+/* registro por ronda */
+const FEEL=["😎 Fácil","💪 Bien","🥵 Duro","💀 Al límite"];
+const rlog=()=>ls.get("rlog-"+today,{});
+function rtHtml(id,n){const L=rlog()[id]||{};let nx=0;for(let i=1;i<=n;i++)if(!L[i]){nx=i;break}
+ const chips=Array.from({length:n},(_,i)=>`<button data-rid="${esc(id)}" data-rn="${n}" data-r="${i+1}" class="${L[i+1]?"ok":i+1===nx?"nx":""}" aria-label="Ronda ${i+1}">${L[i+1]?"✓ ":""}R${i+1}</button>`).join("");
+ const sum=Object.keys(L).sort((a,b)=>a-b).map(r=>{const x=L[r],p=[FEEL[x.f]||""];if(x.kg)p.push(x.kg+" "+(x.u||"kg"));if(x.t)p.push(x.t);if(x.n)p.push(x.n);return`<div><b>R${r}</b> · ${esc(p.filter(Boolean).join(" · "))}</div>`}).join("");
+ return`<div class="rt"><div class="rtc">${chips}</div>${sum?`<div class="rts">${sum}</div>`:""}</div>`}
+function openRound(id,n,r){const L=rlog(),x=(L[id]||{})[r]||{},name=id.slice(2);let f=x.f,u=x.u||ls.get("rU","kg");
+ $("sheet").innerHTML=`<div class="grab"></div><h3 id="sh-t">Ronda ${r} de ${n}</h3><span class="pre">${esc(name)}</span>
+ <div class="lbl" style="margin-top:18px">¿Cómo te sentiste?</div><div class="fl" id="rf">${FEEL.map((t,i)=>`<button data-f="${i}" class="${f===i?"on":""}">${t}</button>`).join("")}</div>
+ <div class="r2"><label class="fld"><span>¿Cuánto cargaste?</span><div style="display:flex;gap:8px"><input class="inp" id="rkg" inputmode="decimal" placeholder="Opcional" value="${esc(x.kg||"")}"><button class="btn" id="ru" style="height:46px;padding:0 12px;flex:none">${u}</button></div></label>
+ <label class="fld"><span>Tiempo de la ronda</span><input class="inp" id="rt" inputmode="numeric" placeholder="3:10" value="${esc(x.t||"")}"></label></div>
+ <label class="fld"><span>¿Cómo te fue?</span><input class="inp" id="rn" maxlength="80" placeholder="Ej. bajé ritmo en el remo" value="${esc(x.n||"")}"></label>
+ <div class="row" style="margin-top:18px"><button class="btn lv" id="rok" style="flex:1">Marcar ronda ${r}</button>${L[id]&&L[id][r]?'<button class="btn" id="rdel">Quitar</button>':'<button class="btn" id="shx">Cerrar</button>'}</div>`;
+ $("sbg").classList.add("open");$("sheet").classList.add("open");
+ $("rf").onclick=e=>{const b=e.target.closest("button");if(!b)return;buzz();f=+b.dataset.f;[...$("rf").children].forEach(c=>c.classList.toggle("on",c===b))};
+ $("ru").onclick=()=>{u=u==="kg"?"lb":"kg";$("ru").textContent=u;ls.set("rU",u)};
+ if($("shx"))$("shx").onclick=closeSh;
+ if($("rdel"))$("rdel").onclick=()=>{const L2=rlog();if(L2[id])delete L2[id][r];ls.set("rlog-"+today,L2);closeSh();renderHoy()};
+ $("rok").onclick=()=>{const L2=rlog();L2[id]=L2[id]||{};L2[id][r]={f:f==null?1:f,kg:$("rkg").value.trim(),u,t:$("rt").value.trim(),n:$("rn").value.trim()};ls.set("rlog-"+today,L2);closeSh();buzz();
+  const done=Object.keys(L2[id]).length>=n;
+  if(done){const c=ck(cur);if(id.startsWith("S:")){const sec=D[cur].sec.find(s=>s[0]===id.slice(2));if(sec)sec[1].forEach(e=>c[e[0]]=true);ls.set("chk-"+cur,c);setCk(sec?sec[1][sec[1].length-1][0]:"FIN",true)}else if(id.startsWith("E:"))setCk(id.slice(2),true);else setCk("FIN",true);toast("¡Todas las rondas listas! 🔥")}
+  else{renderHoy();toast(`Ronda ${r} lista · faltan ${n-Object.keys(L2[id]).length}`)}}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rid]");if(!b)return;e.stopPropagation();buzz();openRound(b.dataset.rid,+b.dataset.rn,+b.dataset.r)},true);
 function unitOf(k){return (ls.get("unit",{})[k])||"kg"}
 const DN=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const TIPS=[
@@ -544,10 +581,10 @@ function renderHoy(){
  renderRdy();
  const tp=tipToday();$("tipHoy").innerHTML=`<span class="ic">${tp[0]}</span><span><small>Consejo de comida de hoy</small><b>${esc(tp[1])}</b></span>`;
  $("dk").textContent=DN[cur]+(cur===wd-1?" · hoy":"");$("dn").textContent=x.n;$("ds").textContent=x.s;
- $("list").innerHTML=x.sec.map(s=>`<div class="lbl lbt"><span>${esc(s[0])}</span>${(()=>{const m=s[0].match(/(\d+)\s*s de descanso/);return m?`<button class="tb rest" data-tb="${m[1]}" data-tk="__rest">▶ Descanso ${fmtS(+m[1])}</button>`:""})()}</div>`+s[1].map(e=>`<div class="ex${c[e[0]]?" on":""}" data-k="${esc(e[0])}"><button class="ck" data-a="ck" aria-label="Marcar ${esc(e[0])}">${tick}</button><button class="t" data-a="op"><b>${esc(e[0])}</b><small>${esc(prescNow(e))}</small></button>${(()=>{const t=secsOf(prescNow(e));return t?`<button class="tb" data-tb="${t}" data-tk="${esc(e[0])}">▶ ${fmtS(t)}</button>`:""})()}<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>${e[3]==="wu"?"":isErg(e[0])?`<label class="kgr"><span>¿Qué ritmo marcaste?${(()=>{const g=suggP(e[0]);return g?`<br><i class="sg">La pasada ${g.prev} · hoy busca ${g.t}</i>`:`<br><i class="sg">El tiempo por 500 m que sale en la pantalla</i>`})()}</span><input class="kgi" inputmode="numeric" placeholder="2:05" data-kgi="${esc(e[0])}" value="${esc(kg[e[0]]||"")}"><em class="pu">/500 m</em></label>`:`<label class="kgr"><span>¿Cuánto cargaste?${(()=>{const g=sugg(e[0]);return g?`<br><i class="sg">La pasada ${g.prev} · hoy prueba ${g.t} ${g.u}</i>`:""})()}</span><input class="kgi" inputmode="decimal" placeholder="Opcional" data-kgi="${esc(e[0])}" value="${esc(kg[e[0]]||"")}"><button type="button" class="un${unitOf(e[0])==="lb"?" lb":""}" data-un="${esc(e[0])}" aria-label="Cambiar unidad">${unitOf(e[0])}</button></label>`}</div>`).join("")).join("");
+ $("list").innerHTML=x.sec.map(s=>`<div class="lbl lbt"><span>${esc(s[0])}</span>${(()=>{const m=s[0].match(/(\d+)\s*s de descanso/);return m?`<button class="tb rest" data-tb="${m[1]}" data-tk="__rest">▶ Descanso ${fmtS(+m[1])}</button>`:""})()}</div>${(()=>{const m=s[0].match(/^(\d+) rondas/);return m?rtHtml("S:"+s[0],+m[1]):""})()}`+s[1].map(e=>`<div class="ex${c[e[0]]?" on":""}" data-k="${esc(e[0])}"><button class="ck" data-a="ck" aria-label="Marcar ${esc(e[0])}">${tick}</button><button class="t" data-a="op"><b>${esc(e[0])}</b><small>${esc(prescNow(e))}</small></button>${(()=>{const t=secsOf(prescNow(e));return t?`<button class="tb" data-tb="${t}" data-tk="${esc(e[0])}">▶ ${fmtS(t)}</button>`:""})()}<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>${(()=>{const m=prescNow(e).match(/^(\d+) rondas/);return m?`<div class="rtw">${rtHtml("E:"+e[0],+m[1])}</div>`:""})()}${e[3]==="wu"?"":isErg(e[0])?`<label class="kgr"><span>¿Qué ritmo marcaste?${(()=>{const g=suggP(e[0]);return g?`<br><i class="sg">La pasada ${g.prev} · hoy busca ${g.t}</i>`:`<br><i class="sg">El tiempo por 500 m que sale en la pantalla</i>`})()}</span><input class="kgi" inputmode="numeric" placeholder="2:05" data-kgi="${esc(e[0])}" value="${esc(kg[e[0]]||"")}"><em class="pu">/500 m</em></label>`:`<label class="kgr"${/^\d+ rondas/.test(prescNow(e))?' style="display:none"':""}><span>¿Cuánto cargaste?${(()=>{const g=sugg(e[0]);return g?`<br><i class="sg">La pasada ${g.prev} · hoy prueba ${g.t} ${g.u}</i>`:""})()}</span><input class="kgi" inputmode="decimal" placeholder="Opcional" data-kgi="${esc(e[0])}" value="${esc(kg[e[0]]||"")}"><button type="button" class="un${unitOf(e[0])==="lb"?" lb":""}" data-un="${esc(e[0])}" aria-label="Cambiar unidad">${unitOf(e[0])}</button></label>`}</div>`).join("")).join("");
  if(TB)setTimeout(tbTick,0);
  const f=x.f;
- $("fin").innerHTML=`<div class="k">Finisher · ${esc(f.tm[1]?f.m.replace(/\d+/,tmFor(f.tm,phNow())[1]):f.m)} · ${cur===wd-1&&zoneNow()==="r"?"hoy: sáltalo, recupera":cur===wd-1&&zoneNow()==="y"?"hoy: al 70%":"semana "+(phNow()+1)+": "+esc(PH[phNow()].f)}</div><h3>${esc(f.t)}</h3><ul>${f.l.map(l=>`<li>${esc(l)}</li>`).join("")}</ul><div class="row"><button class="btn wh" data-a="tm">Abrir timer</button><button class="btn" data-a="fd">${c.FIN?"Hecho ✓":"Marcar hecho"}</button></div>`;
+ $("fin").innerHTML=`<div class="k">Finisher · ${esc(f.tm[1]?f.m.replace(/\d+/,tmFor(f.tm,phNow())[1]):f.m)} · ${cur===wd-1&&zoneNow()==="r"?"hoy: sáltalo, recupera":cur===wd-1&&zoneNow()==="y"?"hoy: al 70%":"semana "+(phNow()+1)+": "+esc(PH[phNow()].f)}</div><h3>${esc(f.t)}</h3><ul>${f.l.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>${(()=>{const m=f.m.match(/^(\d+) rondas/);return m?`<div class="rtf">${rtHtml("F:"+f.t,+m[1])}</div>`:""})()}<div class="row"><button class="btn wh" data-a="tm">Abrir timer</button><button class="btn" data-a="fd">${c.FIN?"Hecho ✓":"Marcar hecho"}</button></div>`;
  ring();
 }
 /* chequeo de recuperación: estrés total (cortisol) vs. recuperación */
