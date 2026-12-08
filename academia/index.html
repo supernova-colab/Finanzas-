@@ -218,6 +218,40 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 .mcap .tas:after{content:"";position:absolute;left:-8px;bottom:-18px;width:21px;height:24px;border-radius:5px 5px 10px 10px;background:#fff;box-shadow:0 0 14px #B9A3FF}
 .mcap:before{content:"";position:absolute;left:104px;top:8px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff;z-index:2}
 @keyframes tsw{50%{transform:rotate(-28deg)}}
+
+/* ---- landing compacta ---- */
+.hero2{padding-top:22px;padding-bottom:8px}
+.htop{display:flex;align-items:flex-start;gap:4px}.hx{flex:1;min-width:0}
+.hero2 .hot{margin-bottom:12px;font-size:12px;padding:6px 12px}
+.h1s{font-size:clamp(30px,8.2vw,54px)!important;line-height:1.05;margin:0 0 10px}
+.rot{margin:0;min-height:26px;font-weight:700;color:var(--pl);font-size:16px}
+#rotT{display:inline-block}#rotT.in{animation:rin .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes rin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.masc.hs{flex:none;width:118px;margin-top:-4px}.masc.hs .bub{font-size:11px;padding:7px 9px;margin-bottom:8px;white-space:nowrap}
+.masc.hs .cbw{width:118px;height:120px}.masc.hs .cbw .cb{transform:scale(.25)}
+.ctiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.ct{position:relative;overflow:hidden;border:0;border-radius:20px;padding:14px 8px 12px;background:var(--bg);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-shadow:0 10px 30px rgba(139,92,246,.3);transition:transform .2s}
+.ct:active{transform:scale(.96)}.ct .ce{font-size:30px;animation:bob 4s ease-in-out infinite}.ct b{font-size:13px;line-height:1.2}.ct small{font-size:11px;font-weight:700;background:rgba(0,0,0,.28);padding:3px 8px;border-radius:99px}
+.ct:after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shn 4s ease-in-out infinite}
+.hcta{margin-top:14px}.hcta .btn{flex:1;justify-content:center}
+.hero2 .chips3{margin-top:12px}.hero2 .chips3 span{font-size:12px;padding:6px 10px}
+.tabsec{padding-top:10px}
+.tbar{position:sticky;top:64px;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:0 -2px 6px;background:linear-gradient(#000 70%,transparent);scrollbar-width:none}
+.tbar::-webkit-scrollbar{display:none}
+.tb{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:99px;padding:10px 15px;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.tb.on{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 0 24px rgba(139,92,246,.55)}
+.pane{display:none}.pane.on{display:block;animation:rin .45s cubic-bezier(.2,.8,.2,1)}
+.swipe{display:grid;grid-auto-flow:column;grid-auto-columns:min(82%,340px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 10px;scrollbar-width:none}
+.swipe::-webkit-scrollbar{display:none}.swipe>*{scroll-snap-align:start}
+.swipe .cc .band{height:100px}.swipe .cc .big{font-size:52px}
+.combo2{position:relative;border:2px solid var(--p)!important;box-shadow:0 0 40px rgba(139,92,246,.35)}.combo2 .rib{top:10px;left:auto;right:10px;z-index:2}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:4px}.dots i{width:7px;height:7px;border-radius:99px;background:#3a3348;transition:all .3s}.dots i.on{width:22px;background:var(--p)}
+.como2{display:grid;gap:18px}.dual2{position:relative;display:flex;justify-content:center;min-height:400px}.dual2 .phv{width:170px}
+.dual2 .pa{transform:rotate(-6deg) translateX(22px);z-index:1}.dual2 .pb{transform:rotate(6deg) translate(-22px,34px)}
+@media(min-width:860px){.como2{grid-template-columns:1fr 1fr;align-items:center}.dual2 .phv{width:210px}.dual2{min-height:480px}.swipe{grid-auto-columns:300px}}
+.vcard .vid{max-height:520px}
+.pq{min-height:100%}
+.sticky.on{transform:none}
 </style>
 </head>
 <body>
@@ -299,87 +333,82 @@ function mascota(msg,cls=''){
 }
 const phoneV=(src,cls='',sticker='')=>`<div class="phv ${cls}"><img src="${src}" alt="" loading="lazy">${sticker}</div>`;
 function landing(){
-  const cursosV=[
-    {id:'finanzas',band:'linear-gradient(135deg,#8B5CF6,#4b2ca8)',pr:'Ordena tu dinero y empieza a ahorrar',b:['Descubre a dónde se va tu dinero','Presupuesto real y fondo de emergencia','Sal de deudas con un plan'],tool:'📱 App Mis finanzas'},
-    {id:'redes',band:'linear-gradient(135deg,#c04cf0,#6D3BEF)',pr:'Que tus redes te traigan clientes',b:['Perfil que da confianza','Carruseles y reels que se guardan','Historias y mensajes que venden'],tool:'🧰 Kit de Redes'},
-    {id:'ia',band:'linear-gradient(135deg,#5b8cff,#8B5CF6)',pr:'Usa la IA a tu favor desde hoy',b:['Textos que suenan a ti','Fotos de producto de estudio','Reels y carruseles con IA'],tool:'🤖 Kit de IA'}];
+  const CV={
+    finanzas:{band:'linear-gradient(135deg,#8B5CF6,#4b2ca8)',pr:'Ordena tu dinero y empieza a ahorrar',b:['Descubre a dónde se va tu dinero','Presupuesto real y fondo de emergencia','Sal de deudas con un plan'],tool:'📱 App Mis finanzas',ts:'+ App'},
+    redes:{band:'linear-gradient(135deg,#c04cf0,#6D3BEF)',pr:'Que tus redes te traigan clientes',b:['Perfil que da confianza','Carruseles y reels que se guardan','Historias y mensajes que venden'],tool:'🧰 Kit de Redes',ts:'+ Kit'},
+    ia:{band:'linear-gradient(135deg,#5b8cff,#8B5CF6)',pr:'Usa la IA a tu favor desde hoy',b:['Textos que suenan a ti','Fotos de producto de estudio','Reels y carruseles con IA'],tool:'🤖 Kit de IA',ts:'+ Kit'}};
+  const TABS=[['cursos','📚 Cursos'],['como','⚙️ Cómo funciona'],['gratis','▶ Gratis'],['para','🙋 Para quién'],['diag','🎯 Diagnóstico'],['faq','❓ Dudas']];
   app.innerHTML = `
-  <section class="hero lp"><div class="wrap two" style="align-items:center">
-    <div class="rv">
-      <span class="hot">🔥 Nuevo · Lección 1 gratis</span>
-      <h1>Aprende desde tu celular y <span class="hl">llévate la herramienta</span>.</h1>
-      <p class="lead">Finanzas, redes e IA en lecciones cortas que se abren por días. Al terminar te quedas con tu app o tu kit para seguir avanzando.</p>
-      <div class="cta"><a class="btn shine" href="#registro">Empieza ahora</a><a class="btn g" href="#gratis">▶ Ver lección gratis</a></div>
-      <div class="chips3"><span>📱 Desde tu celular</span><span>🎬 Video + tarea</span><span>🔓 Herramienta incluida</span></div>
-      <p class="mute" style="font-size:14px;margin-top:14px">¿Ya tienes cuenta? <a href="#login">Entra aquí</a></p>
+  <section class="hero2"><div class="wrap">
+    <div class="htop">
+      <div class="hx">
+        <span class="hot">🔥 Nuevo · Lección 1 gratis</span>
+        <h1 class="h1s">Aprende desde tu celular y <span class="hl">llévate la herramienta</span>.</h1>
+        <p class="rot"><span id="rotT">¿Se te va el dinero en la quincena?</span></p>
+      </div>
+      ${mascota('¡Te acompaño! 🎓','hs')}
     </div>
-    <div class="herov rv">
-      <span class="flt f1">💰</span><span class="flt f2">📸</span><span class="flt f3">🤖</span><span class="flt f4">✨</span>
-      ${phoneV('img/curso.jpg','tilt','<span class="stk s1">🔒 Se abre por días</span><span class="stk s2">🎁 Tu kit te espera</span>')}
-      ${mascota('¡Hola! Te acompaño en<br>cada lección 🎓','hm')}
+    <div class="ctiles">${['finanzas','redes','ia'].map(id=>`<button class="ct" data-tab="cursos" data-cs="${id}" style="--bg:${CV[id].band}"><span class="ce">${CUR(id).ico}</span><b>${CUR(id).t}</b><small>${CV[id].ts}</small></button>`).join('')}</div>
+    <div class="cta hcta"><a class="btn shine" href="#registro">Empieza ahora</a><button class="btn g" data-tab="gratis">▶ Lección gratis</button></div>
+    <div class="chips3"><span>📱 Desde tu celular</span><span>🎬 Video + tarea</span><span>🔓 Herramienta incluida</span><span>🏪 Con o sin negocio</span></div>
+  </div></section>
+
+  <section class="tabsec" id="info"><div class="wrap">
+    <div class="tbar" id="tbar">${TABS.map(([k,t],i)=>`<button class="tb ${i?'':'on'}" data-tab="${k}">${t}</button>`).join('')}</div>
+    <div class="tpanes">
+
+    <div class="pane on" data-pane="cursos">
+      <div class="swipe" id="swc">${['finanzas','redes','ia'].map(id=>{const c=CUR(id),v=CV[id]; return `<div class="cc" id="cc-${id}"><div class="band" style="background:${v.band}"><span class="big">${c.ico}</span><span class="wk">7 lecciones · 4 semanas</span></div>
+        <div class="ccb"><h3>${c.t}</h3><p class="pr">${v.pr}</p><ul>${v.b.map(x=>`<li>${x}</li>`).join('')}</ul>
+        <div class="tool">Te llevas: <b>${v.tool}</b></div><a class="btn shine" href="#registro-${id}" style="width:100%;justify-content:center">Empieza con este</a></div></div>`}).join('')}
+        <div class="cc combo2"><span class="rib">⭐ Lo más completo</span><div class="band" style="background:linear-gradient(135deg,#2a1752,#8B5CF6)"><span class="big">🚀</span></div><div class="ccb"><h3>Todo en uno</h3><p class="pr">Los 3 cursos juntos</p><ul><li>Finanzas + Redes + IA</li><li>App Mis finanzas</li><li>Kit de Redes y Kit de IA</li></ul><a class="btn shine" href="#registro-todo" style="width:100%;justify-content:center">Quiero todo</a></div></div>
+      </div>
+      <div class="dots" id="dts">${[0,1,2,3].map(i=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+    </div>
+
+    <div class="pane" data-pane="como">
+      <div class="como2">
+        <div class="steps3">${[['1','Crea tu cuenta','Elige tu curso y paga por transferencia.'],['2','Se abre tu curso','Una lección cada pocos días: video corto, pasos y una tarea.'],['3','Desbloquea tu herramienta','Al terminar te quedas con tu app o tu kit y tu certificado.']].map(([n,h,p])=>`<div class="st3"><span class="k">${n}</span><div><b>${h}</b><p>${p}</p></div></div>`).join('')}</div>
+        <div class="dual2">${phoneV('img/curso.jpg','pa','<span class="stk s3">🔒 Por días</span>')}${phoneV('img/kit.jpg','pb','<span class="stk s4">🔓 Tu kit</span>')}</div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="gratis">
+      <p class="mute" style="margin:0 0 12px;text-align:center">La lección 1 de cada curso, gratis. Desliza 👉</p>
+      <div class="swipe">${['finanzas','redes','ia'].map(id=>`<div class="vcard"><div class="vt">${CUR(id).ico} ${CUR(id).t}</div><video class="vid" src="videos/${id}-1.mp4" poster="videos/${id}-1.jpg" controls playsinline preload="none"></video></div>`).join('')}</div>
+      <div style="text-align:center;margin-top:16px"><a class="btn shine" href="#registro">Me gustó, quiero seguir</a></div>
+    </div>
+
+    <div class="pane" data-pane="para">
+      <div class="swipe">
+        <div class="card on pq"><div class="ico">🏪</div><h3>Tienes negocio o empresa</h3><ul class="pts" style="margin:0"><li>Redes e IA para <b>vender más</b></li><li>Fotos, reels y mensajes que cierran ventas</li><li>Separa el dinero del negocio del tuyo</li></ul></div>
+        <div class="card on pq"><div class="ico">🙋</div><h3>Aún no tienes negocio</h3><ul class="pts" style="margin:0"><li><b>Ordena tu dinero</b> y empieza a ahorrar</li><li>Marca personal para conseguir trabajo</li><li>IA para tu trabajo, la escuela y tu día</li><li>Ideas para empezar a emprender</li></ul></div>
+      </div>
+      <p class="mute" style="margin:12px 0 0">Cada lección trae tips para tu caso y los kits se adaptan a ti.</p>
+    </div>
+
+    <div class="pane" data-pane="diag"><p class="lead" style="margin-top:0">5 preguntas y te decimos por dónde empezar con tu dinero.</p><div id="diag"></div></div>
+
+    <div class="pane" data-pane="faq"><div class="faq">${[['¿Necesito computadora?','No. Todo funciona desde tu celular, sin descargar nada.'],['¿Cuánto tiempo me toma?','Cada lección dura unos minutos más su tarea. El curso completo son 4 semanas, a tu ritmo.'],['¿Y si no tengo negocio?','También es para ti: cada lección tiene tips para uso personal y los kits se adaptan a lo que haces.'],['¿Cómo pago?','Por transferencia. Al crear tu cuenta ves los datos, y cuando pagas tocas "Ya pagué".'],['¿Cuándo tengo acceso?','En cuanto confirmamos tu pago se abre tu curso, ahí mismo en tu cuenta.'],['¿Qué pasa al terminar?','Se desbloquea tu herramienta (app o kit) y tu certificado. Son tuyos para seguir usándolos.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div>
+
     </div>
   </div></section>
-
-  <div class="marq"><div class="mq">${Array(2).fill('<span>📱 Desde tu celular</span><span>🎬 Video corto + tarea</span><span>🔓 Te llevas tu herramienta</span><span>⚡ Lo más nuevo de IA</span><span>🎁 Lección 1 gratis</span><span>🏪 Con o sin negocio</span>').join('')}</div></div>
-
-  <section><div class="wrap">
-    <div class="rv"><div class="eb">¿Te suena?</div><h2>Si te pasa esto, <em>es para ti</em>.</h2></div>
-    <div class="pains">
-      ${[['💸','Llega la quincena y a los 3 días ya no sabes a dónde se fue.'],['📉','Publicas y publicas, pero casi nadie te escribe para comprar.'],['🤯','Todos hablan de IA y sientes que te estás quedando atrás.']].map(([e,t],i)=>`<div class="pain rv" style="transition-delay:${i*.1}s"><span class="pe">${e}</span><p>${t}</p></div>`).join('')}
-    </div>
-    <div class="fix rv">👇 Lo arreglamos en <b>4 semanas</b>, a tu ritmo y desde tu celular.</div>
-  </div></section>
-
-  <section><div class="wrap">
-    <div class="rv"><div class="eb">Los cursos</div><h2>Elige por dónde <em>empezar</em>.</h2></div>
-    <div class="cgrid">${cursosV.map((v,i)=>{const c=CUR(v.id); return `<div class="cc rv" style="transition-delay:${i*.1}s"><div class="band" style="background:${v.band}"><span class="big">${c.ico}</span><span class="wk">7 lecciones · 4 semanas</span></div>
-      <div class="ccb"><h3>${c.t}</h3><p class="pr">${v.pr}</p><ul>${v.b.map(x=>`<li>${x}</li>`).join('')}</ul>
-      <div class="tool">Te llevas: <b>${v.tool}</b></div><a class="btn shine" href="#registro-${v.id}" style="width:100%;justify-content:center">Empieza con este</a></div></div>`}).join('')}</div>
-    <div class="combo rv"><span class="rib">⭐ Lo más completo</span><div><div class="ico">🚀</div><h3>Todo en uno</h3><p class="mute" style="margin:0">Finanzas + Redes + IA, con la app y los dos kits.</p></div><a class="btn shine" href="#registro-todo">Quiero todo</a></div>
-    ${CURSOS.filter(c=>c.extra).map(c=>`<div class="card on extra rv" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px"><div><div class="ico">${c.ico}</div><span class="pill" style="margin-bottom:10px">Extra · opcional</span><h3>${c.t}</h3><p class="mute" style="margin:0">${esc(c.d)} Se agrega aparte a cualquier curso.</p></div><a class="btn g" href="#registro-${c.id}">Agregar extra</a></div>`).join('')}
-  </div></section>
-
-  <section><div class="wrap two" style="align-items:center">
-    <div class="rv"><div class="eb">Cómo funciona</div><h2>Sin prisa, pero <em>sin soltarlo</em>.</h2>
-      <div class="steps3">${[['1','Crea tu cuenta','Elige tu curso y haz tu pago por transferencia.'],['2','Se abre tu curso','Cada pocos días se abre una lección: video corto, pasos claros y una tarea.'],['3','Desbloquea tu herramienta','Al terminar te quedas con tu app o tu kit, y tu certificado.']].map(([n,h,p])=>`<div class="st3"><span class="k">${n}</span><div><b>${h}</b><p>${p}</p></div></div>`).join('')}</div>
-      <a class="btn shine" href="#registro" style="margin-top:18px">Crear mi cuenta</a></div>
-    <div class="dual rv">${phoneV('img/leccion.jpg','pa','<span class="stk s3">🎬 Video + tarea</span>')}${phoneV('img/kit.jpg','pb','<span class="stk s4">🔓 Tu kit</span>')}</div>
-  </div></section>
-
-  <section id="gratis"><div class="wrap">
-    <div class="rv" style="text-align:center"><span class="hot">▶ Gratis</span><h2 style="margin-top:14px">Pruébalo antes: <em>la lección 1</em> de cada curso.</h2></div>
-    <p class="mute" style="text-align:center;margin:8px 0 0">Desliza para ver los 3 👉</p><div class="vids" style="margin-top:18px">${['finanzas','redes','ia'].map(id=>`<div class="rv"><div class="vt">${CUR(id).ico} ${CUR(id).t}</div><video class="vid" src="videos/${id}-1.mp4" poster="videos/${id}-1.jpg" controls playsinline preload="none"></video></div>`).join('')}</div>
-    <div style="text-align:center;margin-top:22px" class="rv"><a class="btn shine" href="#registro">Me gustó, quiero seguir</a></div>
-  </div></section>
-
-  <section><div class="wrap">
-    <div class="rv"><div class="eb">¿Para quién es?</div><h2>Tengas negocio <em>o no</em>.</h2></div>
-    <div class="grid" style="margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-      <div class="card on rv"><div class="ico">🏪</div><h3>Tienes negocio o empresa</h3><ul class="pts" style="margin:0"><li>Redes e IA para <b>vender más</b></li><li>Fotos, reels y mensajes que cierran ventas</li><li>Separa el dinero del negocio del tuyo</li></ul></div>
-      <div class="card on rv"><div class="ico">🙋</div><h3>Aún no tienes negocio</h3><ul class="pts" style="margin:0"><li><b>Ordena tu dinero</b> y empieza a ahorrar</li><li>Marca personal para conseguir trabajo o clientes</li><li>IA para tu trabajo, la escuela y tu día a día</li><li>Ideas para empezar a emprender</li></ul></div>
-    </div>
-  </div></section>
-
-  <section id="diagnostico"><div class="wrap" style="max-width:720px">
-    <div class="rv"><span class="hot">🎯 Gratis · 1 minuto</span><h2 style="margin-top:14px">¿Cómo están <em>tus finanzas</em>?</h2>
-    <p class="lead">Contesta 5 preguntas y te decimos por dónde empezar.</p></div>
-    <div id="diag"></div>
-  </div></section>
-
-  <section><div class="wrap" style="max-width:760px">
-    <div class="rv"><div class="eb">Preguntas frecuentes</div><h2>Lo que todos <em>preguntan</em>.</h2></div>
-    <div class="faq rv">${[['¿Necesito computadora?','No. Todo funciona desde tu celular, sin descargar nada.'],['¿Cuánto tiempo me toma?','Cada lección dura unos minutos más su tarea. El curso completo son 4 semanas, a tu ritmo.'],['¿Y si no tengo negocio?','También es para ti: cada lección tiene tips para uso personal y los kits se adaptan a lo que haces.'],['¿Cómo pago?','Por transferencia. Al crear tu cuenta ves los datos, y cuando pagas tocas "Ya pagué".'],['¿Cuándo tengo acceso?','En cuanto confirmamos tu pago se abre tu curso, ahí mismo en tu cuenta.'],['¿Qué pasa al terminar?','Se desbloquea tu herramienta (app o kit) y tu certificado. Son tuyos para seguir usándolos.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
-  </div></section>
-
-  <section><div class="wrap">
-    <div class="finalc rv">${mascota('¿Empezamos? 🚀','fm')}<div><h2>Tu primera lección <em>te está esperando</em>.</h2><p class="lead">Crea tu cuenta en un minuto y empieza hoy.</p><a class="btn shine" href="#registro">Crear mi cuenta</a></div></div>
-  </div></section>
-  <div style="height:70px"></div>
-  <div class="sticky" id="stk"><span>🎁 Lección 1 gratis</span><a class="btn shine s" href="#registro">Empieza ahora</a></div>`;
+  <p class="mute" style="text-align:center;font-size:14px;margin:6px 0 0">¿Ya tienes cuenta? <a href="#login">Entra aquí</a></p>
+  <div style="height:80px"></div>
+  <div class="sticky on" id="stk"><span>🎁 Lección 1 gratis</span><a class="btn shine s" href="#registro">Empieza ahora</a></div>`;
   diag();
-  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.15});
-  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
-  const stk=document.getElementById('stk'); const onS=()=>{ if(!document.getElementById('stk')){ removeEventListener('scroll',onS); return; } stk.classList.toggle('on', scrollY>520); }; addEventListener('scroll',onS,{passive:true});
+  // tabs
+  const show=(k,cs)=>{ document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.tab===k)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===k));
+    const tb=document.querySelector(`.tb[data-tab="${k}"]`); tb?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+    if(cs){ const el=document.getElementById('cc-'+cs); const sw=document.getElementById('swc'); if(el&&sw) sw.scrollTo({left:el.offsetLeft-sw.offsetLeft-4,behavior:'smooth'}); }
+    const info=document.getElementById('info'); if(info.getBoundingClientRect().top>innerHeight*.55 || info.getBoundingClientRect().top<0) info.scrollIntoView({behavior:'smooth',block:'start'}); };
+  app.onclick=e=>{ const t=e.target.closest('[data-tab]'); if(t){ show(t.dataset.tab,t.dataset.cs); } };
+  // dots
+  const sw=document.getElementById('swc'), dts=[...document.querySelectorAll('#dts i')];
+  sw.addEventListener('scroll',()=>{ const i=Math.round(sw.scrollLeft/(sw.firstElementChild.offsetWidth+14)); dts.forEach((d,j)=>d.classList.toggle('on',j===i)); },{passive:true});
+  // texto que rota
+  const R=['¿Se te va el dinero en la quincena?','¿Publicas y nadie te compra?','¿Sientes que la IA te está rebasando?','Lo arreglamos en 4 semanas 💜']; let ri=0;
+  const rt=document.getElementById('rotT'); clearInterval(window._rot); window._rot=setInterval(()=>{ if(!document.body.contains(rt)){clearInterval(window._rot);return;} rt.classList.remove('in'); void rt.offsetWidth; ri=(ri+1)%R.length; rt.textContent=R[ri]; rt.classList.add('in'); },2600);
 }
 
 function diag(){
