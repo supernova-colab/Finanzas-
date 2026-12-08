@@ -226,6 +226,17 @@ nav button.on{background:var(--grad);box-shadow:0 6px 22px rgba(255,122,26,.25)}
 .ico{box-shadow:inset 0 0 0 1px rgba(185,163,255,.3),0 0 0 1px rgba(255,122,26,.08)}
 .spark i{background:linear-gradient(#FF9A4D,#8B5CF6)}
 .app:hover,.app:active{border-color:rgba(255,122,26,.35)}
+
+.sep{height:1px;background:linear-gradient(90deg,transparent,var(--bd),transparent);margin:40px 0 6px}
+.sec.priv h2{color:var(--t2)}.sec.priv h2:before{background:var(--ml);box-shadow:0 0 10px var(--ml)}
+.apps.pv .app{background:linear-gradient(160deg,#100d18,#0a0a0c);border-style:dashed;border-color:#2c2838}
+
+.ch{width:100%;height:auto;display:block}
+.cexp{margin:-6px 0 12px;color:var(--t3);font-size:13.5px;line-height:1.45}.cexp b{color:var(--t2)}
+.cres{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.cres div{background:var(--c1);border:1px solid var(--bd);border-radius:14px;padding:10px 12px}
+.cres small{display:block;color:var(--t3);font-size:11.5px}.cres b{font-size:17px}
+.cmsg{margin:12px 2px 0;font-size:14.5px;color:var(--t2)}
 </style>
 </head>
 <body>
@@ -246,7 +257,7 @@ nav button.on{background:var(--grad);box-shadow:0 6px 22px rgba(255,122,26,.25)}
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796760979';
+const APP_V='1796761167';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -361,8 +372,8 @@ function vInicio(){
     <div class="kpi m"><b>${prom}</b><small>calificación promedio para Google</small></div>
     <div class="kpi ${enG?'ok':'wa'}"><b>${enG}/${pub.length}</b><small>apps públicas que salen en Google</small></div>
   </div>
-  <div class="sec"><h2>Tus apps</h2><span data-go="apps" style="color:var(--ml);cursor:pointer">Ver todas ›</span></div>
-  <div class="apps grid grid3">${S.apps.slice(0,W()?9:4).map(appCard).join('')}</div>
+  ${secApps(S.apps.filter(a=>a.publica),false,W()?9:3)}
+  ${secApps(S.apps.filter(a=>!a.publica),true,W()?9:3)}
   <div class="cols"><div>
   ${tareas.length?`<div class="sec"><h2>3 cosas para hoy</h2><span>${f?fecha(f):''}</span></div><div class="tasks">${tareas.map((t,i)=>[t,f+':'+i]).sort((x,y)=>!!S.done[x[1]]-!!S.done[y[1]]).map(([t,k])=>`<div class="task ${S.done[k]?'d':''}" data-t="${k}" data-tt="${esc(t)}"><i>${S.done[k]?'✓':''}</i><span>${esc(t)}</span>${S.done[k]?'<em class="hecha">Hecha</em>':''}</div>`).join('')}</div>${tareas.every((t,i)=>S.done[f+':'+i])?'<p class="note" style="margin:12px 4px 0">🎉 Día completo. Buen trabajo.</p>':''}`:''}
   <div class="sec"><h2>Academia</h2></div>
@@ -382,13 +393,14 @@ function vInicio(){
 function fecha(f){return new Date(f+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})}
 function fechaUlt(){const fs=Object.values(S.chq).map(c=>c.fecha).sort().reverse();return fs[0]?new Date(fs[0]).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—'}
 
+function secApps(lista,priv,max){if(!lista.length)return '';return `<div class="sec ${priv?'priv':''}"><h2>${priv?'🔒 Apps privadas':'🌐 Apps públicas'}</h2><span>${priv?'solo con acceso · no buscan salir en Google':'las encuentra cualquiera en Google'} · ${lista.length}</span></div><div class="apps grid grid3 ${priv?'pv':''}">${lista.slice(0,max||99).map(appCard).join('')}</div>`}
 function vApps(){
-  const grupos=[['Propia','Tuyas'],['Cliente','Clientes'],['Barbería','Clientes'],['Personal','Personales']];
-  const orden=['Personales','Clientes']; const by={};
-  S.apps.forEach(a=>{const g=(grupos.find(x=>x[0]===a.tipo)||[0,'Clientes'])[1];(by[g]=by[g]||[]).push(a)});
+  const pub=S.apps.filter(a=>a.publica),pri=S.apps.filter(a=>!a.publica);
   return `<div class="wrap fade"><div class="top"><div class="brand">${LOGO}SUPERNOVA</div><button class="ib" id="rev">↻ Revisar ahora</button></div>
-  <h1>Tus <em>apps</em></h1><p class="sub">${S.apps.length} apps · toca una para ver cómo va en Google.</p>
-  ${orden.filter(g=>by[g]).map(g=>`<div class="sec"><h2>${g}</h2><span>${by[g].length}</span></div><div class="apps grid grid3">${by[g].map(appCard).join('')}</div>`).join('')}
+  <h1>Tus <em>apps</em></h1><p class="sub">${S.apps.length} apps en GitHub · toca una para ver cómo va.</p>
+  ${secApps(pub,false)}
+  <div class="sep"></div>
+  ${secApps(pri,true)}
   <button class="btn" id="cpall" style="margin-top:26px">📋 Copiar errores para Claude · ${nErr()}</button>
   <button class="btn g" id="nueva">＋ Agregar app</button></div>`}
 
@@ -424,13 +436,27 @@ const GRUPOS=[['Buscador',['titulo','descripcion','encabezado','indexable']],['C
 function grupoPct(c,ks){const v=ks.filter(k=>c.checks?.[k]);if(!v.length)return null;return Math.round(v.filter(k=>c.checks[k][0]).length/v.length*100)}
 function bigRing(v,lab){const r=40,C=2*Math.PI*r,p=(v??0)/100,col=v==null?'#333':v>=80?'url(#brg)':v>=50?'#FF9A4D':'#F87171';
   return `<div class="br"><svg viewBox="0 0 100 100"><defs><linearGradient id="brg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#FF7A1A"/></linearGradient></defs><circle cx="50" cy="50" r="${r}" stroke="#221d33" stroke-width="9" fill="none"/><circle cx="50" cy="50" r="${r}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${v??'–'}</text></svg><span>${lab}</span></div>`}
-function chart(P){const W=600,H=200,pts=P.filter(x=>x.online&&x.ms);if(pts.length<2)return `<div class="wait"><span class="spin"></span> Midiendo en vivo…</div>`;
-  const mx=Math.max(...pts.map(x=>x.ms))*1.25,mn=0,n=pts.length,X=i=>20+i*(W-40)/(Math.max(n-1,1)),Y=v=>H-20-(v-mn)/(mx-mn)*(H-40);
+function chart(P){const W=640,H=230,L=58,R=16,T=14,B=34,pts=P.filter(x=>x.online&&x.ms);if(pts.length<2)return `<div class="wait"><span class="spin"></span> Midiendo… en unos segundos aparece la gráfica</div>`;
+  const mxv=Math.max(...pts.map(x=>x.ms)),top=Math.max(1500,Math.ceil(mxv*1.25/500)*500),n=pts.length;
+  const X=i=>L+i*(W-L-R)/(Math.max(n-1,1)),Y=v=>T+(1-Math.min(v,top)/top)*(H-T-B);
   const d=pts.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x.ms).toFixed(1)}`).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ch"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B04BE0" stop-opacity=".45"/><stop offset=".6" stop-color="#8B5CF6" stop-opacity=".12"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9A3FF"/><stop offset="1" stop-color="#FF7A1A"/></linearGradient></defs>
-  ${[.25,.5,.75].map(f=>`<line x1="20" x2="${W-20}" y1="${20+f*(H-40)}" y2="${20+f*(H-40)}" stroke="#ffffff" stroke-opacity=".06"/>`).join('')}
-  <path d="${d} L${X(n-1)} ${H-20} L20 ${H-20}Z" fill="url(#ag)"/><path d="${d}" fill="none" stroke="url(#lg2)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-  ${pts.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.ms)}" r="${i===n-1?6:3.5}" fill="${i===n-1?'#FFB36B':'#B9A3FF'}"/>`).join('')}</svg>`}
+  const zona=(a,b,c,t)=>a>=top?'':`<rect x="${L}" y="${Y(Math.min(b,top))}" width="${W-L-R}" height="${Y(a)-Y(Math.min(b,top))}" fill="${c}" opacity=".07"/><text x="${W-R-6}" y="${Y(Math.min(b,top))+15}" text-anchor="end" font-size="11" fill="${c}" opacity=".9">${t}</text>`;
+  const st=top<=2000?500:top<=5000?1000:2000,ticks=[];for(let v=0;v<=top;v+=st)ticks.push(v);
+  const sec=v=>v===0?'0 s':v<1000?(v/1000).toFixed(2).replace(/0$/,'')+' s':(v/1000).toFixed(1).replace(/\.0$/,'')+' s';
+  const ix=[0,Math.floor((n-1)/2),n-1].filter((v,i,a)=>a.indexOf(v)===i);
+  const last=pts[n-1];
+  return `<svg viewBox="0 0 ${W} ${H}" class="ch"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B04BE0" stop-opacity=".4"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9A3FF"/><stop offset="1" stop-color="#FF7A1A"/></linearGradient></defs>
+  ${zona(0,1000,'#4ADE80','Rápida')}${zona(1000,2500,'#FBBF24','Normal')}${zona(2500,1e9,'#F87171','Lenta')}
+  ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity=".07"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11.5" fill="#8a8796">${sec(v)}</text>`).join('')}
+  ${ix.map(i=>`<text x="${X(i)}" y="${H-10}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" font-size="11.5" fill="#8a8796">${hora(pts[i].t).slice(0,8)}</text>`).join('')}
+  <path d="${d} L${X(n-1)} ${H-B} L${L} ${H-B}Z" fill="url(#ag)"/><path d="${d}" fill="none" stroke="url(#lg2)" stroke-width="3" stroke-linejoin="round"/>
+  ${pts.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.ms)}" r="${i===n-1?6:3}" fill="${i===n-1?'#FFB36B':'#B9A3FF'}"/>`).join('')}
+  <g transform="translate(${Math.min(X(n-1),W-R-70)},${Math.max(Y(last.ms)-30,T+4)})"><rect x="-6" y="-14" width="78" height="22" rx="11" fill="#FF7A1A"/><text x="33" y="1" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${sec(last.ms)} ahora</text></g>
+  </svg>`}
+function resumenChart(P){const ok=P.filter(x=>x.online&&x.ms);if(ok.length<2)return '';const v=ok.map(x=>x.ms),avg=v.reduce((a,b)=>a+b,0)/v.length,f=x=>(x/1000).toFixed(2)+' s';
+  const msg=avg<1000?'✅ Abre en menos de 1 segundo: tus clientes no esperan.':avg<2500?'🟡 Abre bien, pero podría ser más rápida.':'🔴 Tarda en abrir: hay que aligerarla.';
+  const caidas=P.filter(x=>!x.online).length;
+  return `<div class="cres"><div><small>Promedio</small><b>${f(avg)}</b></div><div><small>Más rápida</small><b>${f(Math.min(...v))}</b></div><div><small>Más lenta</small><b>${f(Math.max(...v))}</b></div><div><small>Fallas</small><b>${caidas}</b></div></div><p class="cmsg">${msg}</p>`}
 function hora(t){return new Date(t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
 function pintarVivo(a){const P=S.pings[a.id]||[],ok=P.filter(x=>x.online),c=S.chq[a.id]||{};
   const H=(S.hist[a.id]||[]),disp=Math.round((H.filter(x=>x.online).length+ok.length)/Math.max(H.length+P.length,1)*100);
@@ -440,14 +466,14 @@ function pintarVivo(a){const P=S.pings[a.id]||[],ok=P.filter(x=>x.online),c=S.ch
   set('k-disp',`<b>${disp}%</b><small class="${on===false?'r':'g'}">● ${on===false?'Caída ahora':'En línea ahora mismo'}</small>`);
   set('k-ms',`<b>${avg?(avg/1000).toFixed(1)+' s':'…'}</b><small class="${avg&&avg>2500?'r':'g'}">● ${avg?(avg<1200?'Rápida':avg<2500?'Normal':'Lenta')+' · '+ok.length+(ok.length===1?' medición':' mediciones'):'midiendo'}</small>`);
   set('st-pill',on===false?'<span class="dot bad"></span>App caída':'<span class="dot ok"></span>Operando normal');
-  set('chart',chart(P));
+  set('chart',chart(P)+resumenChart(P));
   const log=[...H.slice(0,6).reverse().map(x=>`<div><span class="tm">${new Date(x.fecha).toLocaleDateString('es-MX',{day:'2-digit',month:'short'})}</span> <span class="${x.online?'c2':'c5'}">${x.codigo||(x.online?200:'ERR')}</span> revisión diaria · Google ${x.seo??'–'}/100${x.ms?' · '+x.ms+' ms':''}</div>`),
     ...P.slice(-8).map(x=>`<div><span class="tm">${hora(x.t)}</span> ${x.online?`<span class="c2">OK</span> responde · ${x.ms} ms`:'<span class="c5">ERR</span> no responde'}</div>`)];
   set('log',log.join('')+'<span class="cur"></span>');
   const lg=document.getElementById('log');if(lg)lg.scrollTop=lg.scrollHeight}
 function vApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a){S.view='apps';return vApps()}
   const c=S.chq[a.id]||{},ER=erroresDe(a,true),pend=ER.filter(x=>!x.r),ch=Object.entries(c.checks||{});
-  const grupo=a.tipo==='Cliente'||a.tipo==='Barbería'?'Clientes':'Personales';
+  const grupo=a.publica?'Públicas':'Privadas';
   return `<div class="wrap wide fade">
   <div class="dtop"><div><div class="crumb"><a data-back>‹ ${S.prev==='inicio'?'Inicio':'Apps'}</a> / ${grupo} / ${esc(a.nombre)}</div><h1 class="dh"><span class="ico sm">${a.icono}</span>Monitoreo en vivo</h1></div>
    <div class="dact"><span class="pl big" id="st-pill"><span class="spin" style="width:9px;height:9px"></span> revisando</span><a class="pl big pv" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir app ↗</a><button class="xbtn" data-back aria-label="Cerrar">✕</button></div></div>
@@ -459,7 +485,7 @@ function vApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a){S.view='apps';retu
    <div class="kpi"><small class="lb">Calificación Google</small><b>${c.seo??'–'}<span style="font-size:.5em;color:var(--t3)">/100</span></b><small class="${/^Aparece/.test(c.google||'')?'g':c.google==='Privada'?'p':'w'}">● ${esc(c.google||'Sin revisar')}</small></div>
   </div>
   <div class="dg">
-   <div class="card dc span2"><div class="dch"><b>Respuesta en vivo</b><span>cada 4 s</span></div><div id="chart"><div class="wait"><span class="spin"></span> Midiendo en vivo…</div></div></div>
+   <div class="card dc span2"><div class="dch"><b>¿Qué tan rápido abre?</b><span>se mide cada 4 s</span></div><p class="cexp">Cada punto es una vez que el panel abrió tu app, como si fuera un cliente. <b>Más abajo = más rápido.</b> Menos de 1 segundo es excelente.</p><div id="chart"><div class="wait"><span class="spin"></span> Midiendo en vivo…</div></div></div>
    <div class="card dc"><div class="dch"><b>Google</b><span>${a.publica?'Pública':'Privada'}</span></div>
      <div class="rings">${GRUPOS.map(([n,ks])=>bigRing(grupoPct(c,ks),n)).join('')}</div>
      <div class="gs"><div class="u">${esc(a.url.replace('https://','').replace(/\/$/,''))}</div><div class="t">${esc(c.checks?.titulo?.[1]||a.nombre)}</div><div class="d">${esc(c.checks?.descripcion?.[0]?c.checks.descripcion[1]:'(Google inventa el texto porque falta la descripción)')}</div></div>
@@ -490,9 +516,9 @@ $('#sh').onclick=e=>{if(e.target.id==='sh')cerrar()};
 function nuevaApp(){
   $('#sb').innerHTML=`<div class="grab"></div><h1 style="font-size:24px">Agregar <em>app</em></h1><p class="sub">Aparecerá en tu panel y el equipo la revisará cada mañana.</p>
   <div class="lg" style="margin:0;padding:0;max-width:none;text-align:left">
-  <input id="n1" placeholder="Nombre (ej. Team Z Muay Thai)"><input id="n2" placeholder="Link (https://…)" inputmode="url"><input id="n3" placeholder="Emoji (ej. 🥊)" maxlength="4">
+  <input id="n1" placeholder="Nombre (ej. Team Z Muay Thai)"><input id="n2" placeholder="Link de GitHub (https://supernova-colab.github.io/…)" inputmode="url"><input id="n3" placeholder="Emoji (ej. 🥊)" maxlength="4">
   <select id="n4" style="width:100%;margin-top:10px;background:var(--c1);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:15px;font:16px Inter"><option value="Cliente">Cliente</option><option value="Personal">Personal (mía)</option></select>
-  <label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--t2);font-size:15px"><input type="checkbox" id="n5" checked style="width:20px;height:20px;margin:0">Debe salir en Google</label>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--t2);font-size:15px"><input type="checkbox" id="n5" checked style="width:20px;height:20px;margin:0">Es pública (debe salir en Google)</label>
   <button class="btn" id="ok">Guardar</button><button class="btn g" id="cl">Cancelar</button><div class="err" id="er"></div></div>`;
   $('#sh').classList.add('on'); $('#cl').onclick=cerrar;
   $('#ok').onclick=async()=>{let u=$('#n2').value.trim();if(u&&!/^https?:/.test(u))u='https://'+u;const n=$('#n1').value.trim();if(!n||!u){$('#er').textContent='Pon nombre y link.';return}
