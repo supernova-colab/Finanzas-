@@ -40,7 +40,7 @@ em{font-style:normal;color:var(--ml);text-shadow:0 0 24px rgba(139,92,246,.55)}
 .ico{width:52px;height:52px;border-radius:16px;background:linear-gradient(150deg,#2a2146,#141024);display:grid;place-items:center;font-size:24px;box-shadow:inset 0 0 0 1px rgba(185,163,255,.3)}
 .nm{font-weight:700;font-size:16px}
 .mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.pl{font-size:11.5px;padding:4px 9px;border-radius:99px;background:#1b1826;color:var(--t2);display:inline-flex;align-items:center;gap:6px}
+.pl{white-space:nowrap;font-size:11.5px;padding:4px 9px;border-radius:99px;background:#1b1826;color:var(--t2);display:inline-flex;align-items:center;gap:6px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--t3)}
 .dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.bad{background:var(--bad);box-shadow:0 0 8px var(--bad)}.dot.wa{background:var(--wa)}
 .pl.g{background:rgba(251,191,36,.12);color:#fcd77a}.pl.p{background:rgba(139,92,246,.14);color:var(--ml)}.pl.y{background:rgba(74,222,128,.12);color:#86efac}
@@ -100,6 +100,35 @@ nav button.on{background:var(--m);color:#fff}nav button.on i{filter:none;opacity
 .fade{animation:fd .35s ease both}@keyframes fd{from{opacity:0;transform:translateY(10px)}}
 .hide{display:none!important}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--t3);border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ===== iPad ===== */
+@media (min-width:768px){
+ body{padding:env(safe-area-inset-top) 0 40px 112px}
+ .wrap{max-width:1180px;padding:34px 40px}
+ h1{font-size:44px}.sub{font-size:17px}
+ nav{left:18px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;padding:10px;gap:8px;border-radius:28px}
+ nav button{min-width:72px;padding:14px 10px;font-size:12.5px}nav button i{font-size:24px}
+ nav:before{content:"";display:block;width:40px;height:40px;margin:4px auto 10px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g stroke='white' stroke-linecap='round'><path d='M50 12V88M30 40H70' stroke-width='3'/></g><ellipse cx='50' cy='46' rx='34' ry='10' fill='none' stroke='%23B9A3FF' stroke-width='2' transform='rotate(-18 50 46)'/></svg>") center/contain no-repeat}
+ .top .brand{visibility:hidden}
+ .kpis{gap:16px}.kpi{padding:22px 20px;border-radius:24px}.kpi b{font-size:38px}.kpi small{font-size:13.5px}
+ .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+ .cols .sec:first-child{margin-top:34px}
+ .apps.grid{grid-template-columns:repeat(2,1fr)}
+ .app{padding:18px}
+ .eqg{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+ .ar .bub{width:72px;height:72px;font-size:30px;border-radius:24px}.ar span{font-size:14px}.center b{font-size:26px}
+ .eqg .orb{max-width:520px}
+ .sh{align-items:center;justify-content:center}
+ .sb{max-width:640px;border-radius:30px;max-height:86vh;padding:20px 28px 28px}
+ .grab{display:none}
+}
+@media (min-width:1100px){
+ .apps.grid3{grid-template-columns:repeat(3,1fr)}
+ .kpis.k4{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:768px) and (orientation:portrait){
+ .cols{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -112,7 +141,7 @@ nav button.on{background:var(--m);color:#fff}nav button.on i{filter:none;opacity
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796757511';
+const APP_V='1796760330';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -204,17 +233,20 @@ function vInicio(){
     <div class="kpi m"><b>${prom}</b><small>calificación promedio para Google</small></div>
     <div class="kpi ${enG?'ok':'wa'}"><b>${enG}/${pub.length}</b><small>apps públicas que salen en Google</small></div>
   </div>
-  ${tareas.length?`<div class="sec"><h2>3 cosas para hoy</h2><span>${f?fecha(f):''}</span></div><div class="tasks">${tareas.map((t,i)=>{const k=f+':'+i;return `<div class="task ${S.done[k]?'d':''}" data-t="${k}"><i>${S.done[k]?'✓':''}</i><span>${esc(t)}</span></div>`}).join('')}</div>`:''}
   <div class="sec"><h2>Tus apps</h2><span data-go="apps" style="color:var(--ml);cursor:pointer">Ver todas ›</span></div>
-  <div class="apps">${S.apps.slice(0,4).map(appCard).join('')}</div>
-  <div class="sec"><h2>Lo que más urge arreglar</h2></div>
-  <div class="card">${peores.map(a=>{const c=S.chq[a.id]||{};const falla=Object.entries(c.checks||{}).filter(([k,v])=>!v[0]).map(([k])=>CHK_TXT[k]?.[0]).filter(Boolean);return `<div class="row" data-app="${a.id}" style="cursor:pointer"><span>${a.icono} <b>${esc(a.nombre)}</b><br><small style="color:var(--t3)">${esc(falla.slice(0,3).join(' · '))}</small></span><span>${c.seo??'–'}/100</span></div>`}).join('')}</div>
+  <div class="apps grid grid3">${S.apps.slice(0,W()?9:4).map(appCard).join('')}</div>
+  <div class="cols"><div>
+  ${tareas.length?`<div class="sec"><h2>3 cosas para hoy</h2><span>${f?fecha(f):''}</span></div><div class="tasks">${tareas.map((t,i)=>{const k=f+':'+i;return `<div class="task ${S.done[k]?'d':''}" data-t="${k}"><i>${S.done[k]?'✓':''}</i><span>${esc(t)}</span></div>`}).join('')}</div>`:''}
   <div class="sec"><h2>Academia</h2></div>
   <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi m"><b>${S.aca.alumnos}</b><small>alumnos activos</small></div><div class="kpi ${S.aca.pend?'wa':''}"><b>${S.aca.pend}</b><small>solicitudes por activar</small></div></div>
   ${S.aca.pend?'<a class="btn" href="../academia/#admin">Activar alumnos</a>':''}
+  </div><div>
+  <div class="sec"><h2>Lo que más urge arreglar</h2></div>
+  <div class="card">${peores.map(a=>{const c=S.chq[a.id]||{};const falla=Object.entries(c.checks||{}).filter(([k,v])=>!v[0]).map(([k])=>CHK_TXT[k]?.[0]).filter(Boolean);return `<div class="row" data-app="${a.id}" style="cursor:pointer"><span>${a.icono} <b>${esc(a.nombre)}</b><br><small style="color:var(--t3)">${esc(falla.slice(0,3).join(' · '))}</small></span><span>${c.seo??'–'}/100</span></div>`}).join('')}</div>
   ${R.top?`<div class="sec"><h2>Reels que mejor van</h2><span>alcance</span></div><div class="card">${R.top.map(t=>`<div class="row"><span>${esc(t[0])}</span><span>${t[2]}</span></div>`).join('')}${R.aprendizaje?`<p class="note" style="margin:14px 0 0">💡 ${esc(R.aprendizaje)}</p>`:''}</div>`:''}
   ${R.programado?`<div class="sec"><h2>Programado</h2><span>Metricool</span></div><div class="card">${R.programado.map(p=>`<div class="row"><span>${esc(p[1])}</span><span>${esc(p[0])}</span></div>`).join('')}</div>`:''}
   ${R.novedad?`<div class="sec"><h2>Lo más nuevo</h2></div><div class="card note">✨ ${esc(R.novedad)}</div>`:''}
+  </div></div>
   <p class="sub" style="text-align:center;font-size:12px;margin-top:34px">Revisión de Google: ${fechaUlt()} · el equipo la actualiza cada mañana.</p>
   </div>`}
 function fecha(f){return new Date(f+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})}
@@ -226,7 +258,7 @@ function vApps(){
   S.apps.forEach(a=>{const g=(grupos.find(x=>x[0]===a.tipo)||[0,'Clientes'])[1];(by[g]=by[g]||[]).push(a)});
   return `<div class="wrap fade"><div class="top"><div class="brand">${LOGO}SUPERNOVA</div><button class="ib" id="rev">↻ Revisar ahora</button></div>
   <h1>Tus <em>apps</em></h1><p class="sub">${S.apps.length} apps · toca una para ver cómo va en Google.</p>
-  ${orden.filter(g=>by[g]).map(g=>`<div class="sec"><h2>${g}</h2><span>${by[g].length}</span></div><div class="apps">${by[g].map(appCard).join('')}</div>`).join('')}
+  ${orden.filter(g=>by[g]).map(g=>`<div class="sec"><h2>${g}</h2><span>${by[g].length}</span></div><div class="apps grid grid3">${by[g].map(appCard).join('')}</div>`).join('')}
   <button class="btn g" id="nueva" style="margin-top:26px">＋ Agregar app</button></div>`}
 
 function vEquipo(){
@@ -236,7 +268,7 @@ function vEquipo(){
   const total=AREAS.reduce((s,a)=>s+a.ag.length,0), hoy=Object.keys(act).length;
   return `<div class="wrap fade"><div class="top"><div class="brand">${LOGO}SUPERNOVA</div><span class="pl"><span class="dot ok"></span>${hoy} trabajaron hoy</span></div>
   <h1>0 empleados.<br><em>${total} agentes.</em></h1><p class="sub">Tú en el centro. Ellos hacen el trabajo, tú apruebas.</p>
-  <div class="orb">
+  <div class="eqg"><div><div class="orb">
    <svg viewBox="0 0 100 100"><defs><radialGradient id="gr"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".25"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient></defs>
     <circle cx="50" cy="50" r="46" fill="url(#gr)"/><circle cx="50" cy="50" r="36" fill="none" stroke="#B9A3FF" stroke-opacity=".35" stroke-width=".4" stroke-dasharray="1.2 1.6"><animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="60s" repeatCount="indefinite"/></circle>
     ${pos.map(([x,y],i)=>`<line x1="50" y1="50" x2="${50+(x-50)*.6}" y2="${50+(y-50)*.6}" stroke="${AREAS[i].id===sel?'#B9A3FF':'#3a3150'}" stroke-width="${AREAS[i].id===sel?.6:.3}"/>`).join('')}
@@ -245,10 +277,11 @@ function vEquipo(){
    <div class="center"><div><b>Tú</b><small>apruebas</small></div></div>
    ${AREAS.map((a,i)=>{const k=a.ag.filter(g=>act[g[0]]).length;return `<div class="ar ${a.id===sel?'on':''}" data-area="${a.id}" style="left:${pos[i][0]}%;top:${pos[i][1]}%"><div class="bub">${a.i}${k?`<u>${k}</u>`:''}</div><span>${a.n}</span></div>`}).join('')}
   </div>
+  </div><div>
   <div class="sec"><h2>${area.i} ${area.n}</h2><span>${area.ag.length} agentes</span></div>
   <div class="ag">${area.ag.map(g=>`<div class="agt ${act[g[0]]?'act':''}"><div class="a">${area.i}</div><div><b>${g[1]}</b><p>${esc(act[g[0]]||g[2])}</p></div></div>`).join('')}</div>
   <div class="card note" style="margin-top:22px">Para ponerlos a trabajar, dile a Claude: <b>“equipo, armen la semana”</b> o <b>“buenos días”</b>. Lo que hagan aparece aquí.</div>
-  </div>`}
+  </div></div></div>`}
 
 function hoja(id){const a=S.apps.find(x=>x.id===id),c=S.chq[a.id]||{},l=S.live[a.id];
   const ch=Object.entries(c.checks||{}), falla=ch.filter(([k,v])=>!v[0]);
@@ -296,6 +329,8 @@ function render(){
   if($('#rev')) $('#rev').onclick=async()=>{$('#rev').innerHTML='<span class="spin"></span> Revisando';S.live={};render();await revisarVivo(true)};
   if($('#nueva')) $('#nueva').onclick=nuevaApp;
 }
+function W(){return innerWidth>=768}
+let _w=W();addEventListener('resize',()=>{if(W()!==_w){_w=W();if(S.apps.length)render()}});
 function go(v){S.view=v;scrollTo(0,0);render()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 start();
