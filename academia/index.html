@@ -67,6 +67,7 @@ input,select{font:16px Inter,sans-serif;min-height:50px;padding:0 14px;border-ra
 .les.lock{opacity:.55;cursor:default}
 .les .t{flex:1}.les small{display:block;color:var(--mute);font-size:13px}
 .pts{margin:0 0 18px;padding-left:20px;color:var(--soft)}.pts li{margin:8px 0}.pts b{color:var(--ink)}
+.box.modo{border-color:rgba(185,163,255,.45);background:linear-gradient(160deg,#141022,#0b0a12)}
 .box.nuevo{border-color:rgba(139,92,246,.6);background:linear-gradient(160deg,#1b1430,#0d0a17)}
 .ej{font-style:italic;color:var(--soft)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pill2{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:99px;padding:9px 16px;font:600 14px Inter,sans-serif;cursor:pointer}.pill2.sel{background:var(--p);border-color:var(--p);color:#fff}
@@ -114,7 +115,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 
 <footer>Supernova Academia · <a href="https://instagram.com/supernova.digitall">@supernova.digitall</a> · WhatsApp 228 160 1014<br><span class="mute">Contenido educativo. No es asesoría financiera personalizada.</span></footer>
 
-<script src="datos.js"></script>
+<script src="datos.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -193,6 +194,14 @@ function landing(){
     ${CURSOS.filter(c=>c.extra).map(c=>`<div class="card on extra" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px"><div><div class="ico">${c.ico}</div><span class="pill" style="margin-bottom:10px">Extra · opcional</span><h3>${c.t}</h3><p class="mute" style="margin:0">${esc(c.d)} Se agrega aparte a cualquier curso.</p></div><a class="btn g" href="${WA+encodeURIComponent('Hola, quiero agregar el extra de '+c.t+' en Supernova Academia')}">Agregar extra</a></div>`).join('')}
   </div></section>
   <section><div class="wrap">
+    <div class="eb">¿Para quién es?</div><h2>Tengas negocio <em>o no</em>.</h2>
+    <div class="grid" style="margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="card on"><div class="ico">🏪</div><h3>Tienes negocio o empresa</h3><ul class="pts" style="margin:0"><li>Redes e IA para <b>vender más</b></li><li>Fotos, reels y mensajes que cierran ventas</li><li>Separa el dinero del negocio del tuyo</li></ul></div>
+      <div class="card on"><div class="ico">🙋</div><h3>Aún no tienes negocio</h3><ul class="pts" style="margin:0"><li><b>Ordena tu dinero</b> y empieza a ahorrar</li><li>Marca personal para conseguir trabajo o clientes</li><li>IA para tu trabajo, la escuela y tu día a día</li><li>Ideas para empezar a emprender</li></ul></div>
+    </div>
+    <p class="mute" style="margin-top:14px">Dentro de cada lección ves los tips para tu caso, y los kits se adaptan a ti.</p>
+  </div></section>
+  <section><div class="wrap">
     <div class="eb">Pruébalo gratis</div><h2>La primera lección de <em>cada curso</em>.</h2>
     <div class="vids" style="margin-top:22px">${['finanzas','redes','ia'].map(id=>`<div><div class="mute" style="text-align:center;margin-bottom:8px">${CUR(id).ico} ${CUR(id).t}</div><video class="vid" src="videos/${id}-1.mp4" poster="videos/${id}-1.jpg" controls playsinline preload="none"></video></div>`).join('')}</div>
   </div></section>
@@ -251,6 +260,7 @@ function panel(){
   app.innerHTML = `<section><div class="wrap">
     <div class="eb">Tu espacio</div><h1>Hola, <em>${nombre||'bienvenido'}</em></h1>
     <p class="lead">Tus cursos se van abriendo por días. Una lección, una tarea.</p>
+    ${modoSel()}
     <div class="grid">${[...CURSOS.filter(c=>!c.extra),...CURSOS.filter(c=>c.extra)].map(c=>{
       const ins = inscr.find(x=>x.curso===c.id && x.activo);
       if(ins && LECC[c.id]){
@@ -297,6 +307,7 @@ function leccion(id,n){
       <p class="lead">${l.r}</p>
       ${l.p?`<ul class="pts">${l.p.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
       ${l.ej?`<div class="box"><div class="eb">Pídelo así · cópialo</div><p class="ej" style="margin:0 0 12px">${esc(l.ej)}</p><button class="btn g s" data-copy="${esc(l.ej)}">Copiar</button></div>`:''}
+      ${tipModo(id,n)}
       ${l.n?`<div class="box nuevo"><div class="eb">⚡ Lo más nuevo</div><p style="margin:0">${l.n}</p></div>`:''}
       <div class="box"><div class="eb">Tu tarea</div><p style="margin:0">${l.tarea}</p></div>
       <div class="cta">${hecha?'<span class="ok">✓ Lección completada</span>':`<button class="btn" id="hecho">Marcar como completada</button>`}${n<tot&&hecha?`<button class="btn g" data-les="${id}-${n+1}">Siguiente lección</button>`:''}</div>
@@ -323,22 +334,38 @@ function cert(id){
   </div></section>`;
 }
 
+/* ---------- MODO: con negocio / sin negocio ---------- */
+const MODO=()=>{try{return localStorage.getItem('modo')||''}catch{return ''}};
+const setModo=m=>{try{localStorage.setItem('modo',m)}catch{}};
+function modoSel(){ const m=MODO();
+  return `<div class="card" style="margin:0 0 22px"><h3 style="margin-top:0">¿Cómo vas a usar la academia?</h3><p class="mute" style="margin-top:0">Así te mostramos tips, kits y ejemplos para tu caso. Lo puedes cambiar cuando quieras.</p>
+  <div class="tabs" style="margin:0"><button class="pill2 ${m==='negocio'?'sel':''}" data-modo="negocio">🏪 Tengo negocio o empresa</button><button class="pill2 ${m==='personal'?'sel':''}" data-modo="personal">🙋 No tengo negocio (uso personal)</button></div></div>`; }
+function tipModo(id,n){ const m=MODO();
+  const sn=window.SN?.[id]?.[n-1], cn=window.CN?.[id]?.[n-1];
+  const cambiar=`<button class="btn g s" data-modo="${m==='personal'?'negocio':'personal'}" style="margin-top:12px">${m==='personal'?'Ver versión con negocio':'Ver versión sin negocio'}</button>`;
+  if(m==='personal' && sn) return `<div class="box modo"><div class="eb">🙋 Si no tienes negocio</div><p style="margin:0">${sn}</p>${cambiar}</div>`;
+  if(m!=='personal' && cn) return `<div class="box modo"><div class="eb">🏪 Si tienes negocio o empresa</div><p style="margin:0">${cn}</p>${cambiar}</div>`;
+  if(!m && sn) return `<div class="box modo"><div class="eb">🙋 ¿No tienes negocio?</div><p style="margin:0">${sn}</p></div>`;
+  return '';
+}
+
 /* ---------- KITS ---------- */
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 function kitOk(id){ const L=LECC[id]; return perfil?.es_admin || avance.some(a=>a.curso===id&&a.leccion===L.length); }
 function datosForm(){
   const d=lsGet('kitdatos',{giro:'',zona:'',cliente:'',tono:'cálido y cercano'});
-  return {d, html:`<div class="card" style="margin-bottom:22px"><h3>Tu negocio</h3><p class="mute" style="margin-top:0">Llénalo una vez y todo se arma con tus datos.</p>
-  <div class="g2f"><label>Giro<input id="kg" value="${esc(d.giro)}" placeholder="pastelería, barbería, gimnasio…"></label>
+  const P=MODO()==='personal';
+  return {d, html:modoSel()+`<div class="card" style="margin-bottom:22px"><h3>${P?'Sobre ti':'Tu negocio'}</h3><p class="mute" style="margin-top:0">Llénalo una vez y todo se arma con tus datos.</p>
+  <div class="g2f"><label>${P?'A qué te dedicas o qué te gusta':'Giro'}<input id="kg" value="${esc(d.giro)}" placeholder="${P?'estudiante de diseño, enfermera, cocina…':'pastelería, barbería, gimnasio…'}"></label>
   <label>Zona<input id="kz" value="${esc(d.zona)}" placeholder="Coatepec, Xalapa…"></label>
-  <label>Tu cliente<input id="kc" value="${esc(d.cliente)}" placeholder="mamás de 25 a 45 años…"></label>
+  <label>${P?'Tu meta':'Tu cliente'}<input id="kc" value="${esc(d.cliente)}" placeholder="${P?'conseguir trabajo, crecer mi marca personal…':'mamás de 25 a 45 años…'}"></label>
   <label>Tono<input id="kt" value="${esc(d.tono)}"></label></div></div>`};
 }
 function bindDatos(redraw){
   ['kg','kz','kc','kt'].forEach(i=>$('#'+i).addEventListener('input',()=>{lsSet('kitdatos',{giro:$('#kg').value,zona:$('#kz').value,cliente:$('#kc').value,tono:$('#kt').value});redraw();}));
 }
-const F=(d)=>({G:d.giro||'[tu giro]',Z:d.zona||'[tu zona]',C:d.cliente||'[tu cliente]',T:d.tono||'cálido'});
+const F=(d)=>{const P=MODO()==='personal'; return {G:d.giro||(P?'[a qué te dedicas]':'[tu giro]'),Z:d.zona||'[tu zona]',C:d.cliente||(P?'[tu meta]':'[tu cliente]'),T:d.tono||'cálido'}};
 const copyBox=(t,txt)=>`<div class="pr2"><div class="eb" style="margin-bottom:8px">${t}</div><p>${esc(txt)}</p><button class="btn g s" data-copy="${esc(txt)}">Copiar</button></div>`;
 
 const PROMPTS = [
@@ -370,14 +397,39 @@ const PROMPTS = [
  ['Analizar',[
   ['Qué funcionó',x=>`Estos son los números de mis últimas publicaciones: [pega alcance, guardados, compartidos y mensajes de cada una]. Dime cuáles funcionaron mejor, por qué crees que pasó y qué 3 publicaciones me recomiendas hacer la próxima semana.`]]]
 ];
+const PROMPTS_P = [
+ ['Tu ficha',[
+  ['Tu ficha (pégala al inicio de cada chat)',x=>`Contexto sobre mí: me dedico a ${x.G}, vivo en ${x.Z} y mi meta ahora es ${x.C}. Háblame en tono ${x.T}, claro y sin palabras rebuscadas. Usa esta información en todo lo que te pida.`]]],
+ ['Trabajo',[
+  ['Mejorar mi CV',x=>`Te paso mi CV: [pega tu CV]. Mejóralo para buscar trabajo de ${x.G} en ${x.Z}. Hazlo claro, de una página, con logros concretos. No inventes experiencia que no tengo.`],
+  ['Carta de presentación',x=>`Escribe una carta de presentación corta para esta vacante: [pega la vacante]. Me dedico a ${x.G}. Tono ${x.T} y profesional, máximo 150 palabras.`],
+  ['Practicar entrevista',x=>`Hazme una entrevista de trabajo para un puesto de ${x.G}. Hazme una pregunta a la vez, espera mi respuesta y dime cómo mejorarla.`],
+  ['Correo difícil',x=>`Ayúdame a escribir un correo para [situación: pedir aumento, permiso, aclarar un error…]. Tono ${x.T} y respetuoso, corto y claro.`]]],
+ ['Organízate',[
+  ['Plan de mi semana',x=>`Estas son mis pendientes de la semana: [lista]. Mi meta principal es ${x.C}. Ordénalos por prioridad y arma un plan por día, realista, con descansos.`],
+  ['Meta en pasos',x=>`Mi meta es ${x.C}. Divídela en pasos pequeños para los próximos 30 días, con una acción concreta por semana.`]]],
+ ['Aprende',[
+  ['Explícamelo fácil',x=>`Explícame [tema] como si tuviera 15 años, con un ejemplo de la vida diaria. Al final hazme 3 preguntas para ver si entendí.`],
+  ['Practicar inglés',x=>`Vamos a practicar inglés. Platica conmigo sobre ${x.G}, corrige mis errores con amabilidad y explícame cada corrección en español.`]]],
+ ['Marca personal',[
+  ['Bio de Instagram',x=>`Escribe 5 opciones de bio de Instagram para mí: me dedico a ${x.G} en ${x.Z} y quiero ${x.C}. Máximo 3 líneas y una invitación a escribirme.`],
+  ['Ideas de contenido',x=>`Dame 20 ideas de publicaciones para mi marca personal sobre ${x.G}: enseñar lo que sé, mostrar mi proceso y contar mi historia. Ponlas en lista con formato sugerido (reel, carrusel o historia).`],
+  ['Guion de reel',x=>`Escribe un guion de 30 segundos para un reel donde explico [tema] de ${x.G}. Gancho en la primera frase, 3 puntos y cierre pidiendo que lo guarden.`]]],
+ ['Fotos',[
+  ['Foto de perfil pro',x=>`Mejora esta foto para usarla de perfil profesional: luz suave, fondo limpio y neutro. <b>No cambies mi cara</b>, ni mi peinado, ni mis rasgos.`.replace(/<\/?b>/g,'')],
+  ['Mejorar luz',x=>`Mejora la luz y el color de esta foto para que se vea natural, sin agregar cosas que no existen.`]]],
+ ['Emprender',[
+  ['Ideas según lo que sé',x=>`Me dedico a ${x.G} y vivo en ${x.Z}. Dame 10 ideas de negocio pequeñas que pueda empezar con poco dinero usando lo que ya sé. Para cada una: qué vendería, a quién y cuál sería el primer paso.`],
+  ['Probar mi idea',x=>`Tengo esta idea: [describe tu idea]. Ayúdame a probarla antes de invertir: 5 preguntas para hacerle a posibles clientes y una forma sencilla de vender las primeras 10 unidades.`]]]
+];
 function kitIA(){
   if(!kitOk('ia')){ route('curso-ia'); return; }
-  const {html}=datosForm();
+  const {html}=datosForm(); const PRM=MODO()==='personal'?PROMPTS_P:PROMPTS;
   app.innerHTML=`<section><div class="wrap" style="max-width:860px"><button class="btn g s" data-go="curso-ia">← Curso</button>
    <div class="eb" style="margin-top:22px">Kit desbloqueado</div><h1>Kit de <em>IA</em></h1><p class="lead">Pedidos listos para pegar en ChatGPT, Gemini, Claude o Meta AI. Cambia lo que va entre [corchetes].</p>
-   ${html}<div class="tabs" id="tb">${PROMPTS.map((p,i)=>`<button class="pill2 ${i?'':'sel'}" data-tab="${i}">${p[0]}</button>`).join('')}</div><div id="kp"></div></div></section>`;
+   ${html}<div class="tabs" id="tb">${PRM.map((p,i)=>`<button class="pill2 ${i?'':'sel'}" data-tab="${i}">${p[0]}</button>`).join('')}</div><div id="kp"></div></div></section>`;
   let tab=0;
-  const draw=()=>{ const x=F(lsGet('kitdatos',{})); $('#kp').innerHTML=PROMPTS[tab][1].map(([t,f])=>copyBox(t,f(x))).join(''); };
+  const draw=()=>{ const x=F(lsGet('kitdatos',{})); $('#kp').innerHTML=PRM[tab][1].map(([t,f])=>copyBox(t,f(x))).join(''); };
   $('#tb').onclick=e=>{const b=e.target.closest('[data-tab]'); if(!b)return; tab=+b.dataset.tab; [...$('#tb').children].forEach(c=>c.classList.toggle('sel',c===b)); draw();};
   bindDatos(draw); draw();
 }
@@ -385,13 +437,17 @@ function kitIA(){
 const GANCHOS=['3 errores que cometes al elegir {G}','Nadie te dice esto sobre {G}','Si vives en {Z}, tienes que ver esto','Antes de comprar {G}, mira esto','Lo que pasa detrás de cámaras en un negocio de {G}','¿Por qué el nuestro se ve así? Te explico','Guárdalo para tu próxima compra','Esto es lo que más nos preguntan','Un día normal en nuestro negocio en {Z}','Así se ve cuando sale perfecto','La diferencia entre uno barato y uno bien hecho','Te enseño un truco que usamos todos los días','Pediste esto y lo hicimos','Cómo pedir en 3 pasos','Lo que dijo un cliente y nos hizo el día'];
 const TIPOS=[['Enseña','🧠'],['Muestra','🎬'],['Conecta','❤️'],['Vende','🛒']];
 const IDEAS={Enseña:['3 errores comunes al elegir {G}','Cómo cuidar o aprovechar lo que compras','Responde la pregunta que más te hacen','Mito vs realidad en {G}','Checklist: qué revisar antes de comprar'],Muestra:['Proceso de principio a fin en 15 segundos','Detrás de cámaras de un día ocupado','Tu equipo y qué hace cada quien','Antes y después','Cómo preparas un pedido'],Conecta:['Por qué empezaste tu negocio','Un cliente contento (con su permiso)','Tu peor día y qué aprendiste','Lo que te hace distinto en {Z}','Agradece a tus clientes'],Vende:['Tu producto estrella y para quién es','Cómo pedir en 3 pasos','Promoción con fecha límite','Lo nuevo de la semana','Pregunta directa: ¿te lo aparto?']};
+const GANCHOS_P=['3 cosas que aprendí haciendo {G}','Nadie te dice esto cuando empiezas en {G}','Un día normal de alguien que se dedica a {G}','El error que más cometí al empezar','Si vives en {Z} y te gusta {G}, mira esto','Lo que me hubiera gustado saber antes','Te enseño en 30 segundos cómo…','Mi proceso, de principio a fin','Por qué empecé con {G}','Lo que nadie ve detrás de lo que hago','Guárdalo si también estás empezando','Mi meta para este mes y cómo voy','3 herramientas que uso todos los días','Pregúntame lo que quieras sobre {G}','Así se ve mi avance después de 30 días'];
+const IDEAS_P={Enseña:['3 cosas que aprendí haciendo {G}','Un tip rápido de {G}','Error común al empezar en {G}','Herramientas que uso','Responde una pregunta que te hacen'],Muestra:['Tu día en 15 segundos','Tu proceso o tu espacio de trabajo','Antes y después de algo que hiciste','Lo que estás aprendiendo esta semana','Tu avance del mes'],Conecta:['Por qué empezaste con {G}','Tu mayor reto y cómo lo pasaste','Algo que te inspira','Una meta que tienes','Agradece a quien te apoya'],Vende:['Invita a seguirte para más tips','Cuenta que estás disponible para trabajos o proyectos','Pide que te escriban dudas','Comparte tu portafolio o CV','Pregunta: ¿qué te gustaría que enseñe?']};
+const CHK_P=['Foto de perfil clara y con buena luz','Nombre: tu nombre + a qué te dedicas','Bio en 3 líneas con invitación','Link a tu WhatsApp, CV o portafolio','Destacadas: sobre mí, mi trabajo, contacto','2 días fijos para publicar','Respuestas listas para propuestas y dudas','Banco de ideas en mis notas','Revisión mensual de mis avances','Una meta clara para mis redes'];
 function kitRedes(){
   if(!kitOk('redes')){ route('curso-redes'); return; }
   const {html}=datosForm();
   const chk=lsGet('kitchk',{});
-  const CHK=['Foto de perfil clara','Nombre: marca + giro + zona','Bio en 3 líneas con acción','Un link a WhatsApp o catálogo','Destacadas: menú, opiniones, ubicación, cómo pedir','Cuenta profesional activada','3 días fijos para publicar','Respuestas guardadas listas','Banco de ideas en mis notas','Revisión mensual en el calendario'];
+  const PER=MODO()==='personal'; const GAN=PER?GANCHOS_P:GANCHOS, IDE=PER?IDEAS_P:IDEAS;
+  const CHK=PER?CHK_P:['Foto de perfil clara','Nombre: marca + giro + zona','Bio en 3 líneas con acción','Un link a WhatsApp o catálogo','Destacadas: menú, opiniones, ubicación, cómo pedir','Cuenta profesional activada','3 días fijos para publicar','Respuestas guardadas listas','Banco de ideas en mis notas','Revisión mensual en el calendario'];
   app.innerHTML=`<section><div class="wrap" style="max-width:860px"><button class="btn g s" data-go="curso-redes">← Curso</button>
-   <div class="eb" style="margin-top:22px">Kit desbloqueado</div><h1>Kit de <em>Redes</em></h1><p class="lead">Tu calendario de 30 días, ganchos, ideas y respuestas, con los datos de tu negocio.</p>
+   <div class="eb" style="margin-top:22px">Kit desbloqueado</div><h1>Kit de <em>Redes</em></h1><p class="lead">Tu calendario de 30 días, ganchos, ideas y respuestas, con tus datos.</p>
    ${html}
    <div class="tabs" id="tb">${['Calendario 30 días','Ganchos','Checklist','Respuestas'].map((t,i)=>`<button class="pill2 ${i?'':'sel'}" data-tab="${i}">${t}</button>`).join('')}</div><div id="kp"></div></div></section>`;
   let tab=0;
@@ -400,21 +456,21 @@ function kitRedes(){
     if(tab===0){
       const dias=lsGet('kitdias',[1,3,5]), hoy=new Date(); let rows=[], k=0, cnt={};
       for(let i=0;i<30;i++){ const f=new Date(hoy); f.setDate(hoy.getDate()+i); const dw=f.getDay();
-        if(dias.includes(dw)){ const tp=TIPOS[[0,1,2,0,1,3,2,0,3,1,2,3][k%12]]; cnt[tp[0]]=(cnt[tp[0]]||0); const idea=fill(IDEAS[tp[0]][cnt[tp[0]]++%5],x); const fmt=k%3===2?'Carrusel':'Reel';
+        if(dias.includes(dw)){ const tp=TIPOS[[0,1,2,0,1,3,2,0,3,1,2,3][k%12]]; cnt[tp[0]]=(cnt[tp[0]]||0); const idea=fill(IDE[tp[0]][cnt[tp[0]]++%5],x); const fmt=k%3===2?'Carrusel':'Reel';
           rows.push(`<tr><td>${f.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'})}</td><td>${tp[1]} ${tp[0]}<br><small class="mute">${fmt}</small></td><td>${esc(idea)}</td></tr>`); k++; } }
       $('#kp').innerHTML=`<div class="card"><p style="margin-top:0"><b>Tus días para publicar</b> (historias: todos los días)</p><div class="tabs" id="dw">${['D','L','M','Mi','J','V','S'].map((n,i)=>`<button class="pill2 ${dias.includes(i)?'sel':''}" data-dw="${i}">${n}</button>`).join('')}</div>
       <div class="scroll"><table><thead><tr><th>Día</th><th>Tipo</th><th>Idea</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
       <p class="mute" style="margin-bottom:0">Tip: graba todo lo de la semana el mismo día. Usa el Kit de IA para el guion de cada idea.</p></div>`;
       $('#dw').onclick=e=>{const b=e.target.closest('[data-dw]'); if(!b)return; let d=lsGet('kitdias',[1,3,5]); const v=+b.dataset.dw; d=d.includes(v)?d.filter(z=>z!==v):[...d,v]; lsSet('kitdias',d); draw();};
     } else if(tab===1){
-      $('#kp').innerHTML=GANCHOS.map((g,i)=>copyBox('Gancho '+(i+1),fill(g,x))).join('');
+      $('#kp').innerHTML=GAN.map((g,i)=>copyBox('Gancho '+(i+1),fill(g,x))).join('');
     } else if(tab===2){
       const c=lsGet('kitchk',{}); const n=CHK.filter((_,i)=>c[i]).length;
       $('#kp').innerHTML=`<div class="card"><div class="bar" style="margin-bottom:16px"><i style="width:${n*10}%"></i></div>${CHK.map((t,i)=>`<label class="chk"><input type="checkbox" data-ck="${i}" ${c[i]?'checked':''}> ${t}</label>`).join('')}</div>`;
       $('#kp').onchange=e=>{const i=e.target.dataset.ck; if(i==null)return; const c=lsGet('kitchk',{}); c[i]=e.target.checked; lsSet('kitchk',c); draw();};
     } else {
-      const R=[['Precio',`¡Hola! 😊 Gracias por escribir. Con gusto te paso precios: [precios]. ¿Para cuándo lo necesitas?`],['Horario',`¡Hola! Abrimos [días] de [hora] a [hora]. ¿Quieres que te apartemos algo?`],['Ubicación',`Estamos en [dirección], ${x.Z}. Aquí la ubicación: [link]. ¿Te esperamos hoy?`],['Formas de pago',`Aceptamos efectivo, transferencia y [otras]. ¿Cómo te queda mejor?`],['Cómo pedir',`Es muy fácil: 1) dime qué quieres, 2) te confirmo total y fecha, 3) apartas con [anticipo]. ¿Empezamos?`],['Seguimiento',`¡Hola de nuevo! Solo para saber si te quedó alguna duda. Si quieres, te lo aparto sin compromiso 🙌`]];
-      $('#kp').innerHTML='<p class="mute">Guárdalas en Respuestas guardadas de Instagram o WhatsApp Business.</p>'+R.map(([t,m])=>copyBox(t,m)).join('');
+      const R=PER?[['Propuesta de trabajo',`¡Hola! Gracias por pensar en mí 😊 Me encantaría saber más: ¿de qué se trata el proyecto y para cuándo lo necesitas?`],['Dudas',`¡Qué buena pregunta! Te explico rápido: [respuesta]. Si quieres, hago un video de esto 🙌`],['Colaboración',`¡Hola! Me late la idea de colaborar. ¿Qué tienes en mente? Yo puedo aportar [lo que haces].`],['Agradecer',`¡Mil gracias por tu mensaje! Me ayuda mucho saber que te sirve lo que comparto 🙏`],['Mi portafolio',`¡Claro! Aquí puedes ver mi trabajo: [link]. Cualquier duda me dices.`],['Seguimiento',`¡Hola de nuevo! Solo para saber si seguimos con lo que platicamos. Quedo atento 🙌`]]:[['Precio',`¡Hola! 😊 Gracias por escribir. Con gusto te paso precios: [precios]. ¿Para cuándo lo necesitas?`],['Horario',`¡Hola! Abrimos [días] de [hora] a [hora]. ¿Quieres que te apartemos algo?`],['Ubicación',`Estamos en [dirección], ${x.Z}. Aquí la ubicación: [link]. ¿Te esperamos hoy?`],['Formas de pago',`Aceptamos efectivo, transferencia y [otras]. ¿Cómo te queda mejor?`],['Cómo pedir',`Es muy fácil: 1) dime qué quieres, 2) te confirmo total y fecha, 3) apartas con [anticipo]. ¿Empezamos?`],['Seguimiento',`¡Hola de nuevo! Solo para saber si te quedó alguna duda. Si quieres, te lo aparto sin compromiso 🙌`]];
+      $('#kp').innerHTML='<p class="mute">Guárdalas en Respuestas guardadas de Instagram o WhatsApp.</p>'+R.map(([t,m])=>copyBox(t,m)).join('');
     }
   };
   $('#tb').onclick=e=>{const b=e.target.closest('[data-tab]'); if(!b)return; tab=+b.dataset.tab; [...$('#tb').children].forEach(c=>c.classList.toggle('sel',c===b)); draw();};
@@ -482,6 +538,7 @@ async function render(){
 
 document.addEventListener('click', async e=>{
   const g = e.target.closest('[data-go]'); if(g){ e.preventDefault(); route(g.dataset.go); return; }
+  const mo = e.target.closest('[data-modo]'); if(mo){ setModo(mo.dataset.modo); render(); return; }
   const cu = e.target.closest('[data-cur]'); if(cu){ route('curso-'+cu.dataset.cur); return; }
   const l = e.target.closest('[data-les]'); if(l){ route('leccion-'+l.dataset.les); return; }
   const k = e.target.closest('[data-kit]'); if(k){ route('kit-'+k.dataset.kit); return; }
