@@ -260,6 +260,23 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 .plan{border-radius:22px;padding:18px;background:linear-gradient(160deg,#1b1430,#0b0a12);border:1px solid rgba(139,92,246,.55);animation:rin .45s cubic-bezier(.2,.8,.2,1)}
 .pr3{padding:12px 0;border-bottom:1px solid var(--line)}.pr3:last-of-type{border:0}.ph3{font-size:17px}
 .todo{margin-top:12px;padding:14px;border-radius:16px;background:rgba(139,92,246,.15);border:1px dashed rgba(185,163,255,.6);display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+
+.qbar{height:6px;border-radius:9px;background:#1d1830;overflow:hidden;margin:16px 0 6px}.qbar i{display:block;height:100%;background:linear-gradient(90deg,#8B5CF6,#c04cf0);box-shadow:0 0 12px #8B5CF6;transition:width .5s}
+.qstep{font-size:12px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.qz{animation:rin .45s cubic-bezier(.2,.8,.2,1)}.qz h2{text-align:center}.qz>.mute{text-align:center}
+.masc.qm{margin:0 auto}.masc.qm .cbw{width:150px;height:150px}.masc.qm .cbw .cb{transform:scale(.32)}.masc.qm .bub{font-size:13px;margin-bottom:14px}
+#qn{width:100%;font-size:20px;padding:16px;border-radius:16px;text-align:center;margin:10px 0 14px}
+.qnext{width:100%;justify-content:center;margin-top:6px}
+.cred{position:relative;overflow:hidden;margin:6px auto 0;max-width:400px;border-radius:24px;padding:20px;background:linear-gradient(135deg,#3a1f8a,#8B5CF6 55%,#c04cf0);box-shadow:0 20px 60px rgba(139,92,246,.45);color:#fff;animation:pop .6s cubic-bezier(.2,.8,.2,1)}
+.cred:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shn 3.5s ease-in-out infinite}
+@keyframes pop{from{opacity:0;transform:scale(.85) rotate(-3deg)}to{opacity:1;transform:none}}
+.cr-top{display:flex;gap:12px;align-items:center}.cr-top img{width:42px;height:42px;border-radius:12px}.cr-top small{display:block;font-size:10px;letter-spacing:.2em;opacity:.8}.cr-top b{font-size:15px}
+.cr-n{font-size:28px;font-weight:800;margin:16px 0 2px;letter-spacing:-.02em}.cr-g{font-size:13px;font-weight:700;display:inline-block;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.25)}
+.cr-row{display:flex;gap:18px;margin-top:12px}.cr-row small{display:block;font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.08em}.cr-row span{font-size:14px;font-weight:600}
+
+.precio{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:0 0 12px}.precio b{font-size:30px;letter-spacing:-.02em;color:#fff}.precio s{color:var(--mute);font-size:16px}.precio span{font-size:13px;color:var(--pl);font-weight:600}
+.tot{margin:4px 0 10px}.up3{width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px dashed rgba(185,163,255,.7);background:rgba(139,92,246,.15);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.masc.qm{margin-top:18px}
 </style>
 </head>
 <body>
@@ -275,13 +292,13 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 
 <script>
 /* auto-actualizar: si hay versión nueva publicada, recarga sola */
-const APP_V='1796706007';
+const APP_V='1796706262';
 (async()=>{try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); const v=(await r.text()).trim();
   if(v && v!==APP_V && sessionStorage.getItem('upd')!==v){ sessionStorage.setItem('upd',v); location.replace(location.pathname+'?v='+v+location.hash); }
 }catch(e){}})();
 </script>
-<script src="datos.js?v=1796706007"></script>
+<script src="datos.js?v=1796706262"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -298,6 +315,9 @@ const CURSOS = [
   {id:'ia', ico:'🤖', t:'IA para tu negocio', full:'IA para tu <em>negocio</em>', d:'Textos, fotos, carruseles y reels con IA. Lo más nuevo, explicado fácil. Incluye tu Kit de IA.', on:true, prem:'tu Kit de IA'}
 ];
 const DIAS = [0,7,10,14,17,21,24];
+const PRECIO_CURSO=349, PRECIO_TODO=799;
+const mx=n=>'$'+Number(n).toLocaleString('es-MX');
+const totalDe=cs=>cs.length>=3?PRECIO_TODO:cs.length*PRECIO_CURSO;
 const LEC_FIN = [
   {t:'¿A dónde se va tu dinero?', r:'No es que ganes poco: es que no sabes a dónde se va. Esta semana anotas todo lo que gastas, sin juzgarte y sin cambiar nada todavía. Al final sumas por categoría: comida, transporte, gustos y servicios. Casi siempre los gastos chiquitos son los que más se llevan.', tarea:'Siete días, cero gastos sin anotar. Usa una libreta o las notas de tu celular.'},
   {t:'Tu presupuesto real', r:'Primero anotas lo que entra (sueldo, ventas, extras) y después lo que sale en tres grupos: lo necesario, lo que te gusta y tu futuro (ahorro y deudas). Guía sencilla: 50 / 30 / 20. Si hoy no te sale exacto, ajústalo poco a poco: cada peso con un trabajo antes de la quincena.', tarea:'Arma tu presupuesto del mes con lo que anotaste en la lección 1.'},
@@ -376,8 +396,8 @@ function landing(){
     <div class="pane on" data-pane="cursos">
       <div class="swipe" id="swc">${['finanzas','redes','ia'].map(id=>{const c=CUR(id),v=CV[id]; return `<div class="cc" id="cc-${id}"><div class="band" style="background:${v.band}"><span class="big">${c.ico}</span><span class="wk">7 lecciones · 4 semanas</span></div>
         <div class="ccb"><h3>${c.t}</h3><p class="pr">${v.pr}</p><ul>${v.b.map(x=>`<li>${x}</li>`).join('')}</ul>
-        <div class="tool">Te llevas: <b>${v.tool}</b></div><a class="btn shine" href="#registro-${id}" style="width:100%;justify-content:center">Empieza con este</a></div></div>`}).join('')}
-        <div class="cc combo2"><span class="rib">⭐ Lo más completo</span><div class="band" style="background:linear-gradient(135deg,#2a1752,#8B5CF6)"><span class="big">🚀</span></div><div class="ccb"><h3>Todo en uno</h3><p class="pr">Los 3 cursos juntos</p><ul><li>Finanzas + Redes + IA</li><li>App Mis finanzas</li><li>Kit de Redes y Kit de IA</li></ul><a class="btn shine" href="#registro-todo" style="width:100%;justify-content:center">Quiero todo</a></div></div>
+        <div class="tool">Te llevas: <b>${v.tool}</b></div><div class="precio"><b>${mx(PRECIO_CURSO)}</b><span>pago único · curso completo + ${v.ts.replace('+ ','')}</span></div><a class="btn shine" href="#registro-${id}" style="width:100%;justify-content:center">Empieza con este</a></div></div>`}).join('')}
+        <div class="cc combo2"><span class="rib">⭐ Lo más completo</span><div class="band" style="background:linear-gradient(135deg,#2a1752,#8B5CF6)"><span class="big">🚀</span></div><div class="ccb"><h3>Todo en uno</h3><p class="pr">Los 3 cursos juntos</p><ul><li>Finanzas + Redes + IA</li><li>App Mis finanzas</li><li>Kit de Redes y Kit de IA</li></ul><div class="precio"><b>${mx(PRECIO_TODO)}</b><s>${mx(PRECIO_CURSO*3)}</s><span>ahorras ${mx(PRECIO_CURSO*3-PRECIO_TODO)}</span></div><a class="btn shine" href="#registro-todo" style="width:100%;justify-content:center">Quiero todo</a></div></div>
       </div>
       <div class="dots" id="dts">${[0,1,2,3].map(i=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
     </div>
@@ -466,7 +486,7 @@ function login(){
 function panel(){
   const nombre = esc((perfil?.nombre||'').split(' ')[0]);
   app.innerHTML = `<section><div class="wrap">
-    <div class="eb">Tu espacio</div><h1>Hola, <em>${nombre||'bienvenido'}</em></h1>
+    <div class="eb">${perfil?.encuesta?.generacion?esc(perfil.encuesta.generacion)+' · Supernova Academia':'Tu espacio'}</div><h1>Hola, <em>${nombre||'bienvenido'}</em></h1>
     <p class="lead">Tus cursos se van abriendo por días. Una lección, una tarea.</p>
     ${solicBox()}
     ${modoSel()}
@@ -489,6 +509,7 @@ function solicBox(){
     <h3 style="margin-top:6px">${x.cursos.map(c=>CUR(c)?.ico+' '+CUR(c)?.t).join(' · ')}</h3>
     ${x.estado==='pagado'?`<p class="mute" style="margin:0">Ya nos avisaste de tu pago${x.referencia?` (<b>${esc(x.referencia)}</b>)`:''}. En cuanto lo confirmemos se abre tu curso aquí mismo.</p>`:
     `<p class="mute" style="margin-top:0">Para activar tu curso haz tu pago y avísanos aquí.</p>
+     <div class="precio" style="margin:0 0 14px"><b>${mx(totalDe(x.cursos))}</b><span>Total a pagar${x.cursos.length>=3?' · Todo en uno':''}</span></div>
      ${pago?`<div class="box" style="margin:0 0 14px"><div class="eb">Datos para tu pago</div>${pago.split('\n').filter(Boolean).map(ln=>{const i=ln.indexOf(':'); const k=i>0?ln.slice(0,i):'', v=i>0?ln.slice(i+1).trim():ln; const num=/^[\d\s]{10,}$/.test(v); const vv=num?v.replace(/\s/g,''):v; return `<div class="pl"><div><small>${esc(k)}</small><b>${esc(num?vv.replace(/(\d{4})(?=\d)/g,'$1 '):v)}</b></div>${num?`<button class="btn g s" data-copy="${esc(vv)}">Copiar</button>`:''}</div>`}).join('')}</div>`:''}
      <label>Referencia o nombre de quien transfirió (opcional)<input id="ref${x.id}" maxlength="120"></label>
      <button class="btn" data-pague="${x.id}">Ya pagué</button>`}</div>`).join('');
@@ -504,44 +525,68 @@ const DOLORES=[
 const PORQUE={finanzas:'Vas a saber a dónde se va cada peso, armar tu fondo de emergencia y un plan para salir de deudas. Te quedas con la app Mis finanzas.',redes:'Vas a tener un perfil que da confianza y un plan de qué subir, para que te escriban para comprar. Te quedas con tu Kit de Redes.',ia:'Vas a hacer en minutos lo que hoy te toma horas: textos, fotos y videos con IA. Te quedas con tu Kit de IA.'};
 function registro(pre){
   const sel0 = pre==='todo'?['finanzas','redes','ia']:(pre?[pre]:[]);
-  app.innerHTML = `<section><div class="wrap" style="max-width:560px">
-    <div class="eb">Paso 1 de 2 · 30 segundos</div><h2>¿Con cuáles <em>te identificas</em>?</h2>
-    <p class="mute" style="margin-top:0">Toca las que te pasan. Te decimos qué curso necesitas y por qué.</p>
-    <div class="dol">${DOLORES.map((d,i)=>`<button type="button" class="dl" data-dl="${i}"><span>${d[1]}</span>${d[2]}</button>`).join('')}</div>
-    <div id="plan"></div>
-    <div class="eb" style="margin-top:28px">Paso 2 de 2 · Tus datos</div><h2>Crea tu <em>cuenta</em></h2>
-    <form id="fr"><label>Nombre completo<input id="rn" required maxlength="80" autocomplete="name"></label>
-    <label>Correo<input id="re" type="email" required autocomplete="email"></label>
-    <label>WhatsApp (10 dígitos)<input id="rw" type="tel" required inputmode="tel" autocomplete="tel"></label>
-    <label>Crea una contraseña (mínimo 6)<input id="rp" type="password" required minlength="6" autocomplete="new-password"></label>
-    <div style="margin:6px 0 14px"><div class="mute" style="font-size:14px;margin-bottom:8px">Tus cursos (puedes ajustarlos)</div>${CURSOS.map(c=>`<label class="chk"><input type="checkbox" name="rc" value="${c.id}" ${sel0.includes(c.id)?'checked':''}> ${c.ico} ${c.t}</label>`).join('')}</div>
-    <div class="err" id="rer"></div><button class="btn shine" type="submit" style="width:100%;justify-content:center">Crear mi cuenta y ver cómo pagar</button>
-    <p class="mute" style="font-size:13px;margin:10px 0 0;text-align:center">Pagas por transferencia o depósito. Tu curso se abre al confirmar tu pago.</p></form>
-    <p class="mute" style="margin-top:18px">¿Ya tienes cuenta? <a href="#login">Entra aquí</a></p>
-  </div></section>`;
-  const marc=new Set();
-  const pintar=()=>{
-    const cnt={}; [...marc].forEach(i=>{const c=DOLORES[i][0]; cnt[c]=(cnt[c]||[]).concat(DOLORES[i][2]);});
-    const ids=Object.keys(cnt);
-    if(!ids.length){ $('#plan').innerHTML=''; return; }
-    document.querySelectorAll('input[name=rc]').forEach(x=>{ x.checked = ids.includes(x.value) || (sel0.includes(x.value)&&!marc.size); });
-    $('#plan').innerHTML=`<div class="plan"><div class="eb" style="margin:0 0 6px">✨ Tu plan recomendado</div>
-      ${ids.map(id=>`<div class="pr3"><div class="ph3">${CUR(id).ico} <b>${CUR(id).t}</b></div><p class="mute" style="margin:4px 0 6px">Porque marcaste: <i>“${cnt[id].join('”, “')}”</i></p><p style="margin:0">${PORQUE[id]}</p></div>`).join('')}
-      ${ids.length>=2?`<div class="todo">🚀 Marcaste cosas de ${ids.length} áreas. <b>Todo en uno</b> te da los 3 cursos con la app y los dos kits. <button type="button" class="btn s" id="todoBtn">Elegir Todo en uno</button></div>`:''}
-      <p class="mute" style="margin:10px 0 0;font-size:14px">Cada semana que lo dejas pasar, esto sigue igual. Empieza hoy con la lección 1.</p></div>`;
-    $('#todoBtn')?.addEventListener('click',()=>{ document.querySelectorAll('input[name=rc]').forEach(x=>x.checked=true); $('#rn').focus(); });
+  const GEN = 'Generación '+new Date().toLocaleDateString('es-MX',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+  const METAS=[['finanzas','💰','Ahorrar y salir de deudas'],['redes','📈','Vender más por redes'],['ia','⚡','Ahorrar tiempo con IA'],['redes','🙋','Crecer mi marca personal o conseguir trabajo'],['ia','🚀','Empezar un negocio']];
+  const st={nombre:'',metas:new Set(),modo:MODO()||'',dol:new Set(),tiempo:''};
+  const Q=['nombre','metas','modo','dol','tiempo','fin']; let q=0;
+  const box=(cls,inner)=>`<div class="qz ${cls}">${inner}</div>`;
+  const barra=()=>`<div class="qbar"><i style="width:${Math.round(q/(Q.length-1)*100)}%"></i></div><div class="qstep">${q<Q.length-1?`Pregunta ${q+1} de ${Q.length-1}`:'¡Listo!'}</div>`;
+  const nom=()=>esc(st.nombre.split(' ')[0]||'');
+  const recomendados=()=>{ const ids=new Set(); st.metas.forEach(i=>ids.add(METAS[i][0])); st.dol.forEach(i=>ids.add(DOLORES[i][0])); sel0.forEach(x=>ids.add(x)); return CURSOS.map(c=>c.id).filter(id=>ids.has(id)); };
+  const draw=()=>{
+    const k=Q[q]; let h='';
+    if(k==='nombre') h=box('',`${mascota('¡Hola! Bienvenido a la comunidad 👋','qm')}<h2>Antes de empezar, <em>¿cómo te llamas?</em></h2><p class="mute">Aquí no eres un número: eres parte de la ${GEN}.</p><input id="qn" placeholder="Tu nombre" maxlength="60" value="${esc(st.nombre)}" autocomplete="given-name"><button class="btn shine qnext" id="qgo">Continuar</button>`);
+    if(k==='metas') h=box('',`${mascota('¡Mucho gusto, '+nom()+'! 🎓','qm')}<h2>¿Qué te gustaría lograr en <em>las próximas 4 semanas</em>?</h2><p class="mute">Puedes elegir varias.</p><div class="dol">${METAS.map((m,i)=>`<button class="dl ${st.metas.has(i)?'on':''}" data-m="${i}"><span>${m[1]}</span>${m[2]}</button>`).join('')}</div><button class="btn shine qnext" id="qgo">Continuar</button>`);
+    if(k==='modo') h=box('',`${mascota('Así te doy tips para tu caso 😉','qm')}<h2>¿Tienes <em>negocio</em>?</h2><div class="dol"><button class="dl ${st.modo==='negocio'?'on':''}" data-mo="negocio"><span>🏪</span>Sí, tengo negocio o empresa</button><button class="dl ${st.modo==='personal'?'on':''}" data-mo="personal"><span>🙋</span>No, es para mí (uso personal)</button></div>`);
+    if(k==='dol') h=box('',`${mascota('Aquí nadie te juzga 💜','qm')}<h2>¿Con cuáles <em>te identificas</em>?</h2><p class="mute">Toca las que te pasan. A muchos de la comunidad les pasaba lo mismo.</p><div class="dol">${DOLORES.map((d,i)=>`<button class="dl ${st.dol.has(i)?'on':''}" data-d="${i}"><span>${d[1]}</span>${d[2]}</button>`).join('')}</div><button class="btn shine qnext" id="qgo">Continuar</button>`);
+    if(k==='tiempo') h=box('',`${mascota('¡Ya casi! ⏱️','qm')}<h2>¿Cuánto tiempo le puedes <em>dedicar al día</em>?</h2><div class="dol">${[['10','⏱️','10 minutos'],['20','☕','20 minutos'],['30','🔥','30 minutos o más']].map(([v,e,t])=>`<button class="dl ${st.tiempo===v?'on':''}" data-t="${v}"><span>${e}</span>${t}</button>`).join('')}</div>`);
+    if(k==='fin'){
+      const ids=recomendados(); const metaTxt=[...st.metas].map(i=>METAS[i][2]).join(' · ')||'Aprender y aplicarlo';
+      h=`<div class="qz">${mascota('¡Bienvenido, '+nom()+'! 🎉','qm')}
+      <div class="cred"><div class="cr-top"><img src="favicon.png" alt=""><div><small>SUPERNOVA ACADEMIA</small><b>Credencial de alumno</b></div></div>
+        <div class="cr-n">${esc(st.nombre)}</div><div class="cr-g">${GEN}</div>
+        <div class="cr-row"><div><small>Tu meta</small><span>${esc(metaTxt)}</span></div></div>
+        <div class="cr-row"><div><small>Tu ritmo</small><span>${st.tiempo?st.tiempo+' min al día':'A tu ritmo'}</span></div><div><small>Modo</small><span>${st.modo==='personal'?'🙋 Personal':'🏪 Negocio'}</span></div></div></div>
+      <p class="lead" style="text-align:center;margin:16px 0 0">Ya eres parte de la <b>${GEN}</b>. Solo falta activar tu lugar.</p>
+      <div class="plan" style="margin-top:16px"><div class="eb" style="margin:0 0 6px">✨ Tu plan recomendado</div>
+        ${(ids.length?ids:['finanzas']).map(id=>`<div class="pr3"><div class="ph3">${CUR(id).ico} <b>${CUR(id).t}</b></div><p style="margin:4px 0 0">${PORQUE[id]}</p></div>`).join('')}
+        ${ids.length>=2?`<div class="todo">🚀 Lo tuyo toca ${ids.length} áreas: <b>Todo en uno</b> te da los 3 cursos con la app y los dos kits.</div>`:''}
+        <p class="mute" style="margin:10px 0 0;font-size:14px">Con ${st.tiempo||'10'} minutos al día lo terminas en 4 semanas.</p></div>
+      <h2 style="margin-top:26px">Activa tu <em>lugar</em></h2>
+      <form id="fr"><label>Nombre completo<input id="rn" required maxlength="80" autocomplete="name" value="${esc(st.nombre)}"></label>
+      <label>Correo<input id="re" type="email" required autocomplete="email"></label>
+      <label>WhatsApp (10 dígitos)<input id="rw" type="tel" required inputmode="tel" autocomplete="tel"></label>
+      <label>Crea una contraseña (mínimo 6)<input id="rp" type="password" required minlength="6" autocomplete="new-password"></label>
+      <div style="margin:6px 0 14px"><div class="mute" style="font-size:14px;margin-bottom:8px">Tus cursos (puedes ajustarlos)</div>${CURSOS.map(c=>`<label class="chk"><input type="checkbox" name="rc" value="${c.id}" ${(ids.length?ids:['finanzas']).includes(c.id)?'checked':''}> ${c.ico} ${c.t}</label>`).join('')}</div>
+      <div class="tot" id="tot"></div><div class="err" id="rer"></div><button class="btn shine" type="submit" style="width:100%;justify-content:center">Activar mi lugar y ver cómo pagar</button>
+      <p class="mute" style="font-size:13px;margin:10px 0 0;text-align:center">Pagas por transferencia o depósito. Tu curso se abre al confirmar tu pago.</p></form></div>`;
+    }
+    app.innerHTML=`<section><div class="wrap" style="max-width:560px">${q>0&&k!=='fin'?'<button class="btn g s" id="qback">← Atrás</button>':''}${barra()}${h}<p class="mute" style="margin-top:18px;text-align:center">¿Ya tienes cuenta? <a href="#login">Entra aquí</a></p></div></section>`;
+    window.scrollTo(0,0);
+    const go=()=>{ q=Math.min(q+1,Q.length-1); draw(); };
+    $('#qback')?.addEventListener('click',()=>{q--;draw();});
+    if(k==='nombre'){ const i=$('#qn'); i.focus(); const ok=()=>{ st.nombre=i.value.trim(); if(st.nombre.length<2){ i.focus(); i.style.borderColor='#f05a6e'; return;} go(); }; $('#qgo').onclick=ok; i.onkeydown=e=>{ if(e.key==='Enter'){e.preventDefault();ok();} }; }
+    if(k==='metas'){ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.m; st.metas.has(i)?st.metas.delete(i):st.metas.add(i); b.classList.toggle('on'); }); $('#qgo').onclick=go; }
+    if(k==='modo'){ app.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{ st.modo=b.dataset.mo; setModo(st.modo); b.classList.add('on'); setTimeout(go,250); }); }
+    if(k==='dol'){ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.d; st.dol.has(i)?st.dol.delete(i):st.dol.add(i); b.classList.toggle('on'); }); $('#qgo').onclick=go; }
+    if(k==='tiempo'){ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ st.tiempo=b.dataset.t; b.classList.add('on'); setTimeout(go,250); }); }
+    if(k==='fin'){ const upd=()=>{ const cs=[...document.querySelectorAll('input[name=rc]:checked')].map(x=>x.value); const t=totalDe(cs);
+        $('#tot').innerHTML = cs.length?`<div class="precio"><b>${mx(t)}</b>${cs.length>=3?`<s>${mx(PRECIO_CURSO*3)}</s><span>Todo en uno · ahorras ${mx(PRECIO_CURSO*3-PRECIO_TODO)}</span>`:`<span>pago único · ${cs.length} curso${cs.length>1?'s':''}</span>`}</div>${cs.length===2?`<button type="button" class="up3" id="up3">🚀 Por solo ${mx(PRECIO_TODO-t)} más te llevas los 3 cursos (Todo en uno)</button>`:''}`:'';
+        $('#up3')?.addEventListener('click',()=>{ document.querySelectorAll('input[name=rc]').forEach(x=>x.checked=true); upd(); }); };
+      document.querySelectorAll('input[name=rc]').forEach(x=>x.addEventListener('change',upd)); upd(); }
+    if(k==='fin') $('#fr').addEventListener('submit', async e=>{
+      e.preventDefault(); const cs=[...document.querySelectorAll('input[name=rc]:checked')].map(x=>x.value);
+      if(!cs.length){ $('#rer').textContent='Elige al menos un curso.'; return; }
+      $('#rer').textContent='Activando tu lugar…'; const em=$('#re').value.trim(), pw=$('#rp').value;
+      const {error} = await sb.rpc('registrar_alumno',{p_nombre:$('#rn').value.trim(),p_email:em,p_pass:pw,p_whatsapp:$('#rw').value.trim(),p_cursos:cs});
+      if(error){ $('#rer').textContent=error.message; return; }
+      const r = await sb.auth.signInWithPassword({email:em,password:pw});
+      if(r.error){ $('#rer').textContent='Cuenta creada. Entra con tu correo y contraseña.'; return; }
+      await sb.from('perfiles').update({encuesta:{metas:[...st.metas].map(i=>METAS[i][2]),dolores:[...st.dol].map(i=>DOLORES[i][2]),modo:st.modo,tiempo:st.tiempo,generacion:GEN}}).eq('id',r.data.user.id);
+      await cargar(); header(); route('panel');
+    });
   };
-  document.querySelector('.dol').addEventListener('click',e=>{ const b=e.target.closest('[data-dl]'); if(!b) return; const i=+b.dataset.dl; marc.has(i)?marc.delete(i):marc.add(i); b.classList.toggle('on'); pintar(); });
-  $('#fr').addEventListener('submit', async e=>{
-    e.preventDefault(); const cs=[...document.querySelectorAll('input[name=rc]:checked')].map(x=>x.value);
-    if(!cs.length){ $('#rer').textContent='Elige al menos un curso.'; return; }
-    $('#rer').textContent='Creando tu cuenta…'; const em=$('#re').value.trim(), pw=$('#rp').value;
-    const {error} = await sb.rpc('registrar_alumno',{p_nombre:$('#rn').value.trim(),p_email:em,p_pass:pw,p_whatsapp:$('#rw').value.trim(),p_cursos:cs});
-    if(error){ $('#rer').textContent=error.message; return; }
-    const r = await sb.auth.signInWithPassword({email:em,password:pw});
-    if(r.error){ $('#rer').textContent='Cuenta creada. Entra con tu correo y contraseña.'; return; }
-    await cargar(); header(); route('panel');
-  });
+  draw();
 }
 function insDe(id){ return inscr.find(x=>x.curso===id && x.activo); }
 function premio(id){
@@ -774,8 +819,9 @@ async function admin(){
     ${sol.map(x=>{const u=PN[x.user_id]||{}; const wa=(u.whatsapp||'').replace(/\D/g,''); return `<div class="card ${x.estado==='pagado'?'on':''}">
       <div class="eb" style="margin-bottom:6px">${x.estado==='pagado'?'💰 Dice que ya pagó':'⏳ Esperando pago'} · ${new Date(x.creado).toLocaleDateString('es-MX')}</div>
       <h3 style="margin:0 0 4px">${esc(u.nombre)}</h3><p class="mute" style="margin:0 0 8px">${esc(u.email)}${wa?` · <a href="https://wa.me/52${wa.slice(-10)}">WhatsApp ${esc(u.whatsapp)}</a>`:''}</p>
-      <p style="margin:0 0 8px">${x.cursos.map(c=>CUR(c)?.ico+' '+CUR(c)?.t).join(' · ')}</p>
+      <p style="margin:0 0 8px">${x.cursos.map(c=>CUR(c)?.ico+' '+CUR(c)?.t).join(' · ')} · <b>${mx(totalDe(x.cursos))}</b></p>
       ${x.referencia?`<p class="mute" style="margin:0 0 8px">Referencia: <b>${esc(x.referencia)}</b></p>`:''}
+      ${u.encuesta?`<p class="mute" style="margin:0 0 8px;font-size:14px">🎯 ${esc((u.encuesta.metas||[]).join(' · ')||'—')}${u.encuesta.tiempo?` · ⏱️ ${esc(u.encuesta.tiempo)} min`:''}${u.encuesta.modo?` · ${u.encuesta.modo==='personal'?'🙋 Personal':'🏪 Negocio'}`:''}</p>`:''}
       <div class="cta"><button class="btn s" data-activar="${x.id}">Activar</button><button class="btn g s" data-rechazar="${x.id}">Rechazar</button></div></div>`}).join('') || '<p class="mute">No hay solicitudes pendientes.</p>'}
     </div>
     <div class="card" style="max-width:560px;margin-bottom:28px"><h3>Datos para transferencia</h3><p class="mute" style="margin-top:0">Esto lo ven los alumnos que se registran para hacerte su pago.</p>
