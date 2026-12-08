@@ -14,7 +14,7 @@
 <title>Panel Supernova</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#000;--c1:#0B0C0E;--c2:#15121F;--bd:#24272E;--tx:#F2F0EA;--t2:#CFCCC4;--t3:#A6A39B;--m:#8B5CF6;--ml:#B9A3FF;--ok:#4ADE80;--wa:#FBBF24;--bad:#F87171}
+:root{--bg:#000;--c1:#0B0C0E;--c2:#15121F;--bd:#24272E;--tx:#F2F0EA;--t2:#CFCCC4;--t3:#A6A39B;--m:#8B5CF6;--ml:#B9A3FF;--o:#FF7A1A;--ol:#FFB36B;--grad:linear-gradient(120deg,#8B5CF6 0%,#B04BE0 45%,#FF7A1A 100%);--ok:#4ADE80;--wa:#FBBF24;--bad:#F87171}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,-apple-system,system-ui,sans-serif}
 body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
 body:before{content:"";position:fixed;inset:-20%;background:radial-gradient(500px 400px at 20% 10%,rgba(139,92,246,.22),transparent 65%),radial-gradient(600px 500px at 90% 80%,rgba(139,92,246,.12),transparent 70%);pointer-events:none;z-index:-1}
@@ -205,6 +205,27 @@ nav button.on{background:var(--m);color:#fff}nav button.on i{filter:none;opacity
  .dg{grid-template-columns:1.6fr 1fr}
  .dg .span2:first-child{grid-column:1}
 }
+
+/* ===== toques naranja ===== */
+body:before{background:radial-gradient(500px 400px at 15% 8%,rgba(139,92,246,.24),transparent 65%),radial-gradient(520px 420px at 95% 30%,rgba(255,122,26,.13),transparent 70%),radial-gradient(600px 500px at 80% 95%,rgba(139,92,246,.12),transparent 70%)}
+em{background:linear-gradient(100deg,#C4B0FF 10%,#FF9A4D 95%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px rgba(255,122,26,.25))}
+.btn:not(.g){background:var(--grad);box-shadow:0 8px 28px rgba(255,122,26,.18),0 8px 28px rgba(139,92,246,.22)}
+nav button.on{background:var(--grad);box-shadow:0 6px 22px rgba(255,122,26,.25)}
+.sec h2{display:flex;align-items:center;gap:9px}
+.sec h2:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--o);box-shadow:0 0 10px var(--o)}
+.crumb a{color:var(--ol)}
+.chip.on{background:var(--grad);border-color:transparent}
+.pl.pv{background:var(--grad)}
+.cur{background:var(--o)}
+.kpi.m b{background:linear-gradient(100deg,#C4B0FF,#FF9A4D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.task i{border-color:var(--o)}.task.d i{background:var(--o);border-color:var(--o)}
+.mini:not(.on){border-color:rgba(255,122,26,.35);color:var(--ol)}
+.ar.on .bub{background:var(--grad);box-shadow:0 0 34px rgba(255,122,26,.5)}
+.ar .bub u{background:var(--o);color:#fff}
+.center{box-shadow:0 0 0 2px rgba(255,154,77,.55),0 0 50px rgba(139,92,246,.55),0 0 90px rgba(255,122,26,.18)}
+.ico{box-shadow:inset 0 0 0 1px rgba(185,163,255,.3),0 0 0 1px rgba(255,122,26,.08)}
+.spark i{background:linear-gradient(#FF9A4D,#8B5CF6)}
+.app:hover,.app:active{border-color:rgba(255,122,26,.35)}
 </style>
 </head>
 <body>
@@ -225,7 +246,7 @@ nav button.on{background:var(--m);color:#fff}nav button.on i{filter:none;opacity
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796760775';
+const APP_V='1796760979';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -298,8 +319,8 @@ function gBadge(c){if(!c) return '';const g=c.google||'';
   if(g==='Privada') return '<span class="pl p">🔒 Privada</span>';
   if(/^Aparece/.test(g)) return '<span class="pl y">G · Aparece</span>';
   return '<span class="pl g">G · No aparece aún</span>'}
-function ring(v,lab='GOOGLE'){const r=22,C=2*Math.PI*r,p=(v||0)/100,col=v>=80?'#4ADE80':v>=60?'#FBBF24':'#F87171';
-  return `<div class="ring"><svg width="54" height="54"><circle cx="27" cy="27" r="${r}" stroke="#24272E" stroke-width="5" fill="none"/><circle cx="27" cy="27" r="${r}" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg><b>${v??'–'}</b><small>${lab}</small></div>`}
+function ring(v,lab='GOOGLE'){const r=22,C=2*Math.PI*r,p=(v||0)/100,col=v>=80?'url(#rg)':v>=60?'#FF9A4D':'#F87171';
+  return `<div class="ring"><svg width="54" height="54"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#FF7A1A"/></linearGradient></defs><circle cx="27" cy="27" r="${r}" stroke="#24272E" stroke-width="5" fill="none"/><circle cx="27" cy="27" r="${r}" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg><b>${v??'–'}</b><small>${lab}</small></div>`}
 function appCard(a){const c=S.chq[a.id];return `<div class="app fade" data-app="${a.id}"><div class="ico">${a.icono||'📱'}</div><div><div class="nm">${esc(a.nombre)}</div><div class="mt">${estado(a.id)}${gBadge(c)}</div></div>${ring(c?.seo)}</div>`}
 
 
@@ -382,7 +403,7 @@ function vEquipo(){
    <svg viewBox="0 0 100 100"><defs><radialGradient id="gr"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".25"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient></defs>
     <circle cx="50" cy="50" r="46" fill="url(#gr)"/><circle cx="50" cy="50" r="36" fill="none" stroke="#B9A3FF" stroke-opacity=".35" stroke-width=".4" stroke-dasharray="1.2 1.6"><animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="60s" repeatCount="indefinite"/></circle>
     ${pos.map(([x,y],i)=>`<line x1="50" y1="50" x2="${50+(x-50)*.6}" y2="${50+(y-50)*.6}" stroke="${AREAS[i].id===sel?'#B9A3FF':'#3a3150'}" stroke-width="${AREAS[i].id===sel?.6:.3}"/>`).join('')}
-    <circle r=".9" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite" path="M50,14 A36,36 0 1,1 49.9,14"/></circle>
+    <circle r="1.1" fill="#FF9A4D"><animateMotion dur="6s" repeatCount="indefinite" path="M50,14 A36,36 0 1,1 49.9,14"/></circle>
    </svg>
    <div class="center"><div><b>Tú</b><small>apruebas</small></div></div>
    ${AREAS.map((a,i)=>{const k=a.ag.filter(g=>act[g[0]]).length;return `<div class="ar ${a.id===sel?'on':''}" data-area="${a.id}" style="left:${pos[i][0]}%;top:${pos[i][1]}%"><div class="bub">${a.i}${k?`<u>${k}</u>`:''}</div><span>${a.n}</span></div>`}).join('')}
@@ -401,15 +422,15 @@ async function vivo(){clearTimeout(VT);if(S.view!=='app')return;const a=S.apps.f
   pintarVivo(a);VT=setTimeout(vivo,4000)}
 const GRUPOS=[['Buscador',['titulo','descripcion','encabezado','indexable']],['Celular',['celular','icono','https']],['Compartir',['compartir']],['Negocio local',['negocio_local','idioma']]];
 function grupoPct(c,ks){const v=ks.filter(k=>c.checks?.[k]);if(!v.length)return null;return Math.round(v.filter(k=>c.checks[k][0]).length/v.length*100)}
-function bigRing(v,lab){const r=40,C=2*Math.PI*r,p=(v??0)/100,col=v==null?'#333':v>=80?'#8B5CF6':v>=50?'#FBBF24':'#F87171';
-  return `<div class="br"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" stroke="#221d33" stroke-width="9" fill="none"/><circle cx="50" cy="50" r="${r}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${v??'–'}</text></svg><span>${lab}</span></div>`}
+function bigRing(v,lab){const r=40,C=2*Math.PI*r,p=(v??0)/100,col=v==null?'#333':v>=80?'url(#brg)':v>=50?'#FF9A4D':'#F87171';
+  return `<div class="br"><svg viewBox="0 0 100 100"><defs><linearGradient id="brg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#FF7A1A"/></linearGradient></defs><circle cx="50" cy="50" r="${r}" stroke="#221d33" stroke-width="9" fill="none"/><circle cx="50" cy="50" r="${r}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${v??'–'}</text></svg><span>${lab}</span></div>`}
 function chart(P){const W=600,H=200,pts=P.filter(x=>x.online&&x.ms);if(pts.length<2)return `<div class="wait"><span class="spin"></span> Midiendo en vivo…</div>`;
   const mx=Math.max(...pts.map(x=>x.ms))*1.25,mn=0,n=pts.length,X=i=>20+i*(W-40)/(Math.max(n-1,1)),Y=v=>H-20-(v-mn)/(mx-mn)*(H-40);
   const d=pts.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x.ms).toFixed(1)}`).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ch"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".45"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient></defs>
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ch"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B04BE0" stop-opacity=".45"/><stop offset=".6" stop-color="#8B5CF6" stop-opacity=".12"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9A3FF"/><stop offset="1" stop-color="#FF7A1A"/></linearGradient></defs>
   ${[.25,.5,.75].map(f=>`<line x1="20" x2="${W-20}" y1="${20+f*(H-40)}" y2="${20+f*(H-40)}" stroke="#ffffff" stroke-opacity=".06"/>`).join('')}
-  <path d="${d} L${X(n-1)} ${H-20} L20 ${H-20}Z" fill="url(#ag)"/><path d="${d}" fill="none" stroke="#B9A3FF" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-  ${pts.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.ms)}" r="${i===n-1?6:3.5}" fill="${i===n-1?'#fff':'#B9A3FF'}"/>`).join('')}</svg>`}
+  <path d="${d} L${X(n-1)} ${H-20} L20 ${H-20}Z" fill="url(#ag)"/><path d="${d}" fill="none" stroke="url(#lg2)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  ${pts.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.ms)}" r="${i===n-1?6:3.5}" fill="${i===n-1?'#FFB36B':'#B9A3FF'}"/>`).join('')}</svg>`}
 function hora(t){return new Date(t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
 function pintarVivo(a){const P=S.pings[a.id]||[],ok=P.filter(x=>x.online),c=S.chq[a.id]||{};
   const H=(S.hist[a.id]||[]),disp=Math.round((H.filter(x=>x.online).length+ok.length)/Math.max(H.length+P.length,1)*100);
@@ -417,7 +438,7 @@ function pintarVivo(a){const P=S.pings[a.id]||[],ok=P.filter(x=>x.online),c=S.ch
   const set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
   const on=P.length?P[P.length-1].online:S.live[a.id]?.online;
   set('k-disp',`<b>${disp}%</b><small class="${on===false?'r':'g'}">● ${on===false?'Caída ahora':'En línea ahora mismo'}</small>`);
-  set('k-ms',`<b>${avg?(avg/1000).toFixed(1)+' s':'…'}</b><small class="${avg&&avg>2500?'r':'g'}">● ${avg?(avg<1200?'Rápida':avg<2500?'Normal':'Lenta')+' · '+ok.length+' mediciones':'midiendo'}</small>`);
+  set('k-ms',`<b>${avg?(avg/1000).toFixed(1)+' s':'…'}</b><small class="${avg&&avg>2500?'r':'g'}">● ${avg?(avg<1200?'Rápida':avg<2500?'Normal':'Lenta')+' · '+ok.length+(ok.length===1?' medición':' mediciones'):'midiendo'}</small>`);
   set('st-pill',on===false?'<span class="dot bad"></span>App caída':'<span class="dot ok"></span>Operando normal');
   set('chart',chart(P));
   const log=[...H.slice(0,6).reverse().map(x=>`<div><span class="tm">${new Date(x.fecha).toLocaleDateString('es-MX',{day:'2-digit',month:'short'})}</span> <span class="${x.online?'c2':'c5'}">${x.codigo||(x.online?200:'ERR')}</span> revisión diaria · Google ${x.seo??'–'}/100${x.ms?' · '+x.ms+' ms':''}</div>`),
