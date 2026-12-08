@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="app-build" content="20261208-2">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -733,7 +735,9 @@ renderHoy();setMode("emom",12);bellDot();setTimeout(smartNotify,4000);document.a
  const fr=FR[Math.floor(Math.random()*FR.length)];sp.textContent=sal+". "+fr[0].toUpperCase()+fr.slice(1);
  setTimeout(()=>{$("splash").classList.add("out");if(!ls.get("name",""))openOnb()},matchMedia("(prefers-reduced-motion:reduce)").matches?200:1500)}
 }
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{})}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=13",{scope:"./",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
+/* si hay versión nueva publicada, recarga sola */
+(function(){const mine=document.querySelector('meta[name="app-build"]').content;function chk(){fetch("./?b="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/name="app-build" content="([^"]+)"/);if(m&&m[1]!==mine&&!sessionStorage.getItem("rl-"+m[1])){sessionStorage.setItem("rl-"+m[1],"1");location.reload()}}).catch(()=>{})}chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();
 </script>
 </body>
 </html>
