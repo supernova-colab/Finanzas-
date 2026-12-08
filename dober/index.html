@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-build" content="20261208-2">
+<meta name="app-build" content="20261208-3">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -131,9 +131,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--v2);outline-off
 .kgr input:focus{border-color:var(--v2);box-shadow:0 0 0 4px rgba(217,70,239,.18)}
 .kgr input::placeholder{color:var(--dim);font-weight:400}
 .kgr .sg{font-style:normal;font-size:12px;color:#f0abfc}
+.kgr .pu{font-style:normal;font-size:12px;color:var(--mut);width:54px;text-align:center}
 .kgr .un{flex:none;width:54px;height:40px;border-radius:12px;font-size:13px;font-weight:600;background:var(--glass);border:1px solid var(--line)}
 .kgr .un.lb{background:var(--lava);border-color:transparent}
 .ex .kg{flex:none;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--line);white-space:nowrap}
+.lbt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tb{flex:none;height:38px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(217,70,239,.18);border:1px solid rgba(217,70,239,.5);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb.run{background:var(--lava);border-color:transparent;box-shadow:0 0 18px -4px #d946ef}
+.tb.rest{height:32px;font-size:12px;padding:0 12px}
 .ex .chev{flex:none;color:var(--dim)}
 .fin{position:relative;overflow:hidden;border-radius:26px;padding:20px;margin-top:16px;background:linear-gradient(140deg,rgba(168,85,247,.55),rgba(217,70,239,.45) 50%,rgba(91,33,182,.6));border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 60px -24px #c026d3}
 .fin:after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.16),transparent);transform:translate3d(-120%,0,0);will-change:transform;animation:sheen 7s ease-in-out infinite;pointer-events:none}
@@ -428,17 +433,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--v2);outline-off
 <script>
 {
 const D=[
- {d:"Lun",n:"Torso fuerza",s:"Empuje y jalón pesados",sec:[["Fuerza",[["Press banca","4×5–6",4],["Jalón en polea pesado","4×6",4],["Press militar de pie","3×6–8",3],["Remo con barra","3×8",3],["Fondos en banco","3× al fallo controlado",3]]]],
+ {d:"Lun",n:"Torso fuerza",s:"Empuje y jalón pesados",sec:[["Calentamiento",[["SkiErg suave","4 min",1,"wu"],["Rotaciones de hombro y movilidad torácica","2×10",2,"wu"],["Press banca con barra sola","2×12",2,"wu"]]],["Fuerza",[["Press banca","4×5–6",4],["Jalón en polea pesado","4×6",4],["Press militar de pie","3×6–8",3],["Remo con barra","3×8",3],["Fondos en banco","3× al fallo controlado",3]]]],
   f:{t:"Torso en llamas",m:"EMOM 12 min",l:["Min 1: 12 lagartijas","Min 2: 12 cal de SkiErg","Min 3: 10 remos con mancuerna por brazo"],tm:["emom",12]}},
- {d:"Mar",n:"Motor híbrido",s:"Condición sin pierna pesada",sec:[["5 rondas · 90 s de descanso",[["SkiErg","500 m",5],["Remadora","500 m",5],["Empuje de sandbag","20 m",5],["Farmer carry con pesas rusas","40 m",5]]]],
+ {d:"Mar",n:"Motor híbrido",s:"Condición sin pierna pesada",sec:[["Calentamiento",[["Remadora suave","4 min",1,"wu"],["Movilidad de cadera y tobillo","3 min",1,"wu"],["Sentadillas al aire + burpees lentos","2×8",2,"wu"]]],["5 rondas · 90 s de descanso",[["SkiErg","2 min fuerte",5],["Remadora","2 min fuerte",5],["Empuje de sandbag","20 m",5],["Farmer carry con pesas rusas","40 m",5]]]],
   f:{t:"Escalera híbrida",m:"Por tiempo",l:["Burpees sin salto: 10-8-6-4-2","Calorías de remo: 20-16-12-8-4","Alterna burpees y remo en cada escalón"],tm:["up",0]}},
- {d:"Mié",n:"Pierna controlada",s:"Fuerza con técnica, 6–7 de 10",sec:[["Calentamiento",[["Puente de glúteo + sentadilla goblet ligera","2×15",2]]],["Pierna",[["Sentadilla goblet a banco","3×10",3],["Split squat búlgaro con pie en banco","3×8 por pierna",3],["Step-up a banco","3×10",3],["Peso muerto rumano con mancuernas","3×10",3],["Puente de glúteo con disco, pausa 3 s","3×12",3],["Abducción de cadera en polea","2×15",2]]]],
+ {d:"Mié",n:"Pierna controlada",s:"Fuerza con técnica, 6–7 de 10",sec:[["Calentamiento",[["Remadora suave","4 min",1,"wu"],["Puente de glúteo + sentadilla goblet ligera","2×15",2,"wu"]]],["Pierna",[["Sentadilla goblet a banco","3×10",3],["Split squat búlgaro con pie en banco","3×8 por pierna",3],["Step-up a banco","3×10",3],["Peso muerto rumano con mancuernas","3×10",3],["Puente de glúteo con disco, pausa 3 s","3×12",3],["Abducción de cadera en polea","2×15",2]]]],
   f:{t:"Cadera y core",m:"3 rondas sin descanso",l:["30 s de puente de glúteo isométrico","20 m de farmer carry pesado","30 s de plancha con toque de hombro","15 cal de remo a media"],tm:["up",0]}},
- {d:"Jue",n:"Torso volumen",s:"Hipertrofia y core",sec:[["Torso",[["Press inclinado con mancuernas","4×10",4],["Remo con mancuerna","4×10",4],["Elevaciones laterales","4×15",4],["Bíceps + tríceps en polea, superserie","3×12",3]]],["Core",[["Pallof press en polea","3×12",3],["Plancha lateral","3×30 s",3],["Dead bug","3×10",3]]]],
+ {d:"Jue",n:"Torso volumen",s:"Hipertrofia y core",sec:[["Calentamiento",[["SkiErg suave","4 min",1,"wu"],["Rotaciones de hombro con disco ligero","2×10",2,"wu"],["Remo con mancuerna ligera","2×12",2,"wu"]]],["Torso",[["Press inclinado con mancuernas","4×10",4],["Remo con mancuerna","4×10",4],["Elevaciones laterales","4×15",4],["Bíceps + tríceps en polea, superserie","3×12",3]]],["Core",[["Pallof press en polea","3×12",3],["Plancha lateral","3×30 s",3],["Dead bug","3×10",3]]]],
   f:{t:"Brazos y motor",m:"AMRAP 10 min",l:["10 curls con mancuerna","10 press de tríceps arriba","10 cal de SkiErg","10 hollow rocks"],tm:["amrap",10]}},
- {d:"Vie",n:"Cardio base",s:"Ritmo de conversación + movilidad",sec:[["Base",[["Remadora y SkiErg suave, alterna cada 10 min","40 min",1],["Movilidad de cadera, glúteo y espalda baja","15 min",1]]]],
+ {d:"Vie",n:"Cardio base",s:"Ritmo de conversación + movilidad",sec:[["Calentamiento",[["Movilidad articular de cuello a tobillo","5 min",1,"wu"]]],["Base",[["Remadora y SkiErg suave, alterna cada 10 min","40 min ritmo cómodo",1],["Movilidad de cadera, glúteo y espalda baja","15 min",1]]]],
   f:{t:"Zona roja corta",m:"Intervalos 6 × 30/30",l:["30 s fuerte en remadora o SkiErg","30 s suave","Al terminar: 2 min de plancha acumulada"],tm:["int",6]}},
- {d:"Sáb",n:"Pierna + híbrido",s:"Estaciones ligeras, mucho motor",sec:[["Calentamiento",[["Puente de glúteo + sentadilla goblet ligera","2×15",2]]],["Pierna",[["Sentadilla con barra en rango cómodo","3×10",3],["Circuito: empuje de sandbag 25 m, 20 lunges con sandbag, 15 thrusters con mancuernas, 500 m de remo","3 rondas",3],["Farmer carry con pesas rusas","3×40 m",3]]]],
+ {d:"Sáb",n:"Pierna + híbrido",s:"Estaciones ligeras, mucho motor",sec:[["Calentamiento",[["Remadora suave","4 min",1,"wu"],["Puente de glúteo + sentadilla goblet ligera","2×15",2,"wu"]]],["Pierna",[["Sentadilla con barra en rango cómodo","3×10",3],["Circuito: empuje de sandbag 25 m, 20 lunges con sandbag, 15 thrusters con mancuernas, 500 m de remo","3 rondas",3],["Farmer carry con pesas rusas","3×40 m",3]]]],
   f:{t:"Mini HYROX",m:"Por tiempo",l:["500 m de SkiErg","20 m de empuje de sandbag","20 lunges con sandbag","30 thrusters con pesa rusa","40 m de farmer carry","500 m de remo"],tm:["up",0]}}
 ];
 const PH=[{n:"Base",t:"Encuentra tus pesos de trabajo. Termina cada serie con 2 o 3 repeticiones de sobra.",f:"Hazlo tal cual."},
@@ -455,14 +460,28 @@ function presc(str,ph){let m=str.match(/^(\d+)×(\d+)(?:–(\d+))?(.*)$/);
  m=str.match(/^(\d+) min(.*)$/);if(m){let v=+m[1];if(ph===1)v=Math.round(v*1.1);if(ph===3)v=Math.round(v*.7);return v+" min"+m[2]+(ph===2?" · más ritmo":"")}
  return str+(ph===1?" · +10%":ph===2?" · más rápido":ph===3?" · suave":"")}
 function zoneNow(){const r=ls.get("rd-"+today,{});if(["sue","ene","est","cue"].some(k=>r[k]==null))return null;const s=r.sue+r.ene+r.est+r.cue,low=[r.sue,r.ene,r.est,r.cue].includes(0);return s>=6&&!low?"g":s>=4&&!(r.sue===0&&r.est===0)?"y":"r"}
-function prescNow(e){const ph=phNow(),z=cur===wd-1?zoneNow():null;let p=presc(e[1],ph);
+function prescNow(e){if(e[3]==="wu")return e[1];const ph=phNow(),z=cur===wd-1?zoneNow():null;let p=presc(e[1],ph);
  if(z==="y")p=p.replace(/^(\d+)(×| rondas)/,(m,n,t)=>Math.max(1,n-1)+t)+" · ajustado hoy";
  if(z==="r")p="Hoy opcional: solo técnica ligera";return p}
 function sugg(k){const h=(ls.get("kgH",{})[k])||{},w=wkNow(),ph=phNow(),z=cur===wd-1?zoneNow():null;if(z==="r")return null;let last=null;for(let i=w-1;i>=0;i--)if(h[i]){last=h[i];break}
  if(!last)return null;const v=num(last),u=unitOf(k);if(isNaN(v))return null;const lu=/lb/i.test(last)?"lb":"kg",base=lu===u?v:lu==="lb"?v/2.2046:v*2.2046,step=u==="lb"?5:2.5;
  const t=(ph===3||z==="y")?base:ph===2?base+step*2:base+step;return{prev:+base.toFixed(1),t:+(Math.round(t/step)*step).toFixed(1),u}}
+function suggP(k){const h=(ls.get("kgH",{})[k])||{},w=wkNow(),ph=phNow(),z=cur===wd-1?zoneNow():null;if(z==="r")return null;let last=null;for(let i=w-1;i>=0;i--)if(h[i]){last=h[i];break}
+ const v=pS(last);if(isNaN(v))return null;const t=(ph===3||z==="y")?v:ph===2?v-4:v-2;return{prev:fmtS(v),t:fmtS(Math.max(60,t))+" /500 m"}}
 function setsFor(e,ph){const m=prescNow(e).match(/^(\d+)(?:×| rondas)/);return m?+m[1]:(e[2]||3)}
 function tmFor(t,ph){let a=t[1];if(!a)return t;if(ph===1)a+=2;if(ph===3)a=Math.max(2,Math.round(a*.6));return[t[0],a]}
+const isErg=k=>/skierg|remadora|remo suave/i.test(k);
+const pS=v=>{const m=String(v||"").match(/(\d+):(\d{1,2})/);return m?+m[1]*60+ +m[2]:NaN};
+function secsOf(p){if(/opcional/i.test(p))return 0;let m=p.match(/(\d+)\s*s\b/);if(m)return +m[1];m=p.match(/^(\d+)\s*min/);if(m)return +m[1]*60;m=p.match(/(\d+)\s*min\b/);return m&&!/×/.test(p)?+m[1]*60:0}
+const fmtS=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+let TB=null;
+function tbTick(){if(!TB)return;const left=Math.max(0,Math.ceil((TB.end-Date.now())/1000)),b=document.querySelector(`.tb[data-tk="${CSS.escape(TB.k)}"]`);
+ if(b){b.classList.add("run");b.textContent=(TB.k==="__rest"?"Descanso ":"")+fmtS(left)}
+ if(left<=3&&left>0&&TB.lb!==left){TB.lb=left;beep(660,120)}
+ if(left===0){const k=TB.k,tot=TB.t;clearInterval(TB.iv);TB=null;beep(990,500);buzz();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  if(k!=="__rest"){const e=exs(cur).find(x=>x[0]===k);if(e){const st=ls.get("sets-"+today,{}),n=setsFor(e,phNow());st[k]=Math.min(n,(st[k]||0)+1);ls.set("sets-"+today,st);if(st[k]>=n){setCk(k,true);toast("¡Listo! "+k+" ✓");return}toast(`Serie ${st[k]} de ${n} lista`)}}else toast("Descanso terminado. ¡Vamos!");
+  renderHoy()}}
+function tbStart(k,t){if(TB){const same=TB.k===k;clearInterval(TB.iv);TB=null;renderHoy();if(same){toast("Timer detenido");return}}buzz();beep(660,200);TB={k,t,end:Date.now()+t*1000,iv:setInterval(tbTick,250)};tbTick()}
 function unitOf(k){return (ls.get("unit",{})[k])||"kg"}
 const DN=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const TIPS=[
@@ -525,7 +544,8 @@ function renderHoy(){
  renderRdy();
  const tp=tipToday();$("tipHoy").innerHTML=`<span class="ic">${tp[0]}</span><span><small>Consejo de comida de hoy</small><b>${esc(tp[1])}</b></span>`;
  $("dk").textContent=DN[cur]+(cur===wd-1?" · hoy":"");$("dn").textContent=x.n;$("ds").textContent=x.s;
- $("list").innerHTML=x.sec.map(s=>`<div class="lbl">${esc(s[0])}</div>`+s[1].map(e=>`<div class="ex${c[e[0]]?" on":""}" data-k="${esc(e[0])}"><button class="ck" data-a="ck" aria-label="Marcar ${esc(e[0])}">${tick}</button><button class="t" data-a="op"><b>${esc(e[0])}</b><small>${esc(prescNow(e))}</small></button><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg><label class="kgr"><span>¿Cuánto cargaste?${(()=>{const g=sugg(e[0]);return g?`<br><i class="sg">La pasada ${g.prev} · hoy prueba ${g.t} ${g.u}</i>`:""})()}</span><input class="kgi" inputmode="decimal" placeholder="Opcional" data-kgi="${esc(e[0])}" value="${esc(kg[e[0]]||"")}"><button type="button" class="un${unitOf(e[0])==="lb"?" lb":""}" data-un="${esc(e[0])}" aria-label="Cambiar unidad">${unitOf(e[0])}</button></label></div>`).join("")).join("");
+ $("list").innerHTML=x.sec.map(s=>`<div class="lbl lbt"><span>${esc(s[0])}</span>${(()=>{const m=s[0].match(/(\d+)\s*s de descanso/);return m?`<button class="tb rest" data-tb="${m[1]}" data-tk="__rest">▶ Descanso ${fmtS(+m[1])}</button>`:""})()}</div>`+s[1].map(e=>`<div class="ex${c[e[0]]?" on":""}" data-k="${esc(e[0])}"><button class="ck" data-a="ck" aria-label="Marcar ${esc(e[0])}">${tick}</button><button class="t" data-a="op"><b>${esc(e[0])}</b><small>${esc(prescNow(e))}</small></button>${(()=>{const t=secsOf(prescNow(e));return t?`<button class="tb" data-tb="${t}" data-tk="${esc(e[0])}">▶ ${fmtS(t)}</button>`:""})()}<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>${e[3]==="wu"?"":isErg(e[0])?`<label class="kgr"><span>¿Qué ritmo marcaste?${(()=>{const g=suggP(e[0]);return g?`<br><i class="sg">La pasada ${g.prev} · hoy busca ${g.t}</i>`:`<br><i class="sg">El tiempo por 500 m que sale en la pantalla</i>`})()}</span><input class="kgi" inputmode="numeric" placeholder="2:05" data-kgi="${esc(e[0])}" value="${esc(kg[e[0]]||"")}"><em class="pu">/500 m</em></label>`:`<label class="kgr"><span>¿Cuánto cargaste?${(()=>{const g=sugg(e[0]);return g?`<br><i class="sg">La pasada ${g.prev} · hoy prueba ${g.t} ${g.u}</i>`:""})()}</span><input class="kgi" inputmode="decimal" placeholder="Opcional" data-kgi="${esc(e[0])}" value="${esc(kg[e[0]]||"")}"><button type="button" class="un${unitOf(e[0])==="lb"?" lb":""}" data-un="${esc(e[0])}" aria-label="Cambiar unidad">${unitOf(e[0])}</button></label>`}</div>`).join("")).join("");
+ if(TB)setTimeout(tbTick,0);
  const f=x.f;
  $("fin").innerHTML=`<div class="k">Finisher · ${esc(f.tm[1]?f.m.replace(/\d+/,tmFor(f.tm,phNow())[1]):f.m)} · ${cur===wd-1&&zoneNow()==="r"?"hoy: sáltalo, recupera":cur===wd-1&&zoneNow()==="y"?"hoy: al 70%":"semana "+(phNow()+1)+": "+esc(PH[phNow()].f)}</div><h3>${esc(f.t)}</h3><ul>${f.l.map(l=>`<li>${esc(l)}</li>`).join("")}</ul><div class="row"><button class="btn wh" data-a="tm">Abrir timer</button><button class="btn" data-a="fd">${c.FIN?"Hecho ✓":"Marcar hecho"}</button></div>`;
  ring();
@@ -549,7 +569,8 @@ function setCk(k,v){const c=ck(cur),was=pctOf(cur);c[k]=v===undefined?!c[k]:v;ls
  renderHoy();if(p===100&&was<100){burst();toast("Día completo. Así se cambia el cuerpo 🔥")}}
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const k=b.closest(".ex").dataset.k;if(b.dataset.a==="ck")setCk(k);else openEx(k)});
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-un]");if(!b)return;e.preventDefault();buzz();const k=b.dataset.un,U=ls.get("unit",{});U[k]=unitOf(k)==="kg"?"lb":"kg";ls.set("unit",U);b.textContent=U[k];b.classList.toggle("lb",U[k]==="lb");const v=ls.get("kg",{})[k];if(v){const h=ls.get("kgH",{});h[k]=h[k]||{};h[k][wkNow()]=v+" "+U[k];ls.set("kgH",h)}toast(U[k]==="lb"?"Ahora en libras":"Ahora en kilos")},true);
-$("list").addEventListener("input",e=>{const k=e.target.dataset.kgi;if(k==null)return;const v=e.target.value.trim(),kg=ls.get("kg",{});if(v)kg[k]=v;else delete kg[k];ls.set("kg",kg);const h=ls.get("kgH",{});h[k]=h[k]||{};if(v)h[k][wkNow()]=v+" "+unitOf(k);else delete h[k][wkNow()];ls.set("kgH",h)});
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-tb]");if(!b)return;e.stopPropagation();tbStart(b.dataset.tk,+b.dataset.tb)},true);
+$("list").addEventListener("input",e=>{const k=e.target.dataset.kgi;if(k==null)return;const v=e.target.value.trim(),kg=ls.get("kg",{});if(v)kg[k]=v;else delete kg[k];ls.set("kg",kg);const h=ls.get("kgH",{});h[k]=h[k]||{};if(v)h[k][wkNow()]=isErg(k)?v:v+" "+unitOf(k);else delete h[k][wkNow()];ls.set("kgH",h)});
 $("list").addEventListener("change",e=>{if(e.target.dataset.kgi!=null&&e.target.value.trim())toast("Peso guardado ✓")});
 $("fin").addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a)return;if(a.dataset.a==="fd")setCk("FIN");else{const t=tmFor(D[cur].f.tm,phNow());setMode(t[0],t[1]);go("tim")}});
 $("reset").addEventListener("click",()=>{ls.set("chk-"+cur,{_d:today});const dd=ls.get("done",{});if(cur===wd-1){delete dd[today];ls.set("done",dd);const H=ls.get("hist",{});delete H[today];ls.set("hist",H)}renderHoy();toast("Checks reiniciados")});
@@ -592,7 +613,7 @@ function lineChart(el,labels,vals,unit){const draw=()=>{const W=el.clientWidth,H
 function chartBw(){const w=ls.get("bw",{}),v=WL.map((_,i)=>{const x=num(w[i]);return isNaN(x)?null:x}),f=v.filter(x=>x!=null);
  $("bwk").textContent=f.length?`${f[f.length-1]} kg${f.length>1?` · ${(f[f.length-1]-f[0]>0?"+":"")}${(f[f.length-1]-f[0]).toFixed(1)} kg`:""}`:"—";
  $("chBw").dataset.empty="Anota tu peso de la semana abajo y aquí verás la línea.";lineChart($("chBw"),WL,v)}
-const allEx=()=>[...new Set(D.flatMap(d=>d.sec.flatMap(s=>s[1].map(e=>e[0]))))];
+const allEx=()=>[...new Set(D.flatMap(d=>d.sec.flatMap(s=>s[1].map(e=>e[0]))))].filter(k=>!isErg(k));
 let exPick=null;
 function chartSt(){const H=ls.get("kgH",{}),list=allEx(),withD=list.filter(k=>H[k]&&Object.keys(H[k]).length);
  if(!exPick||!list.includes(exPick))exPick=withD[0]||list[0];
@@ -736,7 +757,6 @@ renderHoy();setMode("emom",12);bellDot();setTimeout(smartNotify,4000);document.a
  setTimeout(()=>{$("splash").classList.add("out");if(!ls.get("name",""))openOnb()},matchMedia("(prefers-reduced-motion:reduce)").matches?200:1500)}
 }
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=13",{scope:"./",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
-/* si hay versión nueva publicada, recarga sola */
 (function(){const mine=document.querySelector('meta[name="app-build"]').content;function chk(){fetch("./?b="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/name="app-build" content="([^"]+)"/);if(m&&m[1]!==mine&&!sessionStorage.getItem("rl-"+m[1])){sessionStorage.setItem("rl-"+m[1],"1");location.reload()}}).catch(()=>{})}chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();
 </script>
 </body>
