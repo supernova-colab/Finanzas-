@@ -267,6 +267,25 @@ code{display:block;margin-top:4px;font:13.5px ui-monospace,Menlo,monospace;color
 .pn{display:block;color:var(--t3);font-size:12.5px;margin-top:6px;line-height:1.35}
 .pb{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.pb .ib{font-size:12px;padding:7px 10px}
 .app.pnd.add{cursor:pointer;border-color:#2c2838;background:transparent;opacity:.75}.app.pnd.add .ico{background:transparent;font-size:26px;color:var(--t3)}
+
+.dos{display:inline-block;vertical-align:2px;margin-left:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:rgba(255,122,26,.14);color:var(--ol)}
+.lk{grid-template-columns:52px 1fr}
+.lkr{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)}.lkr:first-of-type{border-top:0;padding-top:0}
+.lkr small{color:var(--t3);font-size:12px}.lkr .lkb{margin-top:8px}
+.lkapp .lkr code{margin:2px 0 0}
+
+.links{align-items:start}
+.kpis.k6{grid-template-columns:repeat(2,1fr)}
+@media (min-width:768px){.kpis.k6{grid-template-columns:repeat(3,1fr)}}
+.tls{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:768px){.tls{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1100px){.tls{grid-template-columns:repeat(6,1fr)}}
+.tl{background:var(--c1);border:1px solid var(--bd);border-radius:18px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:2px;min-height:112px}
+.tl i{font-style:normal;font-size:18px;margin-bottom:6px}
+.tl b{font-size:22px;letter-spacing:-.02em;white-space:nowrap}
+.tl span{font-size:12.5px;color:var(--t2)}
+.tl small{font-size:11.5px;color:var(--t3);margin-top:2px}
+.tl.w{border-color:rgba(251,191,36,.35)}.tl.w small{color:#fcd77a}
 </style>
 </head>
 <body>
@@ -288,7 +307,7 @@ code{display:block;margin-top:4px;font:13.5px ui-monospace,Menlo,monospace;color
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796761632';
+const APP_V='1796762045';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -339,6 +358,13 @@ async function cargar(){
     sb.from('inscripciones').select('user_id,activo'),
     sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20)
   ]);
+  const todas=a.data||[];
+  // 2 en 1: Coach Marín junta la página y la app Método Marín
+  const FUS={coachmarin:{hijos:['metodo'],nombre:'Coach Marín',links:[['Página','coachmarin'],['App Método Marín','metodo']]}};
+  for(const [pid,f] of Object.entries(FUS)){const pa=todas.find(x=>x.id===pid);if(!pa)continue;
+    pa.links=pa.links||f.links.map(([n,id])=>{const x=todas.find(y=>y.id===id);return x?{n,u:x.url}:null}).filter(Boolean);pa.dos=true;
+    f.hijos.forEach(h=>{const x=todas.find(y=>y.id===h);if(x)x._fusion=true})}
+  a.data=todas.filter(x=>!x._fusion);
   S.apps=(a.data||[]).filter(x=>x.activa&&x.estado!=='pendiente'); S.pend=(a.data||[]).filter(x=>x.activa&&x.estado==='pendiente'); S.ocultas=(a.data||[]).filter(x=>!x.activa); S.chq={}; S.hist={};
   (c.data||[]).forEach(x=>{ if(!S.chq[x.app_id]||(S.chq[x.app_id].seo==null&&x.seo!=null)) S.chq[x.app_id]=S.chq[x.app_id]||x; (S.hist[x.app_id]=S.hist[x.app_id]||[]).push(x)});
   // último chequeo completo (con seo) por app
@@ -365,7 +391,7 @@ function gBadge(c){if(!c) return '';const g=c.google||'';
 function ring(v,lab='GOOGLE'){const r=22,C=2*Math.PI*r,p=(v||0)/100,col=v>=80?'url(#rg)':v>=60?'#FF9A4D':'#F87171';
   return `<div class="ring"><svg width="54" height="54"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#A98BFF"/></linearGradient></defs><circle cx="27" cy="27" r="${r}" stroke="#24272E" stroke-width="5" fill="none"/><circle cx="27" cy="27" r="${r}" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg><b>${v??'–'}</b><small>${lab}</small></div>`}
 function linkCorto(u){return u.replace(/^https?:\/\//,'').replace('supernova-colab.github.io','github.io').replace(/\/$/,'')}
-function appCard(a){const c=S.chq[a.id];return `<div class="app fade" data-app="${a.id}"><div class="ico">${a.icono||'📱'}</div><div style="min-width:0"><div class="nm">${esc(a.nombre)}</div><a class="lnk" href="${esc(a.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ${esc(linkCorto(a.url))}</a><div class="mt">${estado(a.id)}${gBadge(c)}</div></div>${ring(c?.seo)}</div>`}
+function appCard(a){const c=S.chq[a.id];return `<div class="app fade" data-app="${a.id}"><div class="ico">${a.icono||'📱'}</div><div style="min-width:0"><div class="nm">${esc(a.nombre)}${a.dos?' <span class="dos">2 en 1</span>':''}</div><a class="lnk" href="${esc(a.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ${esc(linkCorto(a.url))}</a><div class="mt">${estado(a.id)}${gBadge(c)}</div></div>${ring(c?.seo)}</div>`}
 
 
 let REV=JSON.parse(localStorage.getItem('prev')||'{}');
@@ -405,8 +431,7 @@ function vPedidos(){const P=(S.ped||[]).slice(0,5);
   <p class="sub" style="font-size:12.5px;margin:12px 2px 0">Lo que mandes aquí me llega directo. Solo dime en el chat <b>“revisa el panel”</b> y lo hago; la respuesta aparece aquí mismo.</p></div>`}
 
 function vLinks(){const sec=(t,l)=>l.length?`<div class="sec"><h2>${t}</h2><span>${l.length}</span></div><div class="links">${l.map(a=>`<div class="lk">
-   <div class="ico">${a.icono}</div><div class="lkt"><b>${esc(a.nombre)}</b><code>${esc(a.url)}</code></div>
-   <div class="lkb"><button class="ib" data-cpl="${esc(a.url)}">Copiar</button><a class="ib or" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir ↗</a></div></div>`).join('')}</div>`:'';
+   <div class="ico">${a.icono}</div><div class="lkt"><b>${esc(a.nombre)}${a.dos?' <span class="dos">2 en 1</span>':''}</b>${(a.links||[{n:'',u:a.url}]).map(l=>`<div class="lkr">${l.n?`<small>${esc(l.n)}</small>`:''}<code>${esc(l.u)}</code><div class="lkb"><button class="ib" data-cpl="${esc(l.u)}">Copiar</button><a class="ib or" href="${esc(l.u)}" target="_blank" rel="noopener">Abrir ↗</a></div></div>`).join('')}</div></div>`).join('')}</div>`:'';
   return `<div class="wrap fade"><div class="top"><div class="brand">${LOGO}SUPERNOVA</div><button class="ib" id="cpls">Copiar todos</button></div>
   <h1>Tus <em>links</em></h1><p class="sub">El link de cada app, listo para copiar y mandar.</p>
   ${sec('🌐 Apps públicas',S.apps.filter(a=>a.publica))}${sec('🔒 Apps privadas',S.apps.filter(a=>!a.publica))}
@@ -444,10 +469,13 @@ function vInicio(){
   <div class="top"><div class="brand">${LOGO}SUPERNOVA</div><button class="ib" id="out">Salir</button></div>
   <h1>${sal}, <em>${esc(S.nombre)}</em>.</h1>
   <p class="sub">${new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})} · tu equipo ya trabajó por ti.</p>
-  <div class="kpis">
+  <div class="kpis k6">
     <div class="kpi ${vivos.length<tot?'':on===tot?'ok':'wa'}"><b>${vivos.length<tot?'<span class="spin"></span>':on+'/'+tot}</b><small>apps en línea ahora</small></div>
     <div class="kpi m"><b>${prom}</b><small>calificación promedio para Google</small></div>
     <div class="kpi ${enG?'ok':'wa'}"><b>${enG}/${pub.length}</b><small>apps públicas que salen en Google</small></div>
+    <div class="kpi ok"><b>${(()=>{const v=vivos.filter(x=>x.online&&x.ms);return v.length?(v.reduce((s,x)=>s+x.ms,0)/v.length/1000).toFixed(1)+' s':'…'})()}</b><small>velocidad promedio al abrir</small></div>
+    <div class="kpi ${nErr()?'wa':'ok'}"><b>${nErr()}</b><small>errores por revisar</small></div>
+    <div class="kpi m"><b>${(S.pend||[]).length}</b><small>apps pendientes de publicar</small></div>
   </div>
   ${secApps(S.apps.filter(a=>a.publica),false,W()?9:3)}
   ${secApps(S.apps.filter(a=>!a.publica),true,W()?9:3)}
@@ -554,6 +582,40 @@ function pintarVivo(a){const P=S.pings[a.id]||[],ok=P.filter(x=>x.online),c=S.ch
     ...P.slice(-8).map(x=>`<div><span class="tm">${hora(x.t)}</span> ${x.online?`<span class="c2">OK</span> responde · ${x.ms} ms`:'<span class="c5">ERR</span> no responde'}</div>`)];
   set('log',log.join('')+'<span class="cur"></span>');
   const lg=document.getElementById('log');if(lg)lg.scrollTop=lg.scrollHeight}
+
+const RX={};
+async function radiografia(a){const urls=(a.links||[{u:a.url}]).map(l=>l.u);const out={pags:[]};
+  for(const u of urls){try{const t=performance.now();const r=await fetch(u,{cache:'no-store'});const h=await r.text();const ms=Math.round(performance.now()-t);
+    const d=new DOMParser().parseFromString(h,'text/html'),low=h.toLowerCase();
+    const txt=(d.body?.innerText||d.body?.textContent||'').replace(/\s+/g,' ').trim();
+    out.pags.push({u,ms,kb:Math.round(new Blob([h]).size/1024),img:d.querySelectorAll('img,svg').length,secc:Math.max(d.querySelectorAll('section').length,d.querySelectorAll('h2,h3').length),
+      pal:txt?txt.split(' ').length:0,btn:d.querySelectorAll('button,a[href],[role=button],[onclick]').length,
+      wa:(low.match(/wa\.me|api\.whatsapp|whatsapp:\/\//g)||[]).length,ig:(low.match(/instagram\.com/g)||[]).length,
+      man:!!d.querySelector('link[rel=manifest]'),sw:/serviceworker/.test(low),dark:/prefers-color-scheme|theme-color/.test(low),
+      mod:r.headers.get('last-modified'),js:d.querySelectorAll('script').length,form:d.querySelectorAll('input,textarea,select').length,
+      db:/supabase|firebase/.test(low)})}catch(e){out.pags.push({u,err:true})}}
+  RX[a.id]=out;return out}
+function hace(f){if(!f)return '–';const m=(Date.now()-new Date(f))/60000;if(m<60)return 'hace '+Math.round(m)+' min';const h=m/60;if(h<24)return 'hace '+Math.round(h)+' h';const d=h/24;return d<30?'hace '+Math.round(d)+(Math.round(d)===1?' día':' días'):new Date(f).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}
+function tile(ic,v,l,sub='',cls=''){return `<div class="tl ${cls}"><i>${ic}</i><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`}
+function pintarRX(a){const el=document.getElementById('rx');if(!el)return;const R=RX[a.id];if(!R){el.innerHTML='<div class="wait" style="height:140px"><span class="spin"></span> Analizando la app por dentro…</div>';return}
+  const P=R.pags.filter(x=>!x.err);if(!P.length){el.innerHTML='<p class="note">No se pudo leer por dentro (el servidor no lo permite).</p>';return}
+  const sum=k=>P.reduce((s,x)=>s+(x[k]||0),0),any=k=>P.some(x=>x[k]);
+  const kb=sum('kb'),t4g=(kb*8/1500+0.3).toFixed(1);
+  const mod=P.map(x=>x.mod).filter(Boolean).sort((x,y)=>new Date(y)-new Date(x))[0];
+  el.innerHTML=`<div class="tls">
+   ${tile('🕒',hace(mod).replace('hace ',''),'Última actualización',mod?'el '+new Date(mod).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'')}
+   ${tile('📦',kb+' KB','Peso total','≈ '+t4g+' s en datos 4G',kb>1500?'w':'')}
+   ${tile('🖼️',sum('img'),'Imágenes e íconos')}
+   ${tile('🧩',sum('secc')||'–','Secciones',sum('secc')?'':'se arma al abrir')}
+   ${tile('📝',sum('pal').toLocaleString('es-MX'),'Palabras','≈ '+Math.max(1,Math.round(sum('pal')/200))+' min de lectura')}
+   ${tile('👆',sum('btn'),'Botones y links')}
+   ${tile('💬',sum('wa'),'Links a WhatsApp',sum('wa')?'':'sin botón de WhatsApp',sum('wa')?'':'w')}
+   ${tile('📸',sum('ig'),'Links a Instagram')}
+   ${tile(any('man')?'✅':'⛔',any('man')?'Sí':'No','Se instala como app',any('man')?'botón “Agregar a inicio”':'',any('man')?'':'w')}
+   ${tile(any('sw')?'✅':'➖',any('sw')?'Sí':'No','Abre sin internet')}
+   ${tile(any('db')?'🗄️':'➖',any('db')?'Sí':'No','Guarda datos',any('db')?'con base de datos':'página informativa')}
+   ${tile('✍️',sum('form'),'Campos para llenar')}
+  </div>${P.length>1?`<p class="note" style="font-size:13px;margin:12px 2px 0">Suma de las ${P.length} partes (2 en 1).</p>`:''}`}
 function vApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a){S.view='apps';return vApps()}
   const c=S.chq[a.id]||{},ER=erroresDe(a,true),pend=ER.filter(x=>!x.r),ch=Object.entries(c.checks||{});
   const grupo=a.publica?'Públicas':'Privadas';
@@ -573,6 +635,7 @@ function vApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a){S.view='apps';retu
      <div class="rings">${GRUPOS.map(([n,ks])=>bigRing(grupoPct(c,ks),n)).join('')}</div>
      <div class="gs"><div class="u">${esc(a.url.replace('https://','').replace(/\/$/,''))}</div><div class="t">${esc(c.checks?.titulo?.[1]||a.nombre)}</div><div class="d">${esc(c.checks?.descripcion?.[0]?c.checks.descripcion[1]:'(Google inventa el texto porque falta la descripción)')}</div></div>
      <p class="note" style="font-size:13.5px;margin:10px 2px 0">${esc(c.google_nota||'')}</p></div>
+   <div class="card dc span2"><div class="dch"><b>Radiografía de la app</b><span>lo que tiene por dentro, medido ahorita</span></div><div id="rx"></div></div>
    <div class="card dc"><div class="dch"><b>Registro</b><span>en tiempo real</span></div><div class="log" id="log"></div></div>
    <div class="card dc"><div class="dch"><b>Qué revisar</b><span>${pend.length?pend.length+' pendientes':'todo revisado ✓'}</span></div>
      ${ER.length?ER.map(x=>`<div class="chk ${x.r?'y rv':'n'}"><i>${x.r?'✓':'!'}</i><div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between"><div>${esc(x.n)}<small>${esc(x.t)}</small></div><button class="mini ${x.r?'on':''}" data-rv="${x.k}" data-n="${esc(x.n)}">${x.r?'Revisado':'Ya lo revisé'}</button></div></div>`).join(''):'<p class="note">🎉 Sin errores.</p>'}
@@ -580,7 +643,7 @@ function vApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a){S.view='apps';retu
      ${pend.length?`<button class="btn" id="md">📨 Mandar a Claude</button><button class="btn g" id="cp">📋 Copiar para el chat</button>`:''}</div>
    <div class="card dc span2"><div class="dch"><b>Lo que ya tiene</b><span>${ch.filter(([k,v])=>v[0]).length} de ${ch.length}</span></div><div class="have">${ch.filter(([k,v])=>v[0]).map(([k,v])=>`<div class="chk y"><i>✓</i><div>${CHK_TXT[k]?.[0]||k}<small>${esc(k==='titulo'||k==='descripcion'?v[1]:CHK_TXT[k]?.[1]||'')}</small></div></div>`).join('')}</div></div>
   </div>
-  <div class="card dc lkapp"><div class="dch"><b>Link de la app</b></div><code>${esc(a.url)}</code><div class="lkb"><button class="ib" data-cpl="${esc(a.url)}">Copiar link</button><a class="ib or" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir ↗</a></div></div>
+  <div class="card dc lkapp"><div class="dch"><b>${a.dos?'Links · 2 en 1':'Link de la app'}</b></div>${(a.links||[{n:'',u:a.url}]).map(l=>`<div class="lkr">${l.n?`<small>${esc(l.n)}</small>`:''}<code>${esc(l.u)}</code><div class="lkb"><button class="ib" data-cpl="${esc(l.u)}">Copiar link</button><a class="ib or" href="${esc(l.u)}" target="_blank" rel="noopener">Abrir ↗</a></div></div>`).join('')}</div>
   <button class="btn del" id="quitar">Quitar del panel</button><p class="sub" style="font-size:12.5px;text-align:center;margin-top:8px">No borra ni daña la app; solo la deja de mostrar aquí.</p></div>`}
 function bindApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a)return;
   A.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{if(e.dataset.sw!==a.id)hoja(e.dataset.sw)});
@@ -594,6 +657,7 @@ function bindApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a)return;
   if($('#cp')) $('#cp').onclick=()=>copiar($('#cp'),promptPara([a]));
   if($('#md')) $('#md').onclick=()=>mandar($('#md'),'Errores de '+a.nombre,promptPara([a]),a.id);
   if($('#quitar')) $('#quitar').onclick=()=>quitarApp(a);
+  pintarRX(a); if(!RX[a.id]) radiografia(a).then(()=>{if(S.view==='app'&&S.appId===a.id)pintarRX(a)});
   pintarVivo(a)}
 function cerrar(){$('#sh').classList.remove('on');document.body.style.overflow=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){cerrar();if(S.view==='app')go(S.prev||'apps');$('#cf').classList.remove('on')}});
@@ -629,7 +693,7 @@ function render(){
   if($('#nueva')) $('#nueva').onclick=()=>nuevaApp(false);
   bindPend();
   A.querySelectorAll('[data-cpl]').forEach(b=>b.onclick=()=>copiaSimple(b,b.dataset.cpl));
-  if($('#cpls')) $('#cpls').onclick=()=>copiaSimple($('#cpls'),S.apps.map(a=>a.nombre+': '+a.url).join('\n'));
+  if($('#cpls')) $('#cpls').onclick=()=>copiaSimple($('#cpls'),S.apps.map(a=>a.links?a.links.map(l=>a.nombre+' ('+l.n+'): '+l.u).join('\n'):a.nombre+': '+a.url).join('\n'));
   A.querySelectorAll('[data-back-app]').forEach(b=>b.onclick=()=>regresarApp(b.dataset.backApp));
   if($('#cpall')) $('#cpall').onclick=()=>copiar($('#cpall'),promptPara(S.apps));
   if($('#mdall')) $('#mdall').onclick=()=>mandar($('#mdall'),'Errores de todas las apps ('+nErr()+')',promptPara(S.apps));
