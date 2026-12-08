@@ -277,6 +277,9 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 .precio{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:0 0 12px}.precio b{font-size:30px;letter-spacing:-.02em;color:#fff}.precio s{color:var(--mute);font-size:16px}.precio span{font-size:13px;color:var(--pl);font-weight:600}
 .tot{margin:4px 0 10px}.up3{width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px dashed rgba(185,163,255,.7);background:rgba(139,92,246,.15);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .masc.qm{margin-top:18px}
+
+.tipd{display:flex;gap:14px;align-items:center;margin:0 0 22px;padding:16px 18px;border-radius:22px;background:linear-gradient(120deg,#22163f,#0f0b1c);border:1px solid rgba(185,163,255,.45);box-shadow:0 0 30px rgba(139,92,246,.2)}
+.tipd .te{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:#2a1d4d;animation:gbob 2.6s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -292,13 +295,13 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 
 <script>
 /* auto-actualizar: si hay versión nueva publicada, recarga sola */
-const APP_V='1796706262';
+const APP_V='1796706441';
 (async()=>{try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); const v=(await r.text()).trim();
   if(v && v!==APP_V && sessionStorage.getItem('upd')!==v){ sessionStorage.setItem('upd',v); location.replace(location.pathname+'?v='+v+location.hash); }
 }catch(e){}})();
 </script>
-<script src="datos.js?v=1796706262"></script>
+<script src="datos.js?v=1796706441"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -488,7 +491,9 @@ function panel(){
   app.innerHTML = `<section><div class="wrap">
     <div class="eb">${perfil?.encuesta?.generacion?esc(perfil.encuesta.generacion)+' · Supernova Academia':'Tu espacio'}</div><h1>Hola, <em>${nombre||'bienvenido'}</em></h1>
     <p class="lead">Tus cursos se van abriendo por días. Una lección, una tarea.</p>
+    ${tipBox()}
     ${solicBox()}
+    ${gratisBox()}
     ${modoSel()}
     <div class="grid">${[...CURSOS.filter(c=>!c.extra),...CURSOS.filter(c=>c.extra)].map(c=>{
       const ins = inscr.find(x=>x.curso===c.id && x.activo);
@@ -502,6 +507,38 @@ function panel(){
   </div></section>`;
 }
 
+const TIPS=[
+ ['💰','Anota todos tus gastos 7 días, aunque sean de $10. Los gastos chiquitos son los que más se llevan.'],
+ ['📸','Pon en el nombre de tu perfil lo que haces y tu zona. Ahí también te buscan.'],
+ ['🤖','Pídele a la IA 3 opciones y quédate con lo mejor de cada una.'],
+ ['💰','Págate primero: el día que cobras, aparta tu ahorro antes de gastar.'],
+ ['📸','Empieza tus reels con lo más interesante. Nunca con "hola, bienvenidos".'],
+ ['🤖','Mándale a la IA un audio con tu idea desordenada y pídele que la convierta en texto limpio.'],
+ ['💰','Tu primer fondo de emergencia no tiene que ser grande: empieza con una meta chiquita y súbela.'],
+ ['📸','Antes de publicar pregúntate: ¿alguien se lo mandaría a un amigo?'],
+ ['🤖','Toma tus fotos junto a una ventana. Con buena luz, la IA las deja de estudio.'],
+ ['💰','Antes de comprar algo que no planeaste, espera 24 horas. Si lo sigues queriendo, cómpralo.'],
+ ['📸','Nunca dejes un "¿precio?" en visto: es alguien levantando la mano.'],
+ ['🤖','Dale contexto a la IA: quién eres, a quién le hablas y en qué tono. La respuesta cambia por completo.'],
+ ['💰','Si tienes varias deudas, enfócate en una a la vez y paga el mínimo en las demás.'],
+ ['📸','Graba en bloque: un día a la semana grabas todo lo de la semana.'],
+ ['🤖','Revisa siempre lo que escribe la IA: se puede equivocar con datos, precios y fechas.'],
+ ['💰','Separa tu dinero en tres: lo necesario, lo que te gusta y tu futuro.'],
+ ['📸','Ponle subtítulos a tus videos: mucha gente los ve sin sonido.'],
+ ['🤖','Guarda tus mejores pedidos a la IA en una nota para reusarlos.'],
+ ['💰','Revisa tus suscripciones: cancela las que no usaste este mes.'],
+ ['📸','Un carrusel que enseña algo se guarda. Y lo guardado llega a más gente.'],
+ ['🤖','Pídele a la IA que te explique algo "como si tuviera 15 años". Aprendes el doble de rápido.']];
+function tipBox(){
+  const d=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5), t=TIPS[d%TIPS.length];
+  return `<div class="tipd"><span class="te">${t[0]}</span><div><div class="eb" style="margin:0 0 4px">💡 Tip del día</div><p style="margin:0">${t[1]}</p></div></div>`;
+}
+function gratisBox(){
+  const faltan=CURSOS.filter(c=>!insDe(c.id)); if(!faltan.length) return '';
+  const pend=solic.some(x=>['pendiente','pagado'].includes(x.estado));
+  return `<div class="card" style="margin:0 0 22px"><div class="eb">🎁 Gratis para ti</div><h3 style="margin:4px 0 6px">${pend?'Mientras se activa tu curso, empieza aquí':'Mira la lección 1 de cada curso'}</h3><p class="mute" style="margin:0 0 14px">Sin costo. ${pend?'Así llegas con ventaja a tu primera clase.':'Pruébalo y decide.'}</p>
+    <div class="swipe">${faltan.map(c=>`<div class="vcard"><div class="vt">${c.ico} ${c.t}</div><video class="vid" src="videos/${c.id}-1.mp4" poster="videos/${c.id}-1.jpg" controls playsinline preload="none"></video></div>`).join('')}</div></div>`;
+}
 function solicBox(){
   const act = solic.filter(x=>['pendiente','pagado'].includes(x.estado)); if(!act.length) return '';
   const pago = (conf.pago||'').trim();
