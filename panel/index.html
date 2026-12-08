@@ -141,7 +141,8 @@ nav button.on{background:var(--m);color:#fff}nav button.on i{filter:none;opacity
 @keyframes lv1{to{transform:translate(8vmax,-6vmax) scale(1.1)}}
 @keyframes lv2{to{transform:translate(-7vmax,6vmax) scale(.92)}}
 @keyframes lv3{to{transform:translate(-10vmax,-8vmax) scale(1.15)}}
-#splash .box{position:relative;text-align:center}
+#splash .box{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center}
+#splash svg{display:block;margin:0 auto}
 #splash svg{width:min(44vw,240px);overflow:visible}
 #splash .bar{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:br .9s cubic-bezier(.2,.9,.2,1.2) forwards}
 @keyframes br{to{transform:scaleY(1)}}
@@ -237,11 +238,18 @@ nav button.on{background:var(--grad);box-shadow:0 6px 22px rgba(255,122,26,.25)}
 .cres div{background:var(--c1);border:1px solid var(--bd);border-radius:14px;padding:10px 12px}
 .cres small{display:block;color:var(--t3);font-size:11.5px}.cres b{font-size:17px}
 .cmsg{margin:12px 2px 0;font-size:14.5px;color:var(--t2)}
+
+textarea#pq{width:100%;background:var(--c1);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:13px 14px;font:15px Inter,sans-serif;resize:vertical}
+textarea#pq:focus{outline:none;border-color:rgba(255,122,26,.5)}
+.peds{margin-top:16px;display:grid;gap:10px}
+.ped{background:var(--c1);border:1px solid var(--bd);border-radius:16px;padding:12px 14px}
+.ped .ph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.ped b{font-size:14.5px}
+.ped small{color:var(--t3);font-size:12px}.ped p{margin:8px 0 0;font-size:14px;color:var(--t2);line-height:1.45}
 </style>
 </head>
 <body>
 <div id="splash"><span class="lv l1"></span><span class="lv l2"></span><span class="lv l3"></span><div class="box">
-<svg viewBox="150 180 700 680"><defs><linearGradient id="sl" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#7a0a12"/><stop offset=".35" stop-color="#ff2e00"/><stop offset=".7" stop-color="#ff8a00"/><stop offset="1" stop-color="#ffd166"/></linearGradient><linearGradient id="sn" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff3d00"/><stop offset=".6" stop-color="#ff9e1a"/><stop offset="1" stop-color="#fff1b8"/></linearGradient><filter id="sg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter></defs>
+<svg viewBox="168 170 700 700"><defs><linearGradient id="sl" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#7a0a12"/><stop offset=".35" stop-color="#ff2e00"/><stop offset=".7" stop-color="#ff8a00"/><stop offset="1" stop-color="#ffd166"/></linearGradient><linearGradient id="sn" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff3d00"/><stop offset=".6" stop-color="#ff9e1a"/><stop offset="1" stop-color="#fff1b8"/></linearGradient><filter id="sg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter></defs>
 <g fill="url(#sl)"><rect class="bar" style="animation-delay:.05s" x="190" y="640" width="110" height="200" rx="34"/><rect class="bar" style="animation-delay:.2s" x="345" y="540" width="110" height="300" rx="34"/><rect class="bar" style="animation-delay:.35s" x="500" y="430" width="110" height="410" rx="34"/><rect class="bar" style="animation-delay:.5s" x="655" y="300" width="110" height="540" rx="34"/></g>
 <path class="ln" pathLength="1" filter="url(#sg)" d="M215 585 L400 485 L555 375 L800 225" fill="none" stroke="#ff6a00" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
 <path class="ln" pathLength="1" d="M215 585 L400 485 L555 375 L800 225" fill="none" stroke="url(#sn)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
@@ -257,7 +265,7 @@ nav button.on{background:var(--grad);box-shadow:0 6px 22px rgba(255,122,26,.25)}
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796761167';
+const APP_V='1796761208';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -300,18 +308,19 @@ function login(msg=''){
     if(error){$('#er').textContent='Correo o contraseña incorrectos.';$('#go').textContent='Entrar'}else start()};
 }
 async function cargar(){
-  const [a,c,r,sol,ins]=await Promise.all([
+  const [a,c,r,sol,ins,ped]=await Promise.all([
     sb.from('apps').select('*').eq('activa',true).order('orden'),
     sb.from('app_chequeos').select('*').order('fecha',{ascending:false}).limit(600),
     sb.from('equipo_reporte').select('*').order('fecha',{ascending:false}).limit(1),
     sb.from('solicitudes').select('estado,creado'),
-    sb.from('inscripciones').select('user_id,activo')
+    sb.from('inscripciones').select('user_id,activo'),
+    sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20)
   ]);
   S.apps=a.data||[]; S.chq={}; S.hist={};
   (c.data||[]).forEach(x=>{ if(!S.chq[x.app_id]||(S.chq[x.app_id].seo==null&&x.seo!=null)) S.chq[x.app_id]=S.chq[x.app_id]||x; (S.hist[x.app_id]=S.hist[x.app_id]||[]).push(x)});
   // último chequeo completo (con seo) por app
   for(const id in S.hist){const full=S.hist[id].find(x=>x.seo!=null); S.chq[id]={...S.hist[id][0],...(full?{seo:full.seo,checks:full.checks,kb:full.kb,google:full.google,google_nota:full.google_nota}:{})}}
-  S.rep=r.data?.[0]||null;
+  S.rep=r.data?.[0]||null; S.ped=ped?.data||[];
   const s=sol.data||[]; S.aca={pend:s.filter(x=>x.estado==='pendiente'||x.estado==='pagado'||x.estado==='aviso').length,alumnos:new Set((ins.data||[]).filter(x=>x.activo).map(x=>x.user_id)).size};
 }
 async function ping(u){const t=performance.now();const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
@@ -355,6 +364,21 @@ function copiar(btn,txt){if(!txt){btn.textContent='Sin errores 🎉';return}
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).catch(()=>{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()})
   .finally(()=>{const o=btn.innerHTML;btn.innerHTML='✓ Copiado · pégalo en Claude';btn.classList.add('okb');setTimeout(()=>{btn.innerHTML=o;btn.classList.remove('okb')},2600)})}
 function nErr(){return S.apps.reduce((n,a)=>n+erroresDe(a).length,0)}
+
+async function mandar(btn,titulo,texto,app_id=null){if(!texto){btn.textContent='Sin errores 🎉';return}
+  const o=btn.innerHTML;btn.innerHTML='<span class="spin"></span> Enviando';
+  const {error}=await sb.from('panel_pedidos').insert({titulo,texto,app_id});
+  if(error){btn.innerHTML='No se pudo enviar';setTimeout(()=>btn.innerHTML=o,2500);return}
+  btn.innerHTML='✓ Enviado · dile a Claude “revisa el panel”';btn.classList.add('okb');
+  const {data}=await sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20);S.ped=data||[];
+  setTimeout(()=>{if(S.view==='inicio')render()},2200)}
+const EST={pendiente:['⏳','Pendiente','w'],en_proceso:['⚙️','Claude trabajando','p'],hecho:['✅','Listo','g']};
+function vPedidos(){const P=(S.ped||[]).slice(0,5);
+  return `<div class="sec"><h2>Pedidos a Claude</h2><span>${(S.ped||[]).filter(x=>x.estado!=='hecho').length} abiertos</span></div>
+  <div class="card"><textarea id="pq" rows="2" placeholder="Pídele algo a Claude… (ej. cambia el color del botón en la barbería)"></textarea>
+  <button class="btn" id="pqs" style="margin-top:10px">📨 Mandar a Claude</button>
+  ${P.length?`<div class="peds">${P.map(x=>{const e=EST[x.estado]||EST.pendiente;return `<div class="ped"><div class="ph"><b>${esc(x.titulo)}</b><span class="pl ${e[2]==='g'?'y':e[2]==='p'?'p':'g'}">${e[0]} ${e[1]}</span></div><small>${new Date(x.creado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</small>${x.respuesta?`<p>${esc(x.respuesta)}</p>`:''}</div>`}).join('')}</div>`:''}
+  <p class="sub" style="font-size:12.5px;margin:12px 2px 0">Lo que mandes aquí me llega directo. Solo dime en el chat <b>“revisa el panel”</b> y lo hago; la respuesta aparece aquí mismo.</p></div>`}
 function vInicio(){
   const h=new Date().getHours(), sal=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
   const vivos=Object.values(S.live), on=vivos.filter(x=>x.online).length, tot=S.apps.length;
@@ -380,10 +404,11 @@ function vInicio(){
   <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi m"><b>${S.aca.alumnos}</b><small>alumnos activos</small></div><div class="kpi ${S.aca.pend?'wa':''}"><b>${S.aca.pend}</b><small>solicitudes por activar</small></div></div>
   ${S.aca.pend?'<a class="btn" href="../academia/#admin">Activar alumnos</a>':''}
   </div><div>
+  ${vPedidos()}
   <div class="sec"><h2>Lo que más urge arreglar</h2></div>
   <div class="card">${peores.length?peores.map(([a,e])=>`<div class="row" data-app="${a.id}" style="cursor:pointer"><span>${a.icono} <b>${esc(a.nombre)}</b><br><small style="color:var(--t3)">${esc(e.slice(0,3).map(x=>x.n).join(' · '))}</small></span><span><b style="color:var(--wa)">${e.length}</b> por revisar ›</span></div>`).join(''):'<p class="note" style="margin:0">🎉 Todo revisado. Mañana el equipo vuelve a checar tus apps.</p>'}</div>
-  <button class="btn" id="cpall">📋 Copiar errores para Claude · ${nErr()}</button>
-  <p class="sub" style="font-size:12.5px;margin:8px 4px 0">Copia el pedido ya escrito con todos los errores de tus apps y pégalo aquí en Claude.</p>
+  <button class="btn" id="mdall">📨 Mandar errores a Claude · ${nErr()}</button>
+  <button class="btn g" id="cpall">📋 Copiar para pegar en el chat</button>
   ${R.top?`<div class="sec"><h2>Reels que mejor van</h2><span>alcance</span></div><div class="card">${R.top.map(t=>`<div class="row"><span>${esc(t[0])}</span><span>${t[2]}</span></div>`).join('')}${R.aprendizaje?`<p class="note" style="margin:14px 0 0">💡 ${esc(R.aprendizaje)}</p>`:''}</div>`:''}
   ${R.programado?`<div class="sec"><h2>Programado</h2><span>Metricool</span></div><div class="card">${R.programado.map(p=>`<div class="row"><span>${esc(p[1])}</span><span>${esc(p[0])}</span></div>`).join('')}</div>`:''}
   ${R.novedad?`<div class="sec"><h2>Lo más nuevo</h2></div><div class="card note">✨ ${esc(R.novedad)}</div>`:''}
@@ -401,7 +426,8 @@ function vApps(){
   ${secApps(pub,false)}
   <div class="sep"></div>
   ${secApps(pri,true)}
-  <button class="btn" id="cpall" style="margin-top:26px">📋 Copiar errores para Claude · ${nErr()}</button>
+  <button class="btn" id="mdall" style="margin-top:26px">📨 Mandar errores a Claude · ${nErr()}</button>
+  <button class="btn g" id="cpall">📋 Copiar para pegar en el chat</button>
   <button class="btn g" id="nueva">＋ Agregar app</button></div>`}
 
 function vEquipo(){
@@ -494,7 +520,7 @@ function vApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a){S.view='apps';retu
    <div class="card dc"><div class="dch"><b>Qué revisar</b><span>${pend.length?pend.length+' pendientes':'todo revisado ✓'}</span></div>
      ${ER.length?ER.map(x=>`<div class="chk ${x.r?'y rv':'n'}"><i>${x.r?'✓':'!'}</i><div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between"><div>${esc(x.n)}<small>${esc(x.t)}</small></div><button class="mini ${x.r?'on':''}" data-rv="${x.k}" data-n="${esc(x.n)}">${x.r?'Revisado':'Ya lo revisé'}</button></div></div>`).join(''):'<p class="note">🎉 Sin errores.</p>'}
      ${pend.length>1?`<button class="btn g" id="rvall">✓ Ya revisé todo</button>`:''}
-     ${pend.length?`<button class="btn" id="cp">📋 Copiar errores para Claude</button>`:''}</div>
+     ${pend.length?`<button class="btn" id="md">📨 Mandar a Claude</button><button class="btn g" id="cp">📋 Copiar para el chat</button>`:''}</div>
    <div class="card dc span2"><div class="dch"><b>Lo que ya tiene</b><span>${ch.filter(([k,v])=>v[0]).length} de ${ch.length}</span></div><div class="have">${ch.filter(([k,v])=>v[0]).map(([k,v])=>`<div class="chk y"><i>✓</i><div>${CHK_TXT[k]?.[0]||k}<small>${esc(k==='titulo'||k==='descripcion'?v[1]:CHK_TXT[k]?.[1]||'')}</small></div></div>`).join('')}</div></div>
   </div></div>`}
 function bindApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a)return;
@@ -507,6 +533,7 @@ function bindApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a)return;
   const pend=erroresDe(a);
   if($('#rvall')) $('#rvall').onclick=()=>preguntar('¿Ya quedó revisado todo?',`${pend.length} pendientes de ${a.nombre}`,'Sí, todo ✓','Todavía no',()=>{marcarRev(a,pend.map(x=>x.k));render();pintarVivo(a)});
   if($('#cp')) $('#cp').onclick=()=>copiar($('#cp'),promptPara([a]));
+  if($('#md')) $('#md').onclick=()=>mandar($('#md'),'Errores de '+a.nombre,promptPara([a]),a.id);
   pintarVivo(a)}
 function cerrar(){$('#sh').classList.remove('on');document.body.style.overflow=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){cerrar();if(S.view==='app')go(S.prev||'apps');$('#cf').classList.remove('on')}});
@@ -541,6 +568,8 @@ function render(){
   if($('#rev')) $('#rev').onclick=async()=>{$('#rev').innerHTML='<span class="spin"></span> Revisando';S.live={};render();await revisarVivo(true)};
   if($('#nueva')) $('#nueva').onclick=nuevaApp;
   if($('#cpall')) $('#cpall').onclick=()=>copiar($('#cpall'),promptPara(S.apps));
+  if($('#mdall')) $('#mdall').onclick=()=>mandar($('#mdall'),'Errores de todas las apps ('+nErr()+')',promptPara(S.apps));
+  if($('#pqs')) $('#pqs').onclick=()=>{const t=$('#pq').value.trim();if(!t){$('#pq').focus();return}mandar($('#pqs'),t.length>60?t.slice(0,57)+'…':t,t)};
 }
 function W(){return innerWidth>=768}
 let _w=W();addEventListener('resize',()=>{if(W()!==_w){_w=W();if(S.apps.length)render()}});
