@@ -126,6 +126,98 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 @keyframes sUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes sBar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+
+/* ---- landing de venta ---- */
+.lp h1{font-size:clamp(40px,9vw,66px)}
+.hl{background:linear-gradient(90deg,#B9A3FF,#e08cff,#8B5CF6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(139,92,246,.5))}
+.hot{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 14px;border-radius:99px;background:linear-gradient(90deg,#8B5CF6,#c04cf0);color:#fff;box-shadow:0 0 30px rgba(139,92,246,.55);animation:pulse 2.2s ease-in-out infinite;margin-bottom:18px}
+@keyframes pulse{50%{box-shadow:0 0 50px rgba(192,76,240,.8);transform:scale(1.03)}}
+.shine{position:relative;overflow:hidden}.shine:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shn 3s ease-in-out infinite}
+@keyframes shn{0%,60%{left:-60%}100%{left:140%}}
+.chips3{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.chips3 span{font-size:13px;padding:7px 12px;border-radius:99px;background:var(--card2);border:1px solid #2a2535}
+.herov{position:relative;min-height:560px;display:flex;justify-content:center;align-items:center}
+.phv{position:relative;width:250px;border-radius:38px;padding:9px;background:#1d1a26;box-shadow:0 0 0 1px #3a3348,0 30px 80px rgba(0,0,0,.6),0 0 80px rgba(139,92,246,.3)}
+.phv img{display:block;width:100%;border-radius:30px}
+.phv.tilt{transform:rotate(-5deg);animation:flo 5s ease-in-out infinite}
+@keyframes flo{50%{transform:rotate(-3deg) translateY(-10px)}}
+.stk{position:absolute;white-space:nowrap;font-size:13px;font-weight:700;padding:9px 13px;border-radius:14px;background:#fff;color:#16121F;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.stk.s1{top:16%;left:-38px;transform:rotate(-6deg)}.stk.s2{bottom:18%;right:-46px;transform:rotate(5deg);background:linear-gradient(90deg,#8B5CF6,#c04cf0);color:#fff}
+.stk.s3{top:10%;left:-26px;transform:rotate(-5deg)}.stk.s4{bottom:12%;right:-20px;transform:rotate(6deg);background:linear-gradient(90deg,#8B5CF6,#c04cf0);color:#fff}
+.flt{position:absolute;font-size:34px;filter:drop-shadow(0 0 14px rgba(139,92,246,.7));animation:bob 4s ease-in-out infinite}
+.f1{top:4%;left:8%}.f2{top:10%;right:6%;animation-delay:.6s}.f3{bottom:26%;left:2%;animation-delay:1.2s}.f4{bottom:6%;right:28%;animation-delay:1.8s;font-size:26px}
+@keyframes bob{50%{transform:translateY(-12px) rotate(8deg)}}
+.masc{position:relative;display:flex;flex-direction:column;align-items:center}
+.masc.hm{position:absolute;right:-30px;bottom:-40px}
+.bub{position:relative;z-index:2;background:#fff;color:#16121F;font-weight:700;font-size:14px;line-height:1.3;padding:10px 14px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.4);margin-bottom:34px;text-align:center;animation:bob 3.4s ease-in-out infinite}
+.bub:after{content:"";position:absolute;bottom:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+.cbw{width:200px;height:200px;display:flex;align-items:center;justify-content:center;overflow:visible}.cbw .cb{transform:scale(.42);flex:none}
+.marq{overflow:hidden;border-block:1px solid #2a2535;background:#0b0a12;padding:14px 0;margin:10px 0 0}
+.mq{display:flex;gap:34px;width:max-content;animation:mq 28s linear infinite}.mq span{white-space:nowrap;font-weight:600;font-size:15px;color:var(--soft)}
+@keyframes mq{to{transform:translateX(-50%)}}
+.pains{display:grid;gap:14px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.pain{display:flex;gap:16px;align-items:center;background:linear-gradient(160deg,#1a0f14,#0b0a0c);border:1px solid #3a1f2a;border-radius:22px;padding:20px}
+.pain .pe{font-size:40px;flex:none}.pain p{margin:0;font-weight:600;line-height:1.4}
+.fix{margin-top:18px;text-align:center;font-size:18px;padding:16px;border-radius:18px;background:linear-gradient(90deg,rgba(139,92,246,.18),rgba(192,76,240,.12));border:1px solid rgba(139,92,246,.4)}
+.cgrid{display:grid;gap:18px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.cc{border-radius:26px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:transform .25s}.cc:hover{transform:translateY(-4px)}
+.cc .band{height:130px;position:relative;display:flex;align-items:center;justify-content:center}.cc .big{font-size:64px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4));animation:bob 4s ease-in-out infinite}
+.cc .wk{position:absolute;top:12px;left:12px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.35);color:#fff}
+.ccb{padding:20px}.ccb h3{margin:0 0 4px}.ccb .pr{margin:0 0 12px;color:var(--pl);font-weight:600}.ccb ul{margin:0 0 14px;padding:0;list-style:none}.ccb li{padding:6px 0 6px 28px;position:relative;color:var(--soft)}
+.ccb li:before{content:"✓";position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:7px;background:var(--p);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.tool{font-size:14px;color:var(--mute);margin-bottom:14px;padding:10px 12px;border-radius:12px;background:var(--card2)}.tool b{color:var(--ink)}
+.combo{position:relative;margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:26px 22px 22px;border-radius:26px;background:linear-gradient(135deg,#2a1752,#120c22);border:2px solid #8B5CF6;box-shadow:0 0 60px rgba(139,92,246,.35)}
+.rib{position:absolute;top:-13px;left:20px;font-size:12px;font-weight:800;padding:6px 12px;border-radius:99px;background:#fff;color:#16121F}
+.steps3{display:grid;gap:12px;margin-top:20px}.st3{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.st3 .k{flex:none;width:40px;height:40px;border-radius:12px;background:var(--p);color:#fff;font-weight:800;display:grid;place-items:center;box-shadow:0 0 22px rgba(139,92,246,.6)}.st3 p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.dual{position:relative;display:flex;justify-content:center;min-height:520px;align-items:center}.dual .phv{width:210px}
+.dual .pa{transform:rotate(-6deg) translateX(30px);z-index:1}.dual .pb{transform:rotate(6deg) translate(-30px,40px)}
+.vt{text-align:center;margin-bottom:8px;font-weight:600}
+.faq details{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px 18px;margin:10px 0}
+.faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}.faq summary:after{content:"+";color:var(--pl);font-size:22px;line-height:1}
+.faq details[open] summary:after{content:"–"}.faq p{margin:10px 0 0;color:var(--soft)}
+.finalc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 30px;text-align:center;padding:34px 20px;border-radius:30px;background:radial-gradient(500px 300px at 50% 0,rgba(139,92,246,.35),transparent 70%),var(--card);border:1px solid rgba(139,92,246,.5)}
+.finalc>div:last-child{max-width:460px}
+.sticky{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;border-radius:20px;background:rgba(20,16,32,.92);backdrop-filter:blur(12px);border:1px solid rgba(139,92,246,.5);box-shadow:0 10px 40px rgba(0,0,0,.6);transform:translateY(140%);transition:transform .35s}
+.sticky.on{transform:none}.sticky span{font-weight:700;font-size:14px}
+@media(min-width:900px){.sticky{left:50%;right:auto;width:520px;margin-left:-260px}}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media(max-width:760px){.herov{min-height:560px;margin-top:10px}.herov .phv{margin-left:80px;width:220px}.stk.s2{right:-4px;bottom:12%}.stk.s1{left:-50px}.masc.hm{right:auto;left:-14px;bottom:-24px}.f3{top:48%!important;bottom:auto!important;right:2%;left:auto!important}.vids{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;max-width:none;margin:0 -20px;padding:0 20px 8px}.vids>div{scroll-snap-align:center}.dual{min-height:470px}.dual .phv{width:180px}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hot,.shine:after,.phv.tilt,.flt,.bub,.mq,.cc .big{animation:none}}
+/* cubo mascota */
+.cb{position:relative;width:440px;height:460px;perspective:1300px;display:flex;align-items:center;justify-content:center}
+.ped{position:absolute;bottom:18px;left:50%;width:340px;height:84px;margin-left:-170px;border-radius:50%;border:3px solid rgba(185,163,255,.55);box-shadow:0 0 30px rgba(139,92,246,.6),inset 0 0 30px rgba(139,92,246,.4);background:radial-gradient(ellipse,rgba(139,92,246,.35),transparent 70%)}
+.hp{position:absolute;top:40px;left:100px;width:240px;height:240px;transform-style:preserve-3d;transform-origin:50% 100%;animation:hp2 1.6s cubic-bezier(.4,0,.3,1) infinite}
+@keyframes hp2{0%,100%{transform:translateY(40px) scale(1.04,.96)}45%{transform:translateY(-14px) scale(.99,1.02)}}
+.bx{position:absolute;inset:0;transform-style:preserve-3d;animation:sway 3.2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotateX(-16deg) rotateY(-34deg) rotateZ(-2deg)}to{transform:rotateX(-12deg) rotateY(-12deg) rotateZ(2deg)}}
+.fa{position:absolute;inset:0;border-radius:30px;box-shadow:inset 0 0 0 3px rgba(185,163,255,.45),inset 0 0 40px rgba(139,92,246,.18)}
+.fa.F{transform:translateZ(120px);background:linear-gradient(160deg,#241c3d,#110d1d)}
+.fa.B{transform:rotateY(180deg) translateZ(120px);background:#110d1d}
+.fa.R{transform:rotateY(90deg) translateZ(120px);background:linear-gradient(160deg,#1a1430,#0b0814);display:flex;align-items:center;justify-content:center}
+.fa.R img{width:96px;opacity:.9;filter:drop-shadow(0 0 12px rgba(185,163,255,.8));border-radius:20px}
+.fa.L{transform:rotateY(-90deg) translateZ(120px);background:linear-gradient(160deg,#2a2146,#141024)}
+.fa.T{transform:rotateX(90deg) translateZ(120px);background:linear-gradient(135deg,#4a3a78,#2a2046)}
+.fa.D{transform:rotateX(-90deg) translateZ(120px);background:#07050d}
+.scr2{position:absolute;left:24px;top:30px;width:192px;height:150px;border-radius:26px;background:radial-gradient(circle at 50% 40%,#1a0f38,#05030a 80%);box-shadow:inset 0 0 0 2px rgba(139,92,246,.6),0 0 24px rgba(139,92,246,.35)}
+.scr2:before{content:"";position:absolute;left:10px;top:8px;width:110px;height:34px;border-radius:20px;background:linear-gradient(rgba(255,255,255,.12),transparent)}
+.led{position:absolute;top:36px;width:36px;height:56px;border-radius:14px;background:#d9ccff;box-shadow:0 0 14px #b9a3ff,0 0 34px #8B5CF6;animation:lk 3.2s ease-in-out infinite}
+.led.l{left:44px;animation-name:lk,bl} .led.r{left:112px;animation-name:lk,wink}
+@keyframes lk{0%,20%{translate:0 0}35%,55%{translate:10px -2px}70%,100%{translate:-6px 0}}
+@keyframes wink{0%,58%,72%,100%{transform:scaleY(1);border-radius:14px}62%,68%{transform:scaleY(.12);border-radius:6px}}
+@keyframes bl{0%,86%,94%,100%{transform:scaleY(1)}90%{transform:scaleY(.1)}}
+.smi{position:absolute;left:76px;top:104px;width:40px;height:16px;border-bottom:5px solid #d9ccff;border-radius:0 0 30px 30px;filter:drop-shadow(0 0 6px #B9A3FF);animation:lk 3.2s ease-in-out infinite}
+.lg{position:absolute;top:240px;width:44px;height:58px;border-radius:0 0 18px 18px;background:linear-gradient(#1a1430,#0b0814);box-shadow:inset 0 0 0 2px rgba(185,163,255,.35);transform-origin:50% 0;animation:stp .8s ease-in-out infinite alternate}
+.lg.a1{left:46px;transform:translateZ(40px)} .lg.a2{left:150px;transform:translateZ(40px);animation-direction:alternate-reverse}
+@keyframes stp{from{rotate:x 18deg}to{rotate:x -18deg}}
+.spk{position:absolute;width:26px;height:26px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 10px #B9A3FF);animation:tw 1.2s ease-in-out infinite alternate}
+@keyframes tw{from{transform:scale(.5) rotate(0)}to{transform:scale(1.1) rotate(45deg)}}
+.mcap{position:absolute;left:10px;top:-62px;width:220px;height:120px;z-index:5;transform:translateZ(130px) rotate(-6deg);transform-style:flat}
+.mcap .tab{position:absolute;left:30px;top:-50px;width:160px;height:160px;transform:scaleY(.42) rotate(45deg);background:linear-gradient(135deg,#9b7bff,#5b2fd6 60%,#3a1f8a);border-radius:12px;box-shadow:0 0 0 4px #d9ccff,0 0 40px rgba(185,163,255,.9)}
+.mcap .bnd{position:absolute;left:52px;top:32px;width:116px;height:50px;border-radius:0 0 26px 26px;background:linear-gradient(#4a2fa8,#24165a);box-shadow:inset 0 0 0 4px rgba(217,204,255,.7),0 0 20px rgba(139,92,246,.6);z-index:-1}
+.mcap .tas{position:absolute;left:108px;top:18px;width:5px;height:74px;background:#fff;box-shadow:0 0 10px #B9A3FF;transform-origin:50% 0;transform:rotate(-42deg);animation:tsw 1.6s ease-in-out infinite}
+.mcap .tas:after{content:"";position:absolute;left:-8px;bottom:-18px;width:21px;height:24px;border-radius:5px 5px 10px 10px;background:#fff;box-shadow:0 0 14px #B9A3FF}
+.mcap:before{content:"";position:absolute;left:104px;top:8px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff;z-index:2}
+@keyframes tsw{50%{transform:rotate(-28deg)}}
 </style>
 </head>
 <body>
@@ -203,47 +295,92 @@ function header(){
     : `<button class="btn s" data-go="login">Entrar</button>`;
 }
 
+function mascota(msg,cls=''){
+  return `<div class="masc ${cls}"><div class="bub">${msg}</div><div class="cbw"><div class="cb"><div class="ped"></div><span class="spk" style="left:20px;top:60px;width:20px;height:20px"></span><span class="spk" style="right:30px;top:30px;width:16px;height:16px"></span><div class="hp"><div class="mcap"><i class="tab"></i><i class="bnd"></i><i class="tas"></i></div><div class="bx"><div class="lg a1"></div><div class="lg a2"></div><div class="fa B"></div><div class="fa D"></div><div class="fa L"></div><div class="fa R"><img src="favicon.png" alt=""></div><div class="fa T"></div><div class="fa F"><div class="scr2"><span class="led l"></span><span class="led r"></span><span class="smi"></span></div></div></div></div></div></div></div>`;
+}
+const phoneV=(src,cls='',sticker='')=>`<div class="phv ${cls}"><img src="${src}" alt="" loading="lazy">${sticker}</div>`;
 function landing(){
+  const cursosV=[
+    {id:'finanzas',band:'linear-gradient(135deg,#8B5CF6,#4b2ca8)',pr:'Ordena tu dinero y empieza a ahorrar',b:['Descubre a dónde se va tu dinero','Presupuesto real y fondo de emergencia','Sal de deudas con un plan'],tool:'📱 App Mis finanzas'},
+    {id:'redes',band:'linear-gradient(135deg,#c04cf0,#6D3BEF)',pr:'Que tus redes te traigan clientes',b:['Perfil que da confianza','Carruseles y reels que se guardan','Historias y mensajes que venden'],tool:'🧰 Kit de Redes'},
+    {id:'ia',band:'linear-gradient(135deg,#5b8cff,#8B5CF6)',pr:'Usa la IA a tu favor desde hoy',b:['Textos que suenan a ti','Fotos de producto de estudio','Reels y carruseles con IA'],tool:'🤖 Kit de IA'}];
   app.innerHTML = `
-  <section class="hero"><div class="wrap two">
-    <div>
-      <div class="eb">Supernova Academia</div>
-      <h1>Aprende y llévate <em>la herramienta</em> para aplicarlo.</h1>
-      <p class="lead">Cursos cortos, por días, con tareas prácticas. Al terminar, te quedas con tu herramienta para seguir avanzando.</p>
-      <div class="cta"><a class="btn" href="#registro">Crear mi cuenta</a><a class="btn g" href="#diagnostico">Diagnóstico gratis</a><button class="btn g" data-go="login">Ya tengo cuenta</button></div>
+  <section class="hero lp"><div class="wrap two" style="align-items:center">
+    <div class="rv">
+      <span class="hot">🔥 Nuevo · Lección 1 gratis</span>
+      <h1>Aprende desde tu celular y <span class="hl">llévate la herramienta</span>.</h1>
+      <p class="lead">Finanzas, redes e IA en lecciones cortas que se abren por días. Al terminar te quedas con tu app o tu kit para seguir avanzando.</p>
+      <div class="cta"><a class="btn shine" href="#registro">Empieza ahora</a><a class="btn g" href="#gratis">▶ Ver lección gratis</a></div>
+      <div class="chips3"><span>📱 Desde tu celular</span><span>🎬 Video + tarea</span><span>🔓 Herramienta incluida</span></div>
+      <p class="mute" style="font-size:14px;margin-top:14px">¿Ya tienes cuenta? <a href="#login">Entra aquí</a></p>
     </div>
-    <div><div class="eb" style="text-align:center">Primera lección gratis</div><video class="vid" src="videos/finanzas-1.mp4" poster="videos/finanzas-1.jpg" controls playsinline preload="none"></video></div>
+    <div class="herov rv">
+      <span class="flt f1">💰</span><span class="flt f2">📸</span><span class="flt f3">🤖</span><span class="flt f4">✨</span>
+      ${phoneV('img/curso.jpg','tilt','<span class="stk s1">🔒 Se abre por días</span><span class="stk s2">🎁 Tu kit te espera</span>')}
+      ${mascota('¡Hola! Te acompaño en<br>cada lección 🎓','hm')}
+    </div>
   </div></section>
+
+  <div class="marq"><div class="mq">${Array(2).fill('<span>📱 Desde tu celular</span><span>🎬 Video corto + tarea</span><span>🔓 Te llevas tu herramienta</span><span>⚡ Lo más nuevo de IA</span><span>🎁 Lección 1 gratis</span><span>🏪 Con o sin negocio</span>').join('')}</div></div>
+
   <section><div class="wrap">
-    <div class="eb">Programas</div><h2>Cada curso trae <em>su herramienta</em>.</h2>
-    <div class="grid" style="margin-top:22px">${CURSOS.filter(c=>!c.extra).map(c=>`<div class="card ${c.on?'on':''}"><div class="ico">${c.ico}</div><h3>${c.t}</h3><p class="mute" style="margin:0 0 12px">${esc(c.d)}</p>${c.on?`<a class="pill" href="#registro-${c.id}">Disponible · 4 semanas · Pedir</a>`:'<span class="pill">Próximamente</span>'}</div>`).join('')}</div>
-    <div class="card on" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px"><div><div class="ico">🚀</div><h3>Todo en uno</h3><p class="mute" style="margin:0">Finanzas + Redes + IA, con la app y los dos kits.</p></div><a class="btn" href="#registro-todo">Quiero todo</a></div>
-    ${CURSOS.filter(c=>c.extra).map(c=>`<div class="card on extra" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px"><div><div class="ico">${c.ico}</div><span class="pill" style="margin-bottom:10px">Extra · opcional</span><h3>${c.t}</h3><p class="mute" style="margin:0">${esc(c.d)} Se agrega aparte a cualquier curso.</p></div><a class="btn g" href="#registro-${c.id}">Agregar extra</a></div>`).join('')}
+    <div class="rv"><div class="eb">¿Te suena?</div><h2>Si te pasa esto, <em>es para ti</em>.</h2></div>
+    <div class="pains">
+      ${[['💸','Llega la quincena y a los 3 días ya no sabes a dónde se fue.'],['📉','Publicas y publicas, pero casi nadie te escribe para comprar.'],['🤯','Todos hablan de IA y sientes que te estás quedando atrás.']].map(([e,t],i)=>`<div class="pain rv" style="transition-delay:${i*.1}s"><span class="pe">${e}</span><p>${t}</p></div>`).join('')}
+    </div>
+    <div class="fix rv">👇 Lo arreglamos en <b>4 semanas</b>, a tu ritmo y desde tu celular.</div>
   </div></section>
+
   <section><div class="wrap">
-    <div class="eb">¿Para quién es?</div><h2>Tengas negocio <em>o no</em>.</h2>
+    <div class="rv"><div class="eb">Los cursos</div><h2>Elige por dónde <em>empezar</em>.</h2></div>
+    <div class="cgrid">${cursosV.map((v,i)=>{const c=CUR(v.id); return `<div class="cc rv" style="transition-delay:${i*.1}s"><div class="band" style="background:${v.band}"><span class="big">${c.ico}</span><span class="wk">7 lecciones · 4 semanas</span></div>
+      <div class="ccb"><h3>${c.t}</h3><p class="pr">${v.pr}</p><ul>${v.b.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <div class="tool">Te llevas: <b>${v.tool}</b></div><a class="btn shine" href="#registro-${v.id}" style="width:100%;justify-content:center">Empieza con este</a></div></div>`}).join('')}</div>
+    <div class="combo rv"><span class="rib">⭐ Lo más completo</span><div><div class="ico">🚀</div><h3>Todo en uno</h3><p class="mute" style="margin:0">Finanzas + Redes + IA, con la app y los dos kits.</p></div><a class="btn shine" href="#registro-todo">Quiero todo</a></div>
+    ${CURSOS.filter(c=>c.extra).map(c=>`<div class="card on extra rv" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px"><div><div class="ico">${c.ico}</div><span class="pill" style="margin-bottom:10px">Extra · opcional</span><h3>${c.t}</h3><p class="mute" style="margin:0">${esc(c.d)} Se agrega aparte a cualquier curso.</p></div><a class="btn g" href="#registro-${c.id}">Agregar extra</a></div>`).join('')}
+  </div></section>
+
+  <section><div class="wrap two" style="align-items:center">
+    <div class="rv"><div class="eb">Cómo funciona</div><h2>Sin prisa, pero <em>sin soltarlo</em>.</h2>
+      <div class="steps3">${[['1','Crea tu cuenta','Elige tu curso y haz tu pago por transferencia.'],['2','Se abre tu curso','Cada pocos días se abre una lección: video corto, pasos claros y una tarea.'],['3','Desbloquea tu herramienta','Al terminar te quedas con tu app o tu kit, y tu certificado.']].map(([n,h,p])=>`<div class="st3"><span class="k">${n}</span><div><b>${h}</b><p>${p}</p></div></div>`).join('')}</div>
+      <a class="btn shine" href="#registro" style="margin-top:18px">Crear mi cuenta</a></div>
+    <div class="dual rv">${phoneV('img/leccion.jpg','pa','<span class="stk s3">🎬 Video + tarea</span>')}${phoneV('img/kit.jpg','pb','<span class="stk s4">🔓 Tu kit</span>')}</div>
+  </div></section>
+
+  <section id="gratis"><div class="wrap">
+    <div class="rv" style="text-align:center"><span class="hot">▶ Gratis</span><h2 style="margin-top:14px">Pruébalo antes: <em>la lección 1</em> de cada curso.</h2></div>
+    <p class="mute" style="text-align:center;margin:8px 0 0">Desliza para ver los 3 👉</p><div class="vids" style="margin-top:18px">${['finanzas','redes','ia'].map(id=>`<div class="rv"><div class="vt">${CUR(id).ico} ${CUR(id).t}</div><video class="vid" src="videos/${id}-1.mp4" poster="videos/${id}-1.jpg" controls playsinline preload="none"></video></div>`).join('')}</div>
+    <div style="text-align:center;margin-top:22px" class="rv"><a class="btn shine" href="#registro">Me gustó, quiero seguir</a></div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="rv"><div class="eb">¿Para quién es?</div><h2>Tengas negocio <em>o no</em>.</h2></div>
     <div class="grid" style="margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-      <div class="card on"><div class="ico">🏪</div><h3>Tienes negocio o empresa</h3><ul class="pts" style="margin:0"><li>Redes e IA para <b>vender más</b></li><li>Fotos, reels y mensajes que cierran ventas</li><li>Separa el dinero del negocio del tuyo</li></ul></div>
-      <div class="card on"><div class="ico">🙋</div><h3>Aún no tienes negocio</h3><ul class="pts" style="margin:0"><li><b>Ordena tu dinero</b> y empieza a ahorrar</li><li>Marca personal para conseguir trabajo o clientes</li><li>IA para tu trabajo, la escuela y tu día a día</li><li>Ideas para empezar a emprender</li></ul></div>
+      <div class="card on rv"><div class="ico">🏪</div><h3>Tienes negocio o empresa</h3><ul class="pts" style="margin:0"><li>Redes e IA para <b>vender más</b></li><li>Fotos, reels y mensajes que cierran ventas</li><li>Separa el dinero del negocio del tuyo</li></ul></div>
+      <div class="card on rv"><div class="ico">🙋</div><h3>Aún no tienes negocio</h3><ul class="pts" style="margin:0"><li><b>Ordena tu dinero</b> y empieza a ahorrar</li><li>Marca personal para conseguir trabajo o clientes</li><li>IA para tu trabajo, la escuela y tu día a día</li><li>Ideas para empezar a emprender</li></ul></div>
     </div>
-    <p class="mute" style="margin-top:14px">Dentro de cada lección ves los tips para tu caso, y los kits se adaptan a ti.</p>
   </div></section>
-  <section><div class="wrap">
-    <div class="eb">Pruébalo gratis</div><h2>La primera lección de <em>cada curso</em>.</h2>
-    <div class="vids" style="margin-top:22px">${['finanzas','redes','ia'].map(id=>`<div><div class="mute" style="text-align:center;margin-bottom:8px">${CUR(id).ico} ${CUR(id).t}</div><video class="vid" src="videos/${id}-1.mp4" poster="videos/${id}-1.jpg" controls playsinline preload="none"></video></div>`).join('')}</div>
-  </div></section>
+
   <section id="diagnostico"><div class="wrap" style="max-width:720px">
-    <div class="eb">Gratis · 1 minuto</div><h2>¿Cómo están <em>tus finanzas</em>?</h2>
-    <p class="lead">Contesta 5 preguntas y te decimos por dónde empezar.</p>
+    <div class="rv"><span class="hot">🎯 Gratis · 1 minuto</span><h2 style="margin-top:14px">¿Cómo están <em>tus finanzas</em>?</h2>
+    <p class="lead">Contesta 5 preguntas y te decimos por dónde empezar.</p></div>
     <div id="diag"></div>
   </div></section>
+
+  <section><div class="wrap" style="max-width:760px">
+    <div class="rv"><div class="eb">Preguntas frecuentes</div><h2>Lo que todos <em>preguntan</em>.</h2></div>
+    <div class="faq rv">${[['¿Necesito computadora?','No. Todo funciona desde tu celular, sin descargar nada.'],['¿Cuánto tiempo me toma?','Cada lección dura unos minutos más su tarea. El curso completo son 4 semanas, a tu ritmo.'],['¿Y si no tengo negocio?','También es para ti: cada lección tiene tips para uso personal y los kits se adaptan a lo que haces.'],['¿Cómo pago?','Por transferencia. Al crear tu cuenta ves los datos, y cuando pagas tocas "Ya pagué".'],['¿Cuándo tengo acceso?','En cuanto confirmamos tu pago se abre tu curso, ahí mismo en tu cuenta.'],['¿Qué pasa al terminar?','Se desbloquea tu herramienta (app o kit) y tu certificado. Son tuyos para seguir usándolos.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+  </div></section>
+
   <section><div class="wrap">
-    <div class="card on" style="text-align:center;padding:40px 24px">
-      <h2>¿Listo para empezar?</h2><p class="lead" style="margin:0 auto 22px">Escríbenos y te damos de alta. Recibes tu usuario y contraseña por WhatsApp.</p>
-      <a class="btn" href="#registro">Crear mi cuenta</a>
-    </div>
-  </div></section>`;
+    <div class="finalc rv">${mascota('¿Empezamos? 🚀','fm')}<div><h2>Tu primera lección <em>te está esperando</em>.</h2><p class="lead">Crea tu cuenta en un minuto y empieza hoy.</p><a class="btn shine" href="#registro">Crear mi cuenta</a></div></div>
+  </div></section>
+  <div style="height:70px"></div>
+  <div class="sticky" id="stk"><span>🎁 Lección 1 gratis</span><a class="btn shine s" href="#registro">Empieza ahora</a></div>`;
   diag();
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.15});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+  const stk=document.getElementById('stk'); const onS=()=>{ if(!document.getElementById('stk')){ removeEventListener('scroll',onS); return; } stk.classList.toggle('on', scrollY>520); }; addEventListener('scroll',onS,{passive:true});
 }
 
 function diag(){
