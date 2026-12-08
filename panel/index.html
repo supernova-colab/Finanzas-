@@ -141,7 +141,7 @@ nav button.on{background:var(--m);color:#fff}nav button.on i{filter:none;opacity
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796760330';
+const APP_V='1796760356';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -254,7 +254,7 @@ function fechaUlt(){const fs=Object.values(S.chq).map(c=>c.fecha).sort().reverse
 
 function vApps(){
   const grupos=[['Propia','Tuyas'],['Cliente','Clientes'],['Barbería','Clientes'],['Personal','Personales']];
-  const orden=['Tuyas','Clientes','Personales']; const by={};
+  const orden=['Personales','Clientes']; const by={};
   S.apps.forEach(a=>{const g=(grupos.find(x=>x[0]===a.tipo)||[0,'Clientes'])[1];(by[g]=by[g]||[]).push(a)});
   return `<div class="wrap fade"><div class="top"><div class="brand">${LOGO}SUPERNOVA</div><button class="ib" id="rev">↻ Revisar ahora</button></div>
   <h1>Tus <em>apps</em></h1><p class="sub">${S.apps.length} apps · toca una para ver cómo va en Google.</p>
@@ -308,7 +308,7 @@ function nuevaApp(){
   $('#sb').innerHTML=`<div class="grab"></div><h1 style="font-size:24px">Agregar <em>app</em></h1><p class="sub">Aparecerá en tu panel y el equipo la revisará cada mañana.</p>
   <div class="lg" style="margin:0;padding:0;max-width:none;text-align:left">
   <input id="n1" placeholder="Nombre (ej. Team Z Muay Thai)"><input id="n2" placeholder="Link (https://…)" inputmode="url"><input id="n3" placeholder="Emoji (ej. 🥊)" maxlength="4">
-  <select id="n4" style="width:100%;margin-top:10px;background:var(--c1);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:15px;font:16px Inter"><option value="Cliente">Cliente</option><option value="Propia">Mía</option><option value="Personal">Personal</option></select>
+  <select id="n4" style="width:100%;margin-top:10px;background:var(--c1);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:15px;font:16px Inter"><option value="Cliente">Cliente</option><option value="Personal">Personal (mía)</option></select>
   <label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--t2);font-size:15px"><input type="checkbox" id="n5" checked style="width:20px;height:20px;margin:0">Debe salir en Google</label>
   <button class="btn" id="ok">Guardar</button><button class="btn g" id="cl">Cancelar</button><div class="err" id="er"></div></div>`;
   $('#sh').classList.add('on'); $('#cl').onclick=cerrar;
