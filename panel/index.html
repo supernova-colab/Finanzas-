@@ -156,6 +156,55 @@ nav button.on{background:var(--m);color:#fff}nav button.on i{filter:none;opacity
 #splash .pg i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#ff3d00,#ffb000);animation:ld 1.3s ease-in-out infinite}
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
 @keyframes fdu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.sb{position:relative}
+.xbtn{position:sticky;top:0;float:right;margin:-4px -6px 0 0;z-index:5;width:42px;height:42px;border-radius:50%;border:1px solid var(--bd);background:#1b1826;color:var(--tx);font-size:18px;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.mini{flex:none;background:#1b1826;border:1px solid var(--bd);color:var(--t2);border-radius:12px;padding:7px 11px;font:600 12.5px Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.mini.on{background:rgba(74,222,128,.12);border-color:rgba(74,222,128,.35);color:#86efac}
+.chk.rv{opacity:.6}
+.task{position:relative}.hecha{margin-left:auto;font-style:normal;font-size:12px;color:#86efac;text-decoration:none;display:inline-block}
+.cf{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px}
+.cf.on{display:flex}
+.cfb{width:100%;max-width:360px;background:#121019;border:1px solid var(--bd);border-radius:26px;padding:24px 22px 18px;text-align:center;animation:pop2 .22s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop2{from{transform:scale(.9);opacity:0}}
+.cfb h3{margin:0 0 6px;font-size:20px}.cfb p{margin:0 0 8px;color:var(--t3);font-size:14px;line-height:1.4}
+
+.dtop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.crumb{color:var(--t3);font-size:14px;margin-bottom:6px}.crumb a{color:var(--ml);cursor:pointer;font-weight:600}
+.dh{display:flex;align-items:center;gap:12px;font-size:30px;margin:0}.ico.sm{width:42px;height:42px;font-size:20px;border-radius:13px}
+.dact{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pl.big{font-size:13.5px;padding:9px 15px;font-weight:600}.pl.pv{background:var(--m);color:#fff;text-decoration:none}
+#st-pill{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:#86efac}
+.dact .xbtn{position:static;float:none;margin:0}
+.kpi .lb{margin:0 0 8px;font-size:13px;color:var(--t3)}
+.kpi small.g{color:#86efac}.kpi small.w{color:#fcd77a}.kpi small.r{color:var(--bad)}.kpi small.p{color:var(--ml)}
+.kpis.k4{grid-template-columns:repeat(2,1fr)}
+.dg{display:grid;gap:16px;margin-top:16px;align-items:start}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:-8px 0 20px;padding-bottom:4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;background:var(--c1);border:1px solid var(--bd);color:var(--t2);font-size:13px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--m);border-color:var(--m);color:#fff}
+.dc{padding:22px}.dch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}.dch b{font-size:17px}.dch span{color:var(--t3);font-size:13px}
+.ch{width:100%;height:210px;display:block}
+.wait{height:210px;display:grid;place-items:center;color:var(--t3);font-size:14px}
+.rings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.br svg{width:100%;max-width:92px}.br span{display:block;font-size:12px;color:var(--t3);margin-top:4px}
+.gs{margin-top:16px;padding:14px;border-radius:14px;background:#fff;font-size:15px}.gs .u{font-size:12px;color:#4d5156}.gs .t{color:#1a0dab;margin:3px 0}.gs .d{font-size:13px;color:#4d5156}
+.log{font:13px/1.9 ui-monospace,Menlo,monospace;color:var(--t2);max-height:260px;overflow:auto}
+.log .tm{color:#6b6878}.log .c2{color:#4ADE80}.log .c5{color:var(--bad)}
+.cur{display:inline-block;width:9px;height:16px;background:var(--ml);vertical-align:-3px;animation:bk 1s steps(2) infinite}@keyframes bk{50%{opacity:0}}
+.have{display:grid;grid-template-columns:1fr;column-gap:24px}
+@media (min-width:768px){
+ .wrap.wide{max-width:1280px}
+ .kpis.k4{grid-template-columns:repeat(4,1fr)}
+ .dg{grid-template-columns:repeat(2,1fr)}
+ .dg .span2{grid-column:span 2}
+ .have{grid-template-columns:1fr 1fr}
+ .dh{font-size:38px}
+}
+@media (min-width:1100px){
+ .dg{grid-template-columns:1.6fr 1fr}
+ .dg .span2:first-child{grid-column:1}
+}
 </style>
 </head>
 <body>
@@ -168,6 +217,7 @@ nav button.on{background:var(--m);color:#fff}nav button.on i{filter:none;opacity
 <h2>Panel Supernova</h2><p>Preparando tu día</p><div class="pg"><i></i></div></div></div>
 <div id="app"></div>
 <div class="sh" id="sh"><div class="sb" id="sb"></div></div>
+<div class="cf" id="cf"><div class="cfb" id="cfb"></div></div>
 <nav id="nav" class="hide">
   <button data-v="inicio" class="on"><i>🏠</i>Inicio</button>
   <button data-v="apps"><i>📱</i>Apps</button>
@@ -175,7 +225,7 @@ nav button.on{background:var(--m);color:#fff}nav button.on i{filter:none;opacity
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796760529';
+const APP_V='1796760775';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -235,7 +285,7 @@ async function cargar(){
 async function ping(u){const t=performance.now();const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
   try{await fetch(u+(u.includes('?')?'&':'?')+'_p='+Date.now(),{mode:'no-cors',cache:'no-store',signal:ctl.signal});clearTimeout(to);return {online:true,ms:Math.round(performance.now()-t)}}catch(e){clearTimeout(to);return {online:false,ms:null}}}
 async function revisarVivo(guardar=false){
-  await Promise.all(S.apps.map(async a=>{S.live[a.id]=await ping(a.url); if(S.view!=='equipo') pintarEstado(a.id)}));
+  await Promise.all(S.apps.map(async a=>{S.live[a.id]=await ping(a.url); if(S.view==='inicio'||S.view==='apps') pintarEstado(a.id)}));
   if(S.view==='inicio') render();
   if(guardar){ const rows=S.apps.map(a=>{const c=S.chq[a.id]||{};return {app_id:a.id,online:S.live[a.id].online,ms:S.live[a.id].ms,seo:c.seo,checks:c.checks,kb:c.kb,google:c.google,google_nota:c.google_nota}}); await sb.from('app_chequeos').insert(rows); await cargar(); render(); }
 }
@@ -253,16 +303,21 @@ function ring(v,lab='GOOGLE'){const r=22,C=2*Math.PI*r,p=(v||0)/100,col=v>=80?'#
 function appCard(a){const c=S.chq[a.id];return `<div class="app fade" data-app="${a.id}"><div class="ico">${a.icono||'📱'}</div><div><div class="nm">${esc(a.nombre)}</div><div class="mt">${estado(a.id)}${gBadge(c)}</div></div>${ring(c?.seo)}</div>`}
 
 
-function erroresDe(a){const c=S.chq[a.id]||{},l=S.live[a.id],e=[];
-  if(l&&!l.online) e.push('Está caída: no carga. Revisa qué pasó y vuelve a ponerla en línea.');
-  else if(l&&l.ms>2500) e.push(`Carga lenta (${(l.ms/1000).toFixed(1)} s). Hazla más ligera.`);
-  Object.entries(c.checks||{}).filter(([k,v])=>!v[0]&&!(k==='negocio_local'&&!a.publica)).forEach(([k])=>e.push(ARREGLO[k]||CHK_TXT[k]?.[0]||k));
-  if(a.publica&&!/^Aparece/.test(c.google||'')) e.push('Todavía no sale al buscarla en Google: dime qué hacer para que la indexe (Search Console, links, etc.).');
-  return e}
+let REV=JSON.parse(localStorage.getItem('prev')||'{}');
+function diaChq(a){const f=S.chq[a.id]?.fecha;return f?new Date(f).toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'}):''}
+function hoyMx(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})}
+function revisado(a,k){const r=REV[a.id+':'+k];return !!r&&r>=diaChq(a)}
+function marcarRev(a,ks,on=true){ks.forEach(k=>{if(on)REV[a.id+':'+k]=hoyMx();else delete REV[a.id+':'+k]});localStorage.setItem('prev',JSON.stringify(REV))}
+function erroresDe(a,todos=false){const c=S.chq[a.id]||{},l=S.live[a.id],e=[];
+  if(l&&!l.online) e.push({k:'caida',n:'App caída',t:'Está caída: no carga. Revisa qué pasó y vuelve a ponerla en línea.'});
+  else if(l&&l.ms>2500) e.push({k:'lenta',n:'Carga lenta',t:`Carga lenta (${(l.ms/1000).toFixed(1)} s). Hazla más ligera.`});
+  Object.entries(c.checks||{}).filter(([k,v])=>!v[0]&&!(k==='negocio_local'&&!a.publica)).forEach(([k])=>e.push({k,n:CHK_TXT[k]?.[0]||k,t:ARREGLO[k]||CHK_TXT[k]?.[1]||k}));
+  if(a.publica&&!/^Aparece/.test(c.google||'')) e.push({k:'google',n:'No sale en Google',t:'Todavía no sale al buscarla en Google: dime qué hacer para que la indexe (Search Console, links, etc.).'});
+  return todos?e.map(x=>({...x,r:revisado(a,x.k)})):e.filter(x=>!revisado(a,x.k))}
 function promptPara(lista){const con=lista.map(a=>[a,erroresDe(a)]).filter(x=>x[1].length);
   if(!con.length) return '';
   return `Claude, arregla estos errores que encontró mi Panel Supernova. Respeta el diseño de cada app, no le quites nada y publícalas en el mismo link de siempre.\n\n`+
-  con.map(([a,e],i)=>`${i+1}. ${a.nombre} (${a.url}) — calificación Google ${S.chq[a.id]?.seo??'?'}/100\n`+e.map(x=>'   • '+x).join('\n')).join('\n\n')+
+  con.map(([a,e],i)=>`${i+1}. ${a.nombre} (${a.url}) — calificación Google ${S.chq[a.id]?.seo??'?'}/100\n`+e.map(x=>'   • '+x.t).join('\n')).join('\n\n')+
   `\n\nAl terminar, vuelve a revisar cada app y guarda el resultado en app_chequeos (Supabase npryoickunxvtdlkoswu) para que mi panel se actualice. Dime en una lista corta qué arreglaste en cada una.`}
 function copiar(btn,txt){if(!txt){btn.textContent='Sin errores 🎉';return}
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).catch(()=>{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()})
@@ -274,7 +329,7 @@ function vInicio(){
   const pub=S.apps.filter(a=>a.publica), enG=pub.filter(a=>/^Aparece/.test(S.chq[a.id]?.google||'')).length;
   const prom=Math.round(S.apps.reduce((s,a)=>s+(S.chq[a.id]?.seo||0),0)/(tot||1));
   const R=S.rep?.datos||{}; const f=S.rep?.fecha;
-  const peores=[...S.apps].sort((x,y)=>(S.chq[x.id]?.seo||0)-(S.chq[y.id]?.seo||0)).slice(0,3);
+  const peores=S.apps.map(a=>[a,erroresDe(a)]).filter(x=>x[1].length).sort((x,y)=>y[1].length-x[1].length||(S.chq[x[0].id]?.seo||0)-(S.chq[y[0].id]?.seo||0)).slice(0,4);
   const tareas=(R.tareas||[]);
   return `<div class="wrap fade">
   <div class="top"><div class="brand">${LOGO}SUPERNOVA</div><button class="ib" id="out">Salir</button></div>
@@ -288,13 +343,13 @@ function vInicio(){
   <div class="sec"><h2>Tus apps</h2><span data-go="apps" style="color:var(--ml);cursor:pointer">Ver todas ›</span></div>
   <div class="apps grid grid3">${S.apps.slice(0,W()?9:4).map(appCard).join('')}</div>
   <div class="cols"><div>
-  ${tareas.length?`<div class="sec"><h2>3 cosas para hoy</h2><span>${f?fecha(f):''}</span></div><div class="tasks">${tareas.map((t,i)=>{const k=f+':'+i;return `<div class="task ${S.done[k]?'d':''}" data-t="${k}"><i>${S.done[k]?'✓':''}</i><span>${esc(t)}</span></div>`}).join('')}</div>`:''}
+  ${tareas.length?`<div class="sec"><h2>3 cosas para hoy</h2><span>${f?fecha(f):''}</span></div><div class="tasks">${tareas.map((t,i)=>[t,f+':'+i]).sort((x,y)=>!!S.done[x[1]]-!!S.done[y[1]]).map(([t,k])=>`<div class="task ${S.done[k]?'d':''}" data-t="${k}" data-tt="${esc(t)}"><i>${S.done[k]?'✓':''}</i><span>${esc(t)}</span>${S.done[k]?'<em class="hecha">Hecha</em>':''}</div>`).join('')}</div>${tareas.every((t,i)=>S.done[f+':'+i])?'<p class="note" style="margin:12px 4px 0">🎉 Día completo. Buen trabajo.</p>':''}`:''}
   <div class="sec"><h2>Academia</h2></div>
   <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi m"><b>${S.aca.alumnos}</b><small>alumnos activos</small></div><div class="kpi ${S.aca.pend?'wa':''}"><b>${S.aca.pend}</b><small>solicitudes por activar</small></div></div>
   ${S.aca.pend?'<a class="btn" href="../academia/#admin">Activar alumnos</a>':''}
   </div><div>
   <div class="sec"><h2>Lo que más urge arreglar</h2></div>
-  <div class="card">${peores.map(a=>{const c=S.chq[a.id]||{};const falla=Object.entries(c.checks||{}).filter(([k,v])=>!v[0]).map(([k])=>CHK_TXT[k]?.[0]).filter(Boolean);return `<div class="row" data-app="${a.id}" style="cursor:pointer"><span>${a.icono} <b>${esc(a.nombre)}</b><br><small style="color:var(--t3)">${esc(falla.slice(0,3).join(' · '))}</small></span><span>${c.seo??'–'}/100</span></div>`}).join('')}</div>
+  <div class="card">${peores.length?peores.map(([a,e])=>`<div class="row" data-app="${a.id}" style="cursor:pointer"><span>${a.icono} <b>${esc(a.nombre)}</b><br><small style="color:var(--t3)">${esc(e.slice(0,3).map(x=>x.n).join(' · '))}</small></span><span><b style="color:var(--wa)">${e.length}</b> por revisar ›</span></div>`).join(''):'<p class="note" style="margin:0">🎉 Todo revisado. Mañana el equipo vuelve a checar tus apps.</p>'}</div>
   <button class="btn" id="cpall">📋 Copiar errores para Claude · ${nErr()}</button>
   <p class="sub" style="font-size:12.5px;margin:8px 4px 0">Copia el pedido ya escrito con todos los errores de tus apps y pégalo aquí en Claude.</p>
   ${R.top?`<div class="sec"><h2>Reels que mejor van</h2><span>alcance</span></div><div class="card">${R.top.map(t=>`<div class="row"><span>${esc(t[0])}</span><span>${t[2]}</span></div>`).join('')}${R.aprendizaje?`<p class="note" style="margin:14px 0 0">💡 ${esc(R.aprendizaje)}</p>`:''}</div>`:''}
@@ -338,25 +393,77 @@ function vEquipo(){
   <div class="card note" style="margin-top:22px">Para ponerlos a trabajar, dile a Claude: <b>“equipo, armen la semana”</b> o <b>“buenos días”</b>. Lo que hagan aparece aquí.</div>
   </div></div></div>`}
 
-function hoja(id){const a=S.apps.find(x=>x.id===id),c=S.chq[a.id]||{},l=S.live[a.id];
-  const ch=Object.entries(c.checks||{}), falla=ch.filter(([k,v])=>!v[0]);
-  const H=(S.hist[a.id]||[]).filter(x=>x.ms).slice(0,14).reverse(), mx=Math.max(...H.map(x=>x.ms),1);
-  $('#sb').innerHTML=`<div class="grab"></div>
-   <div style="display:flex;gap:14px;align-items:center"><div class="ico" style="width:60px;height:60px;font-size:28px">${a.icono}</div><div style="flex:1"><h1 style="font-size:24px;margin:0">${esc(a.nombre)}</h1><div class="mt">${estado(a.id)}${gBadge(c)}</div></div>${ring(c.seo)}</div>
-   <div class="sec"><h2>En Google</h2></div>
-   <div class="card note">${esc(c.google_nota||'Sin revisar todavía.')}${c.checks?.titulo?`<div style="margin-top:14px;padding:14px;border-radius:14px;background:#fff;color:#1a0dab;font-size:15px"><div style="font-size:12px;color:#4d5156">${esc(a.url.replace('https://','').replace(/\/$/,''))}</div><div style="margin:3px 0">${esc(c.checks.titulo[1])}</div><div style="font-size:13px;color:#4d5156">${esc(c.checks.descripcion?.[0]?c.checks.descripcion[1]:'(Google inventa el texto porque falta la descripción)')}</div></div><small style="color:var(--t3);display:block;margin-top:8px">Así se vería en el buscador.</small>`:''}</div>
-   ${falla.length?`<div class="sec"><h2>Qué arreglar</h2><span>${falla.length}</span></div><div class="card">${falla.map(([k])=>`<div class="chk n"><i>!</i><div>${CHK_TXT[k]?.[0]||k}<small>${ARREGLO[k]||CHK_TXT[k]?.[1]||''}</small></div></div>`).join('')}</div>`:''}
-   <div class="sec"><h2>Lo que ya tiene</h2></div><div class="card">${ch.filter(([k,v])=>v[0]).map(([k,v])=>`<div class="chk y"><i>✓</i><div>${CHK_TXT[k]?.[0]||k}<small>${esc(k==='titulo'||k==='descripcion'?v[1]:CHK_TXT[k]?.[1]||'')}</small></div></div>`).join('')||'<p class="note">Sin datos.</p>'}</div>
-   ${H.length>1?`<div class="sec"><h2>Velocidad</h2><span>últimas revisiones</span></div><div class="card"><div class="spark">${H.map(x=>`<i style="height:${Math.max(8,x.ms/mx*100)}%"></i>`).join('')}</div></div>`:''}
-   <div class="sec"><h2>Datos</h2></div><div class="card"><div class="row"><span>Tipo</span><span>${esc(a.tipo)}</span></div><div class="row"><span>Peso de la página</span><span>${c.kb?c.kb+' KB':'–'}</span></div><div class="row"><span>Última revisión</span><span>${c.fecha?new Date(c.fecha).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'–'}</span></div></div>
-   <a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir la app ↗</a>
-   ${erroresDe(a).length?`<button class="btn g" id="cp">📋 Copiar errores de esta app para Claude</button>`:''}
-   <button class="btn g" id="cl">Cerrar</button>`;
-  $('#sh').classList.add('on');
-  $('#cl').onclick=cerrar;
+function hoja(id){S.prev=S.view==='app'?S.prev:S.view;S.appId=id;S.pings=S.pings||{};S.pings[id]=S.pings[id]||[];S.view='app';scrollTo(0,0);render();vivo()}
+let VT=null;
+async function vivo(){clearTimeout(VT);if(S.view!=='app')return;const a=S.apps.find(x=>x.id===S.appId);if(!a)return;
+  const r=await ping(a.url);if(S.view!=='app'||S.appId!==a.id)return;
+  r.t=new Date();S.live[a.id]={online:r.online,ms:r.ms};const P=S.pings[a.id];P.push(r);if(P.length>24)P.shift();
+  pintarVivo(a);VT=setTimeout(vivo,4000)}
+const GRUPOS=[['Buscador',['titulo','descripcion','encabezado','indexable']],['Celular',['celular','icono','https']],['Compartir',['compartir']],['Negocio local',['negocio_local','idioma']]];
+function grupoPct(c,ks){const v=ks.filter(k=>c.checks?.[k]);if(!v.length)return null;return Math.round(v.filter(k=>c.checks[k][0]).length/v.length*100)}
+function bigRing(v,lab){const r=40,C=2*Math.PI*r,p=(v??0)/100,col=v==null?'#333':v>=80?'#8B5CF6':v>=50?'#FBBF24':'#F87171';
+  return `<div class="br"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" stroke="#221d33" stroke-width="9" fill="none"/><circle cx="50" cy="50" r="${r}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${v??'–'}</text></svg><span>${lab}</span></div>`}
+function chart(P){const W=600,H=200,pts=P.filter(x=>x.online&&x.ms);if(pts.length<2)return `<div class="wait"><span class="spin"></span> Midiendo en vivo…</div>`;
+  const mx=Math.max(...pts.map(x=>x.ms))*1.25,mn=0,n=pts.length,X=i=>20+i*(W-40)/(Math.max(n-1,1)),Y=v=>H-20-(v-mn)/(mx-mn)*(H-40);
+  const d=pts.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x.ms).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ch"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".45"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient></defs>
+  ${[.25,.5,.75].map(f=>`<line x1="20" x2="${W-20}" y1="${20+f*(H-40)}" y2="${20+f*(H-40)}" stroke="#ffffff" stroke-opacity=".06"/>`).join('')}
+  <path d="${d} L${X(n-1)} ${H-20} L20 ${H-20}Z" fill="url(#ag)"/><path d="${d}" fill="none" stroke="#B9A3FF" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  ${pts.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.ms)}" r="${i===n-1?6:3.5}" fill="${i===n-1?'#fff':'#B9A3FF'}"/>`).join('')}</svg>`}
+function hora(t){return new Date(t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+function pintarVivo(a){const P=S.pings[a.id]||[],ok=P.filter(x=>x.online),c=S.chq[a.id]||{};
+  const H=(S.hist[a.id]||[]),disp=Math.round((H.filter(x=>x.online).length+ok.length)/Math.max(H.length+P.length,1)*100);
+  const avg=ok.length?Math.round(ok.reduce((s,x)=>s+x.ms,0)/ok.length):null;
+  const set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
+  const on=P.length?P[P.length-1].online:S.live[a.id]?.online;
+  set('k-disp',`<b>${disp}%</b><small class="${on===false?'r':'g'}">● ${on===false?'Caída ahora':'En línea ahora mismo'}</small>`);
+  set('k-ms',`<b>${avg?(avg/1000).toFixed(1)+' s':'…'}</b><small class="${avg&&avg>2500?'r':'g'}">● ${avg?(avg<1200?'Rápida':avg<2500?'Normal':'Lenta')+' · '+ok.length+' mediciones':'midiendo'}</small>`);
+  set('st-pill',on===false?'<span class="dot bad"></span>App caída':'<span class="dot ok"></span>Operando normal');
+  set('chart',chart(P));
+  const log=[...H.slice(0,6).reverse().map(x=>`<div><span class="tm">${new Date(x.fecha).toLocaleDateString('es-MX',{day:'2-digit',month:'short'})}</span> <span class="${x.online?'c2':'c5'}">${x.codigo||(x.online?200:'ERR')}</span> revisión diaria · Google ${x.seo??'–'}/100${x.ms?' · '+x.ms+' ms':''}</div>`),
+    ...P.slice(-8).map(x=>`<div><span class="tm">${hora(x.t)}</span> ${x.online?`<span class="c2">OK</span> responde · ${x.ms} ms`:'<span class="c5">ERR</span> no responde'}</div>`)];
+  set('log',log.join('')+'<span class="cur"></span>');
+  const lg=document.getElementById('log');if(lg)lg.scrollTop=lg.scrollHeight}
+function vApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a){S.view='apps';return vApps()}
+  const c=S.chq[a.id]||{},ER=erroresDe(a,true),pend=ER.filter(x=>!x.r),ch=Object.entries(c.checks||{});
+  const grupo=a.tipo==='Cliente'||a.tipo==='Barbería'?'Clientes':'Personales';
+  return `<div class="wrap wide fade">
+  <div class="dtop"><div><div class="crumb"><a data-back>‹ ${S.prev==='inicio'?'Inicio':'Apps'}</a> / ${grupo} / ${esc(a.nombre)}</div><h1 class="dh"><span class="ico sm">${a.icono}</span>Monitoreo en vivo</h1></div>
+   <div class="dact"><span class="pl big" id="st-pill"><span class="spin" style="width:9px;height:9px"></span> revisando</span><a class="pl big pv" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir app ↗</a><button class="xbtn" data-back aria-label="Cerrar">✕</button></div></div>
+  <div class="chips">${S.apps.map(x=>`<span class="chip ${x.id===a.id?'on':''}" data-sw="${x.id}"><span class="dot ${S.live[x.id]?.online===false?'bad':'ok'}"></span>${esc(x.nombre)}</span>`).join('')}</div>
+  <div class="kpis k4">
+   <div class="kpi"><small class="lb">Disponibilidad</small><div id="k-disp"><b>…</b></div></div>
+   <div class="kpi"><small class="lb">Por revisar</small><b>${pend.length}</b><small class="${pend.length?'w':'g'}">● ${pend.length?'errores pendientes':'todo revisado'}</small></div>
+   <div class="kpi"><small class="lb">Tiempo de respuesta</small><div id="k-ms"><b>…</b></div></div>
+   <div class="kpi"><small class="lb">Calificación Google</small><b>${c.seo??'–'}<span style="font-size:.5em;color:var(--t3)">/100</span></b><small class="${/^Aparece/.test(c.google||'')?'g':c.google==='Privada'?'p':'w'}">● ${esc(c.google||'Sin revisar')}</small></div>
+  </div>
+  <div class="dg">
+   <div class="card dc span2"><div class="dch"><b>Respuesta en vivo</b><span>cada 4 s</span></div><div id="chart"><div class="wait"><span class="spin"></span> Midiendo en vivo…</div></div></div>
+   <div class="card dc"><div class="dch"><b>Google</b><span>${a.publica?'Pública':'Privada'}</span></div>
+     <div class="rings">${GRUPOS.map(([n,ks])=>bigRing(grupoPct(c,ks),n)).join('')}</div>
+     <div class="gs"><div class="u">${esc(a.url.replace('https://','').replace(/\/$/,''))}</div><div class="t">${esc(c.checks?.titulo?.[1]||a.nombre)}</div><div class="d">${esc(c.checks?.descripcion?.[0]?c.checks.descripcion[1]:'(Google inventa el texto porque falta la descripción)')}</div></div>
+     <p class="note" style="font-size:13.5px;margin:10px 2px 0">${esc(c.google_nota||'')}</p></div>
+   <div class="card dc"><div class="dch"><b>Registro</b><span>en tiempo real</span></div><div class="log" id="log"></div></div>
+   <div class="card dc"><div class="dch"><b>Qué revisar</b><span>${pend.length?pend.length+' pendientes':'todo revisado ✓'}</span></div>
+     ${ER.length?ER.map(x=>`<div class="chk ${x.r?'y rv':'n'}"><i>${x.r?'✓':'!'}</i><div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between"><div>${esc(x.n)}<small>${esc(x.t)}</small></div><button class="mini ${x.r?'on':''}" data-rv="${x.k}" data-n="${esc(x.n)}">${x.r?'Revisado':'Ya lo revisé'}</button></div></div>`).join(''):'<p class="note">🎉 Sin errores.</p>'}
+     ${pend.length>1?`<button class="btn g" id="rvall">✓ Ya revisé todo</button>`:''}
+     ${pend.length?`<button class="btn" id="cp">📋 Copiar errores para Claude</button>`:''}</div>
+   <div class="card dc span2"><div class="dch"><b>Lo que ya tiene</b><span>${ch.filter(([k,v])=>v[0]).length} de ${ch.length}</span></div><div class="have">${ch.filter(([k,v])=>v[0]).map(([k,v])=>`<div class="chk y"><i>✓</i><div>${CHK_TXT[k]?.[0]||k}<small>${esc(k==='titulo'||k==='descripcion'?v[1]:CHK_TXT[k]?.[1]||'')}</small></div></div>`).join('')}</div></div>
+  </div></div>`}
+function bindApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a)return;
+  A.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{if(e.dataset.sw!==a.id)hoja(e.dataset.sw)});
+  const on=A.querySelector('.chip.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+  A.querySelectorAll('[data-back]').forEach(e=>e.onclick=()=>{clearTimeout(VT);go(S.prev||'apps')});
+  A.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const k=b.dataset.rv;
+    if(revisado(a,k)) preguntar('¿Lo marcamos otra vez como pendiente?',b.dataset.n,'Sí, pendiente','Dejarlo revisado',()=>{marcarRev(a,[k],false);render();pintarVivo(a)});
+    else preguntar('¿Ya quedó revisado?',b.dataset.n+' · '+a.nombre,'Sí, ya quedó ✓','Todavía no',()=>{marcarRev(a,[k]);render();pintarVivo(a)})});
+  const pend=erroresDe(a);
+  if($('#rvall')) $('#rvall').onclick=()=>preguntar('¿Ya quedó revisado todo?',`${pend.length} pendientes de ${a.nombre}`,'Sí, todo ✓','Todavía no',()=>{marcarRev(a,pend.map(x=>x.k));render();pintarVivo(a)});
   if($('#cp')) $('#cp').onclick=()=>copiar($('#cp'),promptPara([a]));
-}
-function cerrar(){$('#sh').classList.remove('on')}
+  pintarVivo(a)}
+function cerrar(){$('#sh').classList.remove('on');document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){cerrar();if(S.view==='app')go(S.prev||'apps');$('#cf').classList.remove('on')}});
+function preguntar(t,sub,si,no,ok){$('#cfb').innerHTML=`<h3>${esc(t)}</h3><p>${esc(sub)}</p><button class="btn" id="cfy">${esc(si)}</button><button class="btn g" id="cfn">${esc(no)}</button>`;$('#cf').classList.add('on');$('#cfy').onclick=()=>{$('#cf').classList.remove('on');ok()};$('#cfn').onclick=()=>$('#cf').classList.remove('on')}
 $('#sh').onclick=e=>{if(e.target.id==='sh')cerrar()};
 
 function nuevaApp(){
@@ -374,12 +481,15 @@ function nuevaApp(){
 }
 
 function render(){
-  A.innerHTML=S.view==='inicio'?vInicio():S.view==='apps'?vApps():vEquipo();
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
+  A.innerHTML=S.view==='inicio'?vInicio():S.view==='apps'?vApps():S.view==='app'?vApp():vEquipo();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.view==='app'?(S.prev||'apps'):S.view)));
+  if(S.view==='app') bindApp();
   A.querySelectorAll('[data-app]').forEach(e=>e.onclick=()=>hoja(e.dataset.app));
   A.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go));
   A.querySelectorAll('[data-area]').forEach(e=>e.onclick=()=>{S.area=e.dataset.area;render()});
-  A.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{S.done[e.dataset.t]=!S.done[e.dataset.t];localStorage.setItem('pdone',JSON.stringify(S.done));render()});
+  A.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{const k=e.dataset.t,set=v=>{if(v)S.done[k]=1;else delete S.done[k];localStorage.setItem('pdone',JSON.stringify(S.done));render()};
+    if(S.done[k]) preguntar('¿La regresamos a pendientes?',e.dataset.tt,'Sí, regresarla','Dejarla hecha',()=>set(false));
+    else preguntar('¿Ya quedó hecha?',e.dataset.tt,'Sí, ya quedó ✓','Todavía no',()=>set(true))});
   if($('#out')) $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
   if($('#rev')) $('#rev').onclick=async()=>{$('#rev').innerHTML='<span class="spin"></span> Revisando';S.live={};render();await revisarVivo(true)};
   if($('#nueva')) $('#nueva').onclick=nuevaApp;
@@ -387,7 +497,7 @@ function render(){
 }
 function W(){return innerWidth>=768}
 let _w=W();addEventListener('resize',()=>{if(W()!==_w){_w=W();if(S.apps.length)render()}});
-function go(v){S.view=v;scrollTo(0,0);render()}
+function go(v){if(v!=='app')clearTimeout(VT);S.view=v;scrollTo(0,0);render()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 start();
 </script>
