@@ -325,7 +325,7 @@ code{display:block;margin-top:4px;font:13.5px ui-monospace,Menlo,monospace;color
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796848053';
+const APP_V='1796848244';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -489,7 +489,7 @@ function vis(app,dias){const desde=hoyStr(dias-1),r={visita:0,personas:0,whatsap
 function barras(app,dias=14){const r=vis(app,dias),ds=[];for(let i=dias-1;i>=0;i--)ds.push(hoyStr(i));const mx=Math.max(1,...ds.map(d=>r.porDia[d]||0));
   return `<div class="vb">${ds.map(d=>{const v=r.porDia[d]||0;return `<div class="vbc" title="${d}: ${v}"><i style="height:${Math.max(3,v/mx*100)}%"></i><small>${+d.slice(8)}</small></div>`}).join('')}</div>`}
 function vVisitasApp(a){const r7=vis(a.id,7),r30=vis(a.id,30),tot=r30.celular+r30.tablet+r30.computadora;
-  if(!r30.visita) return `<div class="card dc span2"><div class="dch"><b>Visitas</b><span>contador activado</span></div><p class="note">Todavía no hay visitas registradas${['solemp','finanzas','elite'].includes(a.id)?'. Esta app no lleva el contador (es privada o ya usa su propia medición).':'. En cuanto alguien abra la app, aquí aparece: visitas, personas, clics a WhatsApp y desde qué aparato.'}</p></div>`;
+  if(!r30.visita) return `<div class="card dc span2"><div class="dch"><b>Visitas</b><span>contador activado</span></div><p class="note">Todavía no hay visitas registradas${'. En cuanto alguien abra la app, aquí aparece: visitas, personas, clics a WhatsApp y desde qué aparato.'}</p></div>`;
   const pc=k=>tot?Math.round(r30[k]/tot*100):0;
   return `<div class="card dc span2"><div class="dch"><b>Visitas</b><span>datos reales · contador Supernova</span></div>
    <div class="tls">${tile('👀',r7.visita,'Visitas','últimos 7 días')}${tile('🧑',r7.personas,'Personas','7 días')}${tile('💬',r7.whatsapp,'Clics a WhatsApp','7 días',r7.whatsapp?'':'w')}${tile('📸',r7.instagram,'Clics a Instagram','7 días')}${tile('📞',r7.llamada,'Llamadas','7 días')}${tile('📍',r7.mapa,'Cómo llegar','7 días')}</div>
