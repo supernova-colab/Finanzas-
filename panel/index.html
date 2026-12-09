@@ -118,7 +118,7 @@ nav button.on{background:var(--m);color:#fff}nav button.on i{filter:none;opacity
  .apps.grid{grid-template-columns:repeat(2,1fr)}
  .app{padding:18px}
  .eqg{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
- .ar .bub{width:72px;height:72px;font-size:30px;border-radius:24px}.ar span{font-size:14px}.center b{font-size:26px}
+ .ar .bub{width:64px;height:64px;font-size:27px;border-radius:22px}.ar span{font-size:14px}.center b{font-size:26px}
  .eqg .orb{max-width:520px}
  .sh{align-items:center;justify-content:center}
  .sb{max-width:640px;border-radius:30px;max-height:86vh;padding:20px 28px 28px}
@@ -287,6 +287,10 @@ code{display:block;margin-top:4px;font:13.5px ui-monospace,Menlo,monospace;color
 .tl span{font-size:12.5px;color:var(--t2)}
 .tl small{font-size:11.5px;color:var(--t3);margin-top:2px}
 .tl.w{border-color:rgba(251,191,36,.35)}.tl.w small{color:#fcd77a}
+.mem .row span:first-child{line-height:1.45}
+@media (min-width:768px){.eqg{align-items:start}.eqg>div:first-child{position:sticky;top:30px}}
+@media (min-width:768px) and (max-width:1050px){.eqg{grid-template-columns:1fr}.eqg>div:first-child{position:static}.eqg .orb{max-width:560px}}
+.ar span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -308,7 +312,7 @@ code{display:block;margin-top:4px;font:13.5px ui-monospace,Menlo,monospace;color
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796762354';
+const APP_V='1796846716';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -325,6 +329,7 @@ const AREAS=[
  {id:'pub',n:'Publicar',i:'📅',ag:[['programador','Programador','Agenda en Metricool'],['mesa-de-aprobacion','Aprobación','Todo pasa por ti antes de salir']]},
  {id:'com',n:'Comunidad',i:'💬',ag:[['respuesta-comentarios','Respuestas','Borradores para comentarios'],['creador-faq','Preguntas frecuentes','Arma respuestas que se repiten']]},
  {id:'ven',n:'Ventas',i:'💰',ag:[['prospector','Prospector','Encuentra negocios que necesitan app'],['mensajes-venta','Mensajes de venta','DMs que abren la puerta'],['seguimiento-alumnos','Alumnos','Solicitudes y avance de la academia']]},
+ {id:'col',n:'Colmena',i:'🐝',ag:[['colmena','Reina de apps','Reparte, revisa y entrega cada app'],['arquitecto-apps','Arquitecto','Planea pantallas y datos'],['disenador-ui','Diseñador UI','Estilo fino, celular e iPad'],['programador-apps','Programador','Escribe el código'],['seo-apps','SEO','Google, Maps y WhatsApp'],['guardian-seguridad','Guardián','Datos y permisos seguros'],['probador','Probador','Capturas iPhone/iPad y errores'],['publicador-apps','Publicador','GitHub Pages y el panel'],['memoria-colmena','Memoria','Lo que la colmena ya aprendió']]},
  {id:'cic',n:'El ciclo',i:'🔄',ag:[['buenos-dias','Buenos días','Tu resumen cada mañana'],['plan-semanal','Plan semanal','Arma la semana'],['informe-semanal','Informe','Qué funcionó y qué no'],['equipo','Coordinador','Reparte el trabajo']]}
 ];
 const CHK_TXT={titulo:['Título en Google','Lo que sale en grande en el buscador'],descripcion:['Descripción para Google','El texto gris debajo del título'],celular:['Hecha para celular','Se ajusta a la pantalla'],idioma:['Idioma','Google sabe que es en español'],encabezado:['Título principal','Un H1 que diga qué es'],compartir:['Vista al compartir','Imagen y título al mandarla por WhatsApp'],icono:['Ícono','Se ve en la pestaña y al guardarla'],negocio_local:['Datos de negocio','Dirección, horario y teléfono para Google Maps'],indexable:['Google puede leerla','No está bloqueada'],https:['Conexión segura','Candado en el navegador']};
@@ -351,13 +356,14 @@ function login(msg=''){
     if(error){$('#er').textContent='Correo o contraseña incorrectos.';$('#go').textContent='Entrar'}else start()};
 }
 async function cargar(){
-  const [a,c,r,sol,ins,ped]=await Promise.all([
+  const [a,c,r,sol,ins,ped,mem]=await Promise.all([
     sb.from('apps').select('*').order('orden'),
     sb.from('app_chequeos').select('*').order('fecha',{ascending:false}).limit(600),
     sb.from('equipo_reporte').select('*').order('fecha',{ascending:false}).limit(1),
     sb.from('solicitudes').select('estado,creado'),
     sb.from('inscripciones').select('user_id,activo'),
-    sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20)
+    sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20),
+    sb.from('colmena_memoria').select('*').order('creado',{ascending:false}).limit(30)
   ]);
   const todas=a.data||[];
   // 2 en 1: Coach Marín junta la página y la app Método Marín
@@ -370,7 +376,7 @@ async function cargar(){
   (c.data||[]).forEach(x=>{ if(!S.chq[x.app_id]||(S.chq[x.app_id].seo==null&&x.seo!=null)) S.chq[x.app_id]=S.chq[x.app_id]||x; (S.hist[x.app_id]=S.hist[x.app_id]||[]).push(x)});
   // último chequeo completo (con seo) por app
   for(const id in S.hist){const full=S.hist[id].find(x=>x.seo!=null); S.chq[id]={...S.hist[id][0],...(full?{seo:full.seo,checks:full.checks,kb:full.kb,google:full.google,google_nota:full.google_nota}:{})}}
-  S.rep=r.data?.[0]||null; S.ped=ped?.data||[];
+  S.rep=r.data?.[0]||null; S.ped=ped?.data||[]; S.mem=mem?.data||[];
   const s=sol.data||[]; S.aca={pend:s.filter(x=>x.estado==='pendiente'||x.estado==='pagado'||x.estado==='aviso').length,alumnos:new Set((ins.data||[]).filter(x=>x.activo).map(x=>x.user_id)).size};
 }
 async function ping(u){const t=performance.now();const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
@@ -518,7 +524,7 @@ function vApps(){
 
 function vEquipo(){
   const R=S.rep?.datos||{}, act=R.agentes||{};
-  const n=AREAS.length, pos=AREAS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/n;return [50+36*Math.cos(ang),50+36*Math.sin(ang)]});
+  const n=AREAS.length, pos=AREAS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/n;return [50+38*Math.cos(ang),50+38*Math.sin(ang)]});
   const sel=S.area||AREAS[0].id, area=AREAS.find(a=>a.id===sel);
   const total=AREAS.reduce((s,a)=>s+a.ag.length,0), hoy=Object.keys(act).length;
   return `<div class="wrap fade"><div class="top"><div class="brand">${LOGO}SUPERNOVA</div><span class="pl"><span class="dot ok"></span>${hoy} trabajaron hoy</span></div>
@@ -535,7 +541,8 @@ function vEquipo(){
   </div><div>
   <div class="sec"><h2>${area.i} ${area.n}</h2><span>${area.ag.length} agentes</span></div>
   <div class="ag">${area.ag.map(g=>`<div class="agt ${act[g[0]]?'act':''}"><div class="a">${area.i}</div><div><b>${g[1]}</b><p>${esc(act[g[0]]||g[2])}</p></div></div>`).join('')}</div>
-  <div class="card note" style="margin-top:22px">Para ponerlos a trabajar, dile a Claude: <b>“equipo, armen la semana”</b> o <b>“buenos días”</b>. Lo que hagan aparece aquí.</div>
+  ${(S.mem||[]).length?`<div class="sec"><h2>🧠 Memoria de la colmena</h2><span>${S.mem.length} cosas aprendidas</span></div><div class="card mem">${S.mem.slice(0,8).map(m=>`<div class="row"><span>${({leccion:'💡',decision:'📌',error:'🩹',preferencia:'❤️',tarea:'🗂️'})[m.tipo]||'•'} ${esc(m.texto)}${m.app_id?`<br><small style="color:var(--t3)">${esc((S.apps.find(a=>a.id===m.app_id)||{}).nombre||m.app_id)}</small>`:''}</span><span>${esc(m.agente||'')}</span></div>`).join('')}</div>`:''}
+  <div class="card note" style="margin-top:22px">Para ponerlos a trabajar, dile a Claude: <b>“equipo, armen la semana”</b>, <b>“buenos días”</b> o, para apps, <b>“colmena, …”</b> y <b>“revisa el panel”</b>. Lo que hagan aparece aquí.</div>
   </div></div></div>`}
 
 function hoja(id){S.prev=S.view==='app'?S.prev:S.view;S.appId=id;S.pings=S.pings||{};S.pings[id]=S.pings[id]||[];S.view='app';scrollTo(0,0);render();vivo()}
