@@ -281,6 +281,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 .tipd{display:flex;gap:14px;align-items:center;margin:0 0 22px;padding:16px 18px;border-radius:22px;background:linear-gradient(120deg,#22163f,#0f0b1c);border:1px solid rgba(185,163,255,.45);box-shadow:0 0 30px rgba(139,92,246,.2)}
 .tipd .te{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:#2a1d4d;animation:gbob 2.6s ease-in-out infinite}
 </style>
+<script src="https://supernova-colab.github.io/Finanzas-/sn/stats.js" data-app="academia" defer></script>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Cargando Supernova Academia"><div class="orb"><span class="ring"></span><img src="icon-192.png" alt=""></div><div class="nm">SUPERNOVA <b>ACADEMIA</b></div><div class="tg">Aprende. Aplica. Llévate la herramienta.</div><div class="pb"><i></i></div></div>
@@ -295,13 +296,13 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:13px;text-align:center}
 
 <script>
 /* auto-actualizar: si hay versión nueva publicada, recarga sola */
-const APP_V='1796706441';
+const APP_V='1796847667';
 (async()=>{try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); const v=(await r.text()).trim();
   if(v && v!==APP_V && sessionStorage.getItem('upd')!==v){ sessionStorage.setItem('upd',v); location.replace(location.pathname+'?v='+v+location.hash); }
 }catch(e){}})();
 </script>
-<script src="datos.js?v=1796706441"></script>
+<script src="datos.js?v=1796847667"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
