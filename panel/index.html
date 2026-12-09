@@ -304,6 +304,29 @@ code{display:block;margin-top:4px;font:13.5px ui-monospace,Menlo,monospace;color
 .okt{color:#86efac}.wat{color:#fcd77a;font-weight:700}
 .frm label{display:block;color:var(--t3);font-size:12.5px;margin:12px 0 -4px 4px}
 .frm textarea{width:100%;background:var(--c1);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:13px 14px;font:15px Inter,sans-serif;margin-top:10px}
+
+.g3{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:768px){.g3{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:768px) and (max-width:1050px){.g3{grid-template-columns:1fr 1fr}.g3 .g3c:last-child{grid-column:1/-1}}
+.g3c{padding:18px 18px 14px;display:flex;flex-direction:column}
+.g3h{display:flex;justify-content:space-between;align-items:baseline}.g3h span{font-weight:700;font-size:15px}.g3h b{font-size:24px;letter-spacing:-.02em}
+.g3e{color:var(--t3);font-size:12.5px;line-height:1.4;margin:4px 0 8px}
+.g3s{width:100%;height:auto;display:block;margin-top:auto}
+.g3v{height:150px;display:grid;place-items:center;text-align:center;color:var(--t3);font-size:13px;padding:0 10px}
+.g3m{margin:8px 0 0;font-size:13.5px;color:var(--t2);min-height:19px}
+.g3w{grid-column:1/-1}
+
+.vbtn{background:var(--c2);border:1px solid var(--bd);color:var(--t2);cursor:pointer;font-family:inherit}
+.idea{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--bd)}.idea:first-of-type{border-top:0}
+.idea i{font-style:normal;font-size:20px}.idea b{font-size:14.5px}.idea small{display:block;color:var(--t3);font-size:12.5px;line-height:1.4;margin-top:2px}
+.rep{background:linear-gradient(160deg,#1c110a,#0c0604);border:1px solid var(--bd);border-radius:24px;padding:20px;margin-bottom:12px}
+.rh{display:flex;gap:12px;align-items:center;margin-bottom:16px}.rh>span{font-size:30px}.rh b{font-size:18px;display:block}.rh small{color:var(--t3)}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.rg div{background:rgba(255,255,255,.03);border:1px solid var(--bd);border-radius:16px;padding:12px}.rg b{font-size:26px;display:block;color:var(--ol)}.rg small{color:var(--t2);font-size:12.5px}
+.rf{text-align:center;color:var(--t3);font-size:12px;margin:12px 0 0}
+.kpis.k4{grid-template-columns:repeat(2,1fr)}@media(min-width:768px){.kpis.k4{grid-template-columns:repeat(4,1fr)}}
+.kan{display:grid;gap:14px}@media(min-width:768px){.kan{grid-template-columns:repeat(2,1fr)}}@media(min-width:1100px){.kan{grid-template-columns:repeat(4,1fr)}}
+.kcol .sec{margin:22px 0 10px}.pro{padding:16px;margin-bottom:10px}.pro b{font-size:15px;display:block}.pro small{color:var(--t3);font-size:12.5px}.pro p{margin:8px 0 0;font-size:13.5px;color:var(--t2);line-height:1.4}
+textarea#pq2{width:100%;background:var(--c1);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:13px 14px;font:15px Inter,sans-serif}
 </style>
 </head>
 <body>
@@ -320,12 +343,13 @@ code{display:block;margin-top:4px;font:13.5px ui-monospace,Menlo,monospace;color
 <nav id="nav" class="hide">
   <button data-v="inicio" class="on"><i>🏠</i>Inicio</button>
   <button data-v="apps"><i>📱</i>Apps</button>
+  <button data-v="ventas"><i>💼</i>Ventas</button>
   <button data-v="links"><i>🔗</i>Links</button>
   <button data-v="equipo"><i>🤖</i>Equipo</button>
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const APP_V='1796848244';
+const APP_V='1796848440';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -369,7 +393,7 @@ function login(msg=''){
     if(error){$('#er').textContent='Correo o contraseña incorrectos.';$('#go').textContent='Entrar'}else start()};
 }
 async function cargar(){
-  const [a,c,r,sol,ins,ped,mem,st,cl]=await Promise.all([
+  const [a,c,r,sol,ins,ped,mem,st,cl,hh,pr]=await Promise.all([
     sb.from('apps').select('*').order('orden'),
     sb.from('app_chequeos').select('*').order('fecha',{ascending:false}).limit(600),
     sb.from('equipo_reporte').select('*').order('fecha',{ascending:false}).limit(1),
@@ -378,7 +402,9 @@ async function cargar(){
     sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20),
     sb.from('colmena_memoria').select('*').order('creado',{ascending:false}).limit(30),
     sb.rpc('stats_apps',{p_dias:30}),
-    sb.from('clientes').select('*')
+    sb.from('clientes').select('*'),
+    sb.from('app_chequeos').select('app_id,fecha,online,ms').gte('fecha',new Date(Date.now()-30*864e5).toISOString()).order('fecha',{ascending:false}).limit(5000),
+    sb.from('prospectos').select('*').order('actualizado',{ascending:false})
   ]);
   const todas=a.data||[];
   // 2 en 1: Coach Marín junta la página y la app Método Marín
@@ -391,7 +417,7 @@ async function cargar(){
   (c.data||[]).forEach(x=>{ if(!S.chq[x.app_id]||(S.chq[x.app_id].seo==null&&x.seo!=null)) S.chq[x.app_id]=S.chq[x.app_id]||x; (S.hist[x.app_id]=S.hist[x.app_id]||[]).push(x)});
   // último chequeo completo (con seo) por app
   for(const id in S.hist){const full=S.hist[id].find(x=>x.seo!=null); S.chq[id]={...S.hist[id][0],...(full?{seo:full.seo,checks:full.checks,kb:full.kb,google:full.google,google_nota:full.google_nota}:{})}}
-  S.rep=r.data?.[0]||null; S.ped=ped?.data||[]; S.mem=mem?.data||[]; S.st=st?.data||[]; S.cli={};(cl?.data||[]).forEach(x=>S.cli[x.app_id]=x);
+  S.rep=r.data?.[0]||null; S.ped=ped?.data||[]; S.mem=mem?.data||[]; S.st=st?.data||[]; S.hh=hh?.data||[]; S.pros=pr?.data||[]; S.cli={};(cl?.data||[]).forEach(x=>S.cli[x.app_id]=x);
   const s=sol.data||[]; S.aca={pend:s.filter(x=>x.estado==='pendiente'||x.estado==='pagado'||x.estado==='aviso').length,alumnos:new Set((ins.data||[]).filter(x=>x.activo).map(x=>x.user_id)).size};
 }
 async function ping(u){const t=performance.now();const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
@@ -509,7 +535,7 @@ function vFicha(a){const c=S.cli[a.id];const pp=proxPago(c);
    <div class="row"><span>Mensualidad</span><span>${mxn(c.mensualidad)}${c.dia_pago?` · día ${c.dia_pago}`:''}</span></div>
    ${pp?`<div class="row"><span>Próximo pago</span><span class="${pp.pagado?'okt':pp.dias<=3?'wat':''}">${pp.pagado?'✓ pagado':pp.dias===0?'hoy':'en '+pp.dias+' días'}</span></div>`:''}
    ${c.incluye?`<p class="note" style="font-size:13.5px;margin:12px 0 0"><b>Incluye:</b> ${esc(c.incluye)}</p>`:''}${c.notas?`<p class="note" style="font-size:13.5px;margin:8px 0 0"><b>Notas:</b> ${esc(c.notas)}</p>`:''}
-   ${c.dia_pago?`<button class="btn g" id="pago" style="margin-top:14px">✓ Ya me pagó este mes</button>`:''}`
+   ${c.dia_pago?`<button class="btn g" id="pago" style="margin-top:14px">✓ Ya me pagó este mes</button><a class="btn g" href="${waCobro(a)}" target="_blank" style="margin-top:8px">📲 Mandar recordatorio de pago</a>`:''}`
    :'<p class="note">Aún no hay ficha. Llénala para tener a la mano quién es el cliente, qué incluye su app y cuándo paga.</p>'}</div>`}
 function editarFicha(a){const c=S.cli[a.id]||{};const f=(id,ph,v,t='text')=>`<input id="${id}" type="${t}" placeholder="${ph}" value="${esc(v??'')}">`;
   $('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px">Ficha · <em>${esc(a.nombre)}</em></h1><div class="lg frm" style="margin:0;padding:0;max-width:none;text-align:left">
@@ -524,7 +550,7 @@ function editarFicha(a){const c=S.cli[a.id]||{};const f=(id,ph,v,t='text')=>`<in
 function vPagos(){const L=S.apps.map(a=>[a,S.cli[a.id],proxPago(S.cli[a.id])]).filter(x=>x[2]&&!x[2].pagado&&x[2].dias<=10).sort((x,y)=>x[2].dias-y[2].dias);
   const conF=Object.keys(S.cli).length;
   return `<div class="sec"><h2>Cobros de mensualidad</h2><span>${conF?`${conF} clientes con ficha`:'sin fichas aún'}</span></div><div class="card">
-   ${L.length?L.map(([a,c,p])=>`<div class="row" data-app="${a.id}" style="cursor:pointer"><span>${a.icono} <b>${esc(c.cliente||a.nombre)}</b><br><small style="color:var(--t3)">${mxn(c.mensualidad)}</small></span><span class="${p.dias<=3?'wat':''}">${p.dias===0?'hoy':'en '+p.dias+' días'} ›</span></div>`).join('')
+   ${L.length?L.map(([a,c,p])=>`<div class="row" data-app="${a.id}" style="cursor:pointer"><span>${a.icono} <b>${esc(c.cliente||a.nombre)}</b><br><small style="color:var(--t3)">${mxn(c.mensualidad)}</small></span><span><span class="${p.dias<=3?'wat':''}">${p.dias===0?'hoy':'en '+p.dias+' días'}</span> <a class="ib or" style="margin-left:8px;font-size:12px;padding:6px 10px" href="${waCobro(a)}" target="_blank" onclick="event.stopPropagation()">📲 Recordar</a></span></div>`).join('')
    :`<p class="note" style="margin:0">${conF?'✓ Nadie tiene pago en los próximos 10 días.':'Llena la ficha de cada cliente (entra a su app → Ficha del cliente) y aquí te aviso cuándo toca cobrar.'}</p>`}</div>`}
 /* ===== versiones (deshacer) ===== */
 const REPO={supernova:['supernova-colab.github.io','index.html'],academia:['Finanzas-','academia'],finanzas:['Finanzas-','index.html'],elite:['Finanzas-','dober'],bcstyle:['bcstyle','index.html'],coachmarin:['supernova-colab.github.io','coachmarin'],castizo:['supernova-colab.github.io','castizo'],solemp:['sol-emp','app.js'],motogo:['motogo-teocelo','']};
@@ -538,6 +564,95 @@ function pintarVer(a){const el=document.getElementById('ver');if(!el)return;cons
   el.innerHTML=L.map((v,i)=>`<div class="row"><span>${esc(v.msg)}<br><small style="color:var(--t3)">${hace(v.f)} · ${v.sha}</small></span><span>${i===0?'<span class="pl y">Actual</span>':`<button class="ib" data-undo="${v.sha}" data-m="${esc(v.msg)}">Regresar aquí</button>`}</span></div>`).join('');
   el.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>preguntar('¿Regresar la app a esta versión?',b.dataset.m,'Sí, pedírselo a Claude','Cancelar',()=>{
     mandar(b,'Regresar '+a.nombre+' a la versión '+b.dataset.undo,`Claude (colmena, agente deshacer): regresa la app ${a.nombre} (${a.url}, repo supernova-colab/${REPO[a.id][0]}${REPO[a.id][1]?', ruta '+REPO[a.id][1]:''}) a como estaba en el commit ${b.dataset.undo} ("${b.dataset.m}"). Hazlo con un commit nuevo que revierta los cambios posteriores solo de esa app (no borres historial), sube la versión y confírmame con captura.`,a.id)}))}
+
+/* ===== 3 gráficas ===== */
+function diaMx(f){return new Date(f).toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})}
+function dias(n){const d=[];for(let i=n-1;i>=0;i--)d.push(hoyStr(i));return d}
+function serieVel(app,n=14){const D=dias(n),acc={};(S.hh||[]).filter(x=>(!app||x.app_id===app)&&x.online&&x.ms).forEach(x=>{const d=diaMx(x.fecha);(acc[d]=acc[d]||[]).push(x.ms)});
+  if(app&&S.pings?.[app]){S.pings[app].filter(x=>x.online&&x.ms).forEach(x=>{const d=hoyStr();(acc[d]=acc[d]||[]).push(x.ms)})}
+  return D.map(d=>acc[d]?Math.round(acc[d].reduce((a,b)=>a+b,0)/acc[d].length):null)}
+function serieUp(app,n=14){const D=dias(n),acc={};(S.hh||[]).filter(x=>!app||x.app_id===app).forEach(x=>{const d=diaMx(x.fecha);acc[d]=acc[d]||[0,0];acc[d][1]++;if(x.online)acc[d][0]++});
+  return D.map(d=>acc[d]?Math.round(acc[d][0]/acc[d][1]*100):null)}
+function serieVis(app,n=14){const r=vis(app,n),D=dias(n),per={};(S.st||[]).filter(x=>(!app||x.app_id===app)&&x.tipo==='visita').forEach(x=>per[x.dia]=(per[x.dia]||0)+(+x.sesiones));
+  return [D.map(d=>r.porDia[d]||0),D.map(d=>per[d]||0)]}
+function ejeX(D,X,H){const ix=[0,Math.floor((D.length-1)/2),D.length-1];return ix.map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="${i===0?'start':i===D.length-1?'end':'middle'}" font-size="11" fill="#9c8b80">${new Date(D[i]+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})}</text>`).join('')}
+function gLinea(vals,{fmt,top,zonas,col='#FF6A1A',area=true,vals2,col2}){const W=340,H=170,L=42,R=10,T=12,B=26,D=dias(vals.length),n=vals.length;
+  const mxv=Math.max(0,...vals.filter(v=>v!=null),...(vals2||[]).filter(v=>v!=null));const tp=top||Math.max(1,Math.ceil(mxv*1.2));
+  const X=i=>L+i*(W-L-R)/(n-1),Y=v=>T+(1-Math.min(v,tp)/tp)*(H-T-B);
+  const path=a=>{let d='',on=false;a.forEach((v,i)=>{if(v==null){on=false;return}d+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)+' ';on=true});return d};
+  const ticks=[0,tp/2,tp];const pts=vals.map((v,i)=>v==null?'':`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===n-1?4.5:2.5}" fill="${i===n-1?'#fff':col}"/>`).join('');
+  const firstI=vals.findIndex(v=>v!=null),lastI=n-1-[...vals].reverse().findIndex(v=>v!=null);
+  return `<svg viewBox="0 0 ${W} ${H}" class="g3s">${(zonas||[]).map(z=>z[0]>=tp?'':`<rect x="${L}" y="${Y(Math.min(z[1],tp))}" width="${W-L-R}" height="${Y(z[0])-Y(Math.min(z[1],tp))}" fill="${z[2]}" opacity=".08"/>`).join('')}
+   ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity=".07"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#9c8b80">${fmt(v)}</text>`).join('')}
+   ${area&&firstI>=0?`<path d="${path(vals)} L${X(lastI)} ${H-B} L${X(firstI)} ${H-B}Z" fill="${col}" opacity=".16"/>`:''}
+   ${vals2?`<path d="${path(vals2)}" fill="none" stroke="${col2}" stroke-width="2" stroke-dasharray="4 4"/>`:''}
+   <path d="${path(vals)}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/>${pts}${ejeX(D,X,H)}</svg>`}
+function gBarrasUp(vals){const W=340,H=170,L=42,R=10,T=12,B=26,D=dias(vals.length),n=vals.length,bw=(W-L-R)/n;
+  const Y=v=>T+(1-v/100)*(H-T-B);const X=i=>L+i*bw+bw/2;
+  return `<svg viewBox="0 0 ${W} ${H}" class="g3s">${[0,50,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity=".07"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#9c8b80">${v}%</text>`).join('')}
+   ${vals.map((v,i)=>v==null?`<rect x="${L+i*bw+2}" y="${Y(100)}" width="${bw-4}" height="${Y(0)-Y(100)}" rx="4" fill="#fff" opacity=".04"/>`:`<rect x="${L+i*bw+2}" y="${Y(v)}" width="${bw-4}" height="${Y(0)-Y(v)}" rx="4" fill="${v>=95?'#4ADE80':v>=80?'#FBBF24':'#F87171'}" opacity=".85"/>`).join('')}${ejeX(D,X,H)}</svg>`}
+function tresGraficas(app,titulo){const v=serieVel(app),u=serieUp(app),[vi,pe]=serieVis(app);
+  const vv=v.filter(x=>x!=null),uu=u.filter(x=>x!=null);
+  const avg=vv.length?vv.reduce((a,b)=>a+b,0)/vv.length:null,up=uu.length?Math.round(uu.reduce((a,b)=>a+b,0)/uu.length*10)/10:null,tv=vi.reduce((a,b)=>a+b,0),tp=pe.reduce((a,b)=>a+b,0);
+  const s=ms=>ms<1000?(ms/1000).toFixed(2).replace(/0$/,'')+' s':(ms/1000).toFixed(1)+' s';
+  return `<div class="g3">
+   <div class="card g3c"><div class="g3h"><span>⚡ Velocidad</span><b>${avg!=null?s(avg):'–'}</b></div><small class="g3e">Cuánto tarda en abrir cada día (promedio). Más abajo = más rápido.</small>
+    ${vv.length?gLinea(v,{fmt:ms=>ms===0?'0':s(ms),top:Math.max(1500,Math.ceil(Math.max(...vv)*1.3/500)*500),zonas:[[0,1000,'#4ADE80'],[1000,2500,'#FBBF24'],[2500,1e9,'#F87171']]}):'<div class="g3v">Se llena con las revisiones de cada 2 horas.</div>'}
+    <p class="g3m">${avg==null?'':avg<1000?'✅ Abre rapidísimo, menos de 1 segundo.':avg<2500?'🟡 Abre bien, podría ser más rápida.':'🔴 Tarda en abrir: hay que aligerarla.'}</p></div>
+   <div class="card g3c"><div class="g3h"><span>🟢 Funcionando</span><b>${up!=null?up+'%':'–'}</b></div><small class="g3e">Qué porcentaje de las revisiones de cada día la encontró abierta.</small>
+    ${gBarrasUp(u)}
+    <p class="g3m">${up==null?'Se llena con las revisiones de cada 2 horas.':up>=97?'✅ En línea prácticamente todo el tiempo.':`⚠️ Tuvo fallas algunos días (barras amarillas o rojas).`}</p></div>
+   <div class="card g3c"><div class="g3h"><span>👥 Clientes que entraron</span><b>${tp}</b></div><small class="g3e">Personas por día (línea) y visitas totales (punteada), últimos 14 días.</small>
+    ${tv?gLinea(pe,{fmt:n=>Math.round(n),vals2:vi,col2:'#FFB36B'}):'<div class="g3v">Aún sin visitas: aparecen en cuanto alguien abra la app.</div>'}
+    <p class="g3m">${tv?`👥 ${tp} personas y ${tv} visitas en 14 días${tp?` · ${Math.round(tv/Math.max(tp,1)*10)/10} visitas por persona`:''}.`:''}</p></div>
+  </div>`}
+
+/* ===== recordatorio de cobro ===== */
+function waCobro(a){const c=S.cli[a.id]||{};const n=(c.contacto||'').split(' ')[0];const tel=(c.whatsapp||'').replace(/\D/g,'').slice(-10);
+  const msg=`Hola${n?' '+n:''}, ¿cómo estás? 😊 Te escribo de Supernova para recordarte la mensualidad de tu app${c.mensualidad?` (${mxn(c.mensualidad)})`:''}${c.dia_pago?`, que corresponde al día ${c.dia_pago}`:''}. Cualquier cosa aquí estoy. ¡Gracias!`;
+  return tel?`https://wa.me/52${tel}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`}
+/* ===== ideas para venderle más ===== */
+function ideasVenta(a){const r=vis(a.id,30),c=S.chq[a.id]||{},ch=c.checks||{},I=[];const R=RX[a.id]?.pags?.filter(x=>!x.err)||[];
+  if(r.visita>=30&&r.whatsapp/Math.max(r.personas,1)<.05) I.push(['📅','Citas o pedidos en línea',`${r.personas} personas entraron y casi nadie escribió: un botón de apartar cita o pedir convierte más.`]);
+  if(a.publica&&!/^Aparece/.test(c.google||'')) I.push(['📍','Paquete Google y Maps','Todavía no sale en Google: ofrécele dejarla lista para búsquedas y Maps.']);
+  if(ch.compartir&&!ch.compartir[0]) I.push(['💬','Vista bonita en WhatsApp','Al mandar el link no sale imagen ni título: es un arreglo rápido que se nota.']);
+  if(R.length&&!R.some(x=>x.man)) I.push(['📲','Que se instale como app','Que el cliente la tenga con ícono en su celular (y luego avisos).']);
+  if(r.visita>=60) I.push(['🔔','Avisos y promociones','Con este tráfico ya vale la pena mandar promociones a quien la tiene instalada.']);
+  if(R.length&&!R.some(x=>x.ig)) I.push(['📸','Conectar con Instagram','No tiene link a su Instagram: más seguidores sin esfuerzo.']);
+  if(r.visita>=10) I.push(['📊','Reporte mensual','Mándale su reporte de visitas: justifica la mensualidad y abre la puerta a mejoras.']);
+  if(!I.length) I.push(['✨','Revisión de diseño','Todo en orden: ofrécele una actualización visual de temporada (Navidad, rebajas).']);
+  return `<div class="card dc"><div class="dch"><b>Ideas para venderle más</b><span>según sus datos</span></div>${I.slice(0,4).map(x=>`<div class="idea"><i>${x[0]}</i><div><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join('')}</div>`}
+/* ===== reporte para el cliente ===== */
+function reporte(a){const r=vis(a.id,30),v=serieVel(a.id,30).filter(x=>x!=null),u=serieUp(a.id,30).filter(x=>x!=null);
+  const vel=v.length?(v.reduce((x,y)=>x+y,0)/v.length/1000).toFixed(2):null,up=u.length?Math.round(u.reduce((x,y)=>x+y,0)/u.length*10)/10:null;
+  const mes=new Date().toLocaleDateString('es-MX',{month:'long',year:'numeric'});const cli=S.cli[a.id]?.cliente||a.nombre;
+  const txt=`📊 Reporte de tu app · ${cli} · ${mes}\n👥 ${r.personas} personas entraron (${r.visita} visitas)\n💬 ${r.whatsapp} te escribieron por WhatsApp${r.llamada?`\n📞 ${r.llamada} llamadas`:''}${r.mapa?`\n📍 ${r.mapa} buscaron cómo llegar`:''}\n⚡ Abre en ${vel??'–'} s · 🟢 En línea ${up??'–'}% del tiempo\n— Supernova`;
+  $('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px;padding-right:50px">Reporte para <em>${esc(cli)}</em></h1><p class="sub">Últimos 30 días, con datos reales. Mándaselo para que vea que su app trabaja.</p>
+   <div class="rep" id="repc"><div class="rh"><span>${a.icono}</span><div><b>${esc(cli)}</b><small>Reporte de su app · ${mes}</small></div></div>
+    <div class="rg"><div><b>${r.personas}</b><small>personas entraron</small></div><div><b>${r.whatsapp}</b><small>le escribieron por WhatsApp</small></div><div><b>${vel??'–'} s</b><small>tarda en abrir</small></div><div><b>${up??'–'}%</b><small>del tiempo en línea</small></div></div>
+    ${barras(a.id,30)}<p class="rf">Hecho por Supernova · apps para tu negocio</p></div>
+   <button class="btn" id="rsh">📤 Compartir por WhatsApp</button><button class="btn g" id="rcp">📋 Copiar texto</button>`;
+  $('#sh').classList.add('on');$('#xx').onclick=cerrar;
+  $('#rcp').onclick=()=>copiaSimple($('#rcp'),txt);
+  $('#rsh').onclick=()=>{const tel=(S.cli[a.id]?.whatsapp||'').replace(/\D/g,'').slice(-10);window.open(tel?`https://wa.me/52${tel}?text=${encodeURIComponent(txt)}`:`https://wa.me/?text=${encodeURIComponent(txt)}`,'_blank')}}
+/* ===== ventas: prospectos ===== */
+const EP=[['nuevo','🆕 Nuevos'],['contactado','💬 Contactados'],['interesado','🔥 Interesados'],['cerrado','🤝 Cerrados']];
+function vVentas(){const P=S.pros||[];const act=P.filter(x=>x.estado!=='descartado');
+  return `<div class="wrap fade"><div class="top"><div class="brand">${LOGO}SUPERNOVA</div><button class="ib or" id="pnew">＋ Prospecto</button></div>
+  <h1>Tus <em>ventas</em></h1><p class="sub">Negocios a los que les puedes vender una app. La colmena te los busca; tú los mueves de columna.</p>
+  <div class="kpis k4">${EP.map(([k,n])=>`<div class="kpi ${k==='cerrado'?'ok':k==='interesado'?'m':''}"><b>${act.filter(x=>x.estado===k).length}</b><small>${n}</small></div>`).join('')}</div>
+  <div class="kan">${EP.map(([k,n])=>`<div class="kcol"><div class="sec"><h2>${n}</h2></div>${act.filter(x=>x.estado===k).map(x=>`<div class="card pro">
+    <b>${esc(x.nombre)}</b><small>${esc([x.giro,x.ciudad].filter(Boolean).join(' · '))}</small>${x.por_que?`<p>${esc(x.por_que)}</p>`:''}
+    <div class="pb">${x.contacto?`<a class="ib or" href="${/^\+?\d[\d\s-]{8,}$/.test(x.contacto)?'https://wa.me/52'+x.contacto.replace(/\D/g,'').slice(-10):(/^https?:/.test(x.contacto)?esc(x.contacto):'https://instagram.com/'+esc(x.contacto.replace('@','')))}" target="_blank">Contactar</a>`:''}${x.link?`<a class="ib" href="${esc(x.link)}" target="_blank">Ver</a>`:''}
+    ${k!=='cerrado'?`<button class="ib" data-mv="${x.id}" data-to="${EP[EP.findIndex(e=>e[0]===k)+1][0]}">Mover ›</button>`:''}<button class="ib" data-demo="${x.id}">🪄 Demo</button><button class="ib" data-dsc="${x.id}">✕</button></div></div>`).join('')||'<p class="note" style="font-size:13px;color:var(--t3)">Vacío</p>'}</div>`).join('')}</div>
+  <div class="card" style="margin-top:20px"><textarea id="pq2" rows="2" placeholder="Ej.: búscame 10 cafeterías en Coatepec sin app"></textarea><button class="btn" id="pbus" style="margin-top:10px">🐝 Pedir a la colmena que busque clientes</button></div></div>`}
+function bindVentas(){
+  A.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async()=>{await sb.from('prospectos').update({estado:b.dataset.to,actualizado:new Date().toISOString()}).eq('id',b.dataset.mv);await cargar();render()});
+  A.querySelectorAll('[data-dsc]').forEach(b=>b.onclick=()=>preguntar('¿Descartar este prospecto?','Ya no saldrá en tus ventas.','Sí, descartar','Cancelar',async()=>{await sb.from('prospectos').update({estado:'descartado'}).eq('id',b.dataset.dsc);await cargar();render()}));
+  A.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{const x=S.pros.find(p=>p.id==b.dataset.demo);mandar(b,'Demo exprés para '+x.nombre,`Colmena (demo-expres): arma la demo de app para ${x.nombre} (${[x.giro,x.ciudad].filter(Boolean).join(', ')}). Contacto/Instagram: ${x.contacto||'–'}. Link: ${x.link||'–'}. Cuando quede, guarda el link en prospectos.demo_url del id ${x.id}.`)});
+  if($('#pbus')) $('#pbus').onclick=()=>{const t=$('#pq2').value.trim()||'Búscame 10 negocios de Teocelo y Coatepec que necesiten app';mandar($('#pbus'),'Buscar clientes: '+t.slice(0,50),`Colmena (buscador-clientes): ${t}. Guárdalos en la tabla prospectos con estado 'nuevo'.`)};
+  if($('#pnew')) $('#pnew').onclick=()=>{$('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px">Nuevo <em>prospecto</em></h1><div class="lg frm" style="margin:0;padding:0;max-width:none;text-align:left"><input id="q1" placeholder="Nombre del negocio"><input id="q2" placeholder="Giro (barbería, café…)"><input id="q3" placeholder="Ciudad"><input id="q4" placeholder="WhatsApp o @instagram"><input id="q5" placeholder="Link (Google Maps, Facebook…)"><textarea id="q6" rows="2" placeholder="¿Por qué le sirve una app?"></textarea><button class="btn" id="qok">Guardar</button></div>`;$('#sh').classList.add('on');$('#xx').onclick=cerrar;
+    $('#qok').onclick=async()=>{const v=i=>$('#'+i).value.trim()||null;if(!v('q1'))return;await sb.from('prospectos').insert({nombre:v('q1'),giro:v('q2'),ciudad:v('q3'),contacto:v('q4'),link:v('q5'),por_que:v('q6')});cerrar();await cargar();render()}}}
 function vInicio(){
   const h=new Date().getHours(), sal=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
   const vivos=Object.values(S.live), on=vivos.filter(x=>x.online).length, tot=S.apps.length;
@@ -561,6 +676,8 @@ function vInicio(){
     <div class="kpi ok"><b>${vis(null,7).whatsapp}</b><small>clics a WhatsApp · 7 días</small></div>
     <div class="kpi m"><b>${vis(null,1).personas}</b><small>personas hoy</small></div>
   </div>
+  <div class="sec"><h2>Todas tus apps · 14 días</h2><span>velocidad · funcionando · clientes</span></div>
+  ${tresGraficas(null)}
   ${secApps(S.apps.filter(a=>a.publica),false,W()?9:3)}
   ${secApps(S.apps.filter(a=>!a.publica),true,W()?9:3)}
   ${secPend()}
@@ -707,7 +824,7 @@ function vApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a){S.view='apps';retu
   const grupo=a.publica?'Públicas':'Privadas';
   return `<div class="wrap wide fade">
   <div class="dtop"><div><div class="crumb"><a data-back>‹ ${S.prev==='inicio'?'Inicio':'Apps'}</a> / ${grupo} / ${esc(a.nombre)}</div><h1 class="dh"><span class="ico sm">${a.icono}</span>Monitoreo en vivo</h1></div>
-   <div class="dact"><span class="pl big" id="st-pill"><span class="spin" style="width:9px;height:9px"></span> revisando</span><a class="pl big pv" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir app ↗</a><button class="xbtn" data-back aria-label="Cerrar">✕</button></div></div>
+   <div class="dact"><span class="pl big" id="st-pill"><span class="spin" style="width:9px;height:9px"></span> revisando</span><button class="pl big vbtn" id="verbtn">🕘 Versiones</button><button class="pl big vbtn" id="repbtn">📄 Reporte</button><a class="pl big pv" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir app ↗</a><button class="xbtn" data-back aria-label="Cerrar">✕</button></div></div>
   <div class="chips">${S.apps.map(x=>`<span class="chip ${x.id===a.id?'on':''}" data-sw="${x.id}"><span class="dot ${S.live[x.id]?.online===false?'bad':'ok'}"></span>${esc(x.nombre)}</span>`).join('')}</div>
   <div class="kpis k4">
    <div class="kpi"><small class="lb">Disponibilidad</small><div id="k-disp"><b>…</b></div></div>
@@ -721,9 +838,10 @@ function vApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a){S.view='apps';retu
      <div class="rings">${GRUPOS.map(([n,ks])=>bigRing(grupoPct(c,ks),n)).join('')}</div>
      <div class="gs"><div class="u">${esc(a.url.replace('https://','').replace(/\/$/,''))}</div><div class="t">${esc(c.checks?.titulo?.[1]||a.nombre)}</div><div class="d">${esc(c.checks?.descripcion?.[0]?c.checks.descripcion[1]:'(Google inventa el texto porque falta la descripción)')}</div></div>
      <p class="note" style="font-size:13.5px;margin:10px 2px 0">${esc(c.google_nota||'')}</p></div>
+   <div class="span2 g3w">${tresGraficas(a.id)}</div>
    ${vVisitasApp(a)}
    ${vFicha(a)}
-   <div class="card dc"><div class="dch"><b>Versiones</b><span>botón de deshacer</span></div><div id="ver"></div></div>
+   ${ideasVenta(a)}
    <div class="card dc span2"><div class="dch"><b>Radiografía de la app</b><span>lo que tiene por dentro, medido ahorita</span></div><div id="rx"></div></div>
    <div class="card dc"><div class="dch"><b>Registro</b><span>en tiempo real</span></div><div class="log" id="log"></div></div>
    <div class="card dc"><div class="dch"><b>Qué revisar</b><span>${pend.length?pend.length+' pendientes':'todo revisado ✓'}</span></div>
@@ -748,7 +866,8 @@ function bindApp(){const a=S.apps.find(x=>x.id===S.appId);if(!a)return;
   if($('#quitar')) $('#quitar').onclick=()=>quitarApp(a);
   if($('#edf')) $('#edf').onclick=()=>editarFicha(a);
   if($('#pago')) $('#pago').onclick=()=>preguntar('¿Ya te pagó este mes?',(S.cli[a.id]?.cliente||a.nombre)+' · '+mxn(S.cli[a.id]?.mensualidad),'Sí, ya pagó ✓','Todavía no',async()=>{await sb.from('clientes').update({ultimo_pago:hoyStr(),actualizado:new Date().toISOString()}).eq('app_id',a.id);await cargar();render()});
-  pintarVer(a); if(!VER[a.id]) versiones(a).then(()=>{if(S.view==='app'&&S.appId===a.id)pintarVer(a)});
+  if($('#verbtn')) $('#verbtn').onclick=()=>{$('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px;padding-right:50px">Versiones de <em>${esc(a.nombre)}</em></h1><p class="sub">Cada vez que se publica un cambio queda guardada una versión. Si algo no te gustó, puedes pedir regresar a una anterior; siempre te pregunto antes.</p><div class="card" id="ver"></div>`;$('#sh').classList.add('on');$('#xx').onclick=cerrar;pintarVer(a);if(!VER[a.id])versiones(a).then(()=>pintarVer(a))};
+  if($('#repbtn')) $('#repbtn').onclick=()=>reporte(a);
   pintarRX(a); if(!RX[a.id]) radiografia(a).then(()=>{if(S.view==='app'&&S.appId===a.id)pintarRX(a)});
   pintarVivo(a)}
 function cerrar(){$('#sh').classList.remove('on');document.body.style.overflow=''}
@@ -771,7 +890,7 @@ function nuevaApp(pend=false){
 }
 
 function render(){
-  A.innerHTML=S.view==='inicio'?vInicio():S.view==='apps'?vApps():S.view==='app'?vApp():S.view==='links'?vLinks():vEquipo();
+  A.innerHTML=S.view==='inicio'?vInicio():S.view==='apps'?vApps():S.view==='app'?vApp():S.view==='links'?vLinks():S.view==='ventas'?vVentas():vEquipo();
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.view==='app'?(S.prev||'apps'):S.view)));
   if(S.view==='app') bindApp();
   A.querySelectorAll('[data-app]').forEach(e=>e.onclick=()=>hoja(e.dataset.app));
@@ -783,7 +902,7 @@ function render(){
   if($('#out')) $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
   if($('#rev')) $('#rev').onclick=async()=>{$('#rev').innerHTML='<span class="spin"></span> Revisando';S.live={};render();await revisarVivo(true)};
   if($('#nueva')) $('#nueva').onclick=()=>nuevaApp(false);
-  bindPend();
+  bindPend(); if(S.view==='ventas') bindVentas();
   A.querySelectorAll('[data-cpl]').forEach(b=>b.onclick=()=>copiaSimple(b,b.dataset.cpl));
   if($('#cpls')) $('#cpls').onclick=()=>copiaSimple($('#cpls'),S.apps.map(a=>a.links?a.links.map(l=>a.nombre+' ('+l.n+'): '+l.u).join('\n'):a.nombre+': '+a.url).join('\n'));
   A.querySelectorAll('[data-back-app]').forEach(b=>b.onclick=()=>regresarApp(b.dataset.backApp));
