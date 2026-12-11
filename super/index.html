@@ -172,6 +172,12 @@ input,select{font:inherit;color:var(--ink)}
 .ph0{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-family:'Fredoka',ui-rounded,system-ui,sans-serif;font-weight:700;overflow:hidden;flex:none}.ph0 img{width:100%;height:100%;object-fit:cover}
 .fotobig{width:116px;height:116px;border-radius:50%;margin:6px auto 4px;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--bg);overflow:hidden;position:relative;box-shadow:var(--sh)}
 .fotobig img{width:100%;height:100%;object-fit:cover;border-radius:50%}.fotobig{border-radius:50%!important;padding:0;border:0}.fotobig b{position:absolute;right:2px;bottom:2px;width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;border:3px solid #fff}
+.amor{margin:18px 0 4px;padding:18px 18px 16px;border-radius:24px;background:linear-gradient(135deg,#FFE9EC,#FFF4E6);position:relative;overflow:hidden;animation:fadeUp .5s both;text-align:left;width:100%;display:block}
+.amor small{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12.5px;letter-spacing:.06em;color:#C2566A;text-transform:uppercase}
+.amor p{margin:8px 0 0;font:600 19px/1.3 'Fredoka',ui-rounded,system-ui,sans-serif;color:#5A2E37;transition:opacity .25s}
+.amor .hrt{position:absolute;right:-6px;bottom:-14px;font-size:84px;opacity:.13;animation:latido 2.4s ease-in-out infinite}
+.amor .cnt{display:inline-block;margin-top:12px;font-weight:700;font-size:13px;color:#8A4B57;background:rgba(255,255,255,.65);padding:6px 12px;border-radius:99px}
+@keyframes latido{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
 .ver{text-align:center;margin:40px 0 0;font-size:12.5px;font-weight:600;color:var(--ink3);letter-spacing:.04em}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 @media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}.tile .e{font-size:50px}.hello h1{font-size:38px}}
@@ -192,6 +198,7 @@ input,select{font:inherit;color:var(--ink)}
     <span class="chip"><i class="live" id="live"></i><span id="liveT">En vivo</span><span class="av" id="av"></span></span>
     <button class="chip cal" id="calB">🗓️ <span id="calT">Elegir día de súper</span></button>
   </div>
+  <div id="amor"></div>
   <div class="filters" id="filters"></div>
   <div id="freqBox"></div>
   <div id="list"></div>
@@ -210,7 +217,7 @@ input,select{font:inherit;color:var(--ink)}
 <input type="file" id="fotoIn" accept="image/*" hidden>
 
 <script>
-const APP_V='1.5';
+const APP_V='1.6';
 function reportar(m,d){try{fetch('https://npryoickunxvtdlkoswu.supabase.co/rest/v1/rpc/super_error',{method:'POST',keepalive:true,headers:{'content-type':'application/json',apikey:'sb_publishable__DeaYDXCkodjQ7T-vLQf6Q_mgVk_8TV'},body:JSON.stringify({p_codigo:(window.S&&S.codigo)||'',p_mensaje:String(m).slice(0,500),p_donde:String(d||'').slice(0,200),p_ua:navigator.userAgent.slice(0,200)})})}catch(e){}}
 window.addEventListener('error',e=>reportar(e.message,(e.filename||'')+':'+e.lineno));
 window.addEventListener('unhandledrejection',e=>reportar(e.reason&&(e.reason.message||e.reason),'promesa'));
@@ -289,7 +296,7 @@ function render(){if(!S.lista)return;const L=S.lista,its=items();
  $('#ringT').textContent=`${done.length}/${tot}`;$('#ringC').style.strokeDashoffset=163.4*(1-(tot?done.length/tot:0));
  const ppl=[...new Set(its.map(i=>i.quien).filter(Boolean).concat(S.nombre?[S.nombre]:[]))].slice(0,4);
  $('#av').innerHTML=ppl.map(p=>avatar(p,28)).join('');
- $('#calT').textContent=proxTexto();
+ $('#calT').textContent=proxTexto();if(!$('#amorB'))pintarAmor();else{const c=$('#amorB .cnt');const n=L.compras||0;if(n&&c)c.textContent=`🛍️ ${n} ${n===1?'compra':'compras'} juntos`}
  // filtros
  const counts={};pend.forEach(i=>counts[i.categoria]=(counts[i.categoria]||0)+1);
  const fcats=CATS.filter(c=>counts[c.id]);if(S.filtro!=='todo'&&!counts[S.filtro])S.filtro='todo';
@@ -395,7 +402,7 @@ $('#freqBox').addEventListener('click',e=>{const b=e.target.closest('[data-fq]')
 function editar(id){const i=items().find(x=>x.id===id);if(i)detalle(i,false)}
 function terminar(){const n=items().filter(i=>i.hecho).length;
  abrir(`<h3>¿Terminaron la compra? 🛍️</h3><p class="sub">Se quitan los ${n} productos que ya están en el carrito. Lo que falte se queda en la lista.</p><div class="row2"><button class="bbig s" id="nNo">Todavía no</button><button class="bbig g" id="nSi">Sí, terminar</button></div>`);
- $('#nNo').onclick=cerrar;$('#nSi').onclick=()=>{cerrar();confeti();hacer('super_limpiar',{p_codigo:S.codigo},()=>{S.lista.items=items().filter(i=>!i.hecho)});toast('¡Compra terminada! 🎉')}}
+ $('#nNo').onclick=cerrar;$('#nSi').onclick=()=>{cerrar();confeti();hacer('super_limpiar',{p_codigo:S.codigo},()=>{S.lista.items=items().filter(i=>!i.hecho)});S.lista.compras=(S.lista.compras||0)+1;$('#amor').innerHTML='';pintarAmor();toast(['¡Gran equipo! Compra terminada 💚','¡Lo lograron juntos! 🎉','Misión súper cumplida, equipo 💞'][Math.floor(Math.random()*3)])}}
 
 /* ===== Día de súper + calendario ===== */
 const DIAS=['Do','Lu','Ma','Mi','Ju','Vi','Sá'],DIASL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],BYD=['SU','MO','TU','WE','TH','FR','SA'];
@@ -540,6 +547,13 @@ async function entrar(c,nueva){S.codigo=c;ls.set('codigo',c);$('#ob').style.disp
 
 function cargando(err){if(S.lista)return;$('#list').innerHTML=err?`<div class="empty"><div class="big">📶</div><h3>No pude abrir la lista</h3><p>Revisa tu internet.</p><div class="row2" style="max-width:300px;margin:22px auto 0"><button class="bbig g" onclick="cargar()">Reintentar</button></div></div>`:`<div class="empty"><div class="big">🧺</div><h3>Abriendo tu lista…</h3></div>`}
 document.getElementById('ver').textContent='Súper · versión '+APP_V+' · Hecha por Supernova';
+/* ===== Motivación en pareja ===== */
+const FRASES=['Los mejores equipos también hacen el súper juntos.','Hoy no es solo comprar: es cuidar nuestra casa entre los dos.','Lo que construimos juntos se nota hasta en los detalles.','Un hogar se arma con amor… y con la lista al día.','Gracias por pensar en lo que nos hace falta.','Juntos rendimos más: el dinero, el tiempo y las ganas.','Somos equipo: tú agregas, yo lo consigo (o al revés).','Cada cosa en esta lista es para nuestra casa. Vamos por todo.','Pequeños detalles, como llevar lo que le gusta al otro, hacen grande una relación.','Organizarnos también es una forma de querernos.','Que nunca falte el café… ni las ganas de estar juntos.','Lo importante no es el súper, es con quién vas.','Un hogar en orden es un lugar para descansar juntos.','Hoy, un antojo para tu pareja en el carrito vale doble.','Planear juntos es soñar juntos, pero con lista.','Menos estrés, más tiempo para nosotros.','Gracias por hacer equipo en lo de todos los días.','Lo que se comparte, se disfruta el doble.','Nuestra casa, nuestras reglas, nuestra lista.','Cada compra juntos es un paso más en lo que estamos construyendo.','Ahorrar juntos hoy es disfrutar juntos mañana.','El amor también se demuestra recordando lo que al otro le falta.','Hacer equipo es repartir la carga y compartir las risas.','Vamos por lo que necesitamos y por un rato juntos.','Nuestra mejor inversión es el tiempo que pasamos juntos.'];
+let frIdx=null;
+function pintarAmor(){if(!S.lista){$('#amor').innerHTML='';return}const hoy=new Date();const base=Math.floor((hoy-new Date(hoy.getFullYear(),0,0))/864e5);if(frIdx===null)frIdx=base%FRASES.length;
+ const n=S.lista.compras||0;const ppl=[...new Set(items().map(i=>i.quien).filter(Boolean).concat(S.nombre?[S.nombre]:[]))];
+ $('#amor').innerHTML=`<button class="amor" id="amorB"><span class="hrt">💞</span><small>💞 Para los dos</small><p id="amorT">${esc(FRASES[frIdx])}</p>${n?`<span class="cnt">🛍️ ${n} ${n===1?'compra':'compras'} juntos</span>`:(ppl.length>1?`<span class="cnt">✨ Ya son equipo: ${esc(ppl.slice(0,2).join(' y '))}</span>`:'')}</button>`;
+ $('#amorB').onclick=()=>{const t=$('#amorT');t.style.opacity=0;setTimeout(()=>{frIdx=(frIdx+1)%FRASES.length;t.textContent=FRASES[frIdx];t.style.opacity=1},220);if(navigator.vibrate)navigator.vibrate(8)}}
 /* ===== Arranque ===== */
 (async function(){const q=new URLSearchParams(location.search).get('c');
  setTimeout(()=>$('#splash').classList.add('out'),900);
