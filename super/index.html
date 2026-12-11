@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="es-MX"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Súper · Nuestra lista</title>
+<meta name="theme-color" content="#F6F3EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Súper">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://supernova-colab.github.io/Finanzas-/sn/stats.js" data-app="super" defer></script>
+<style>
+@font-face{font-family:'Fredoka';font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Fredoka';font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Fredoka';font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
+:root{--bg:#F6F3EC;--card:#FFFFFF;--ink:#1D2B24;--ink2:#5E6B64;--ink3:#97A19B;--line:#E7E2D7;--g:#16A374;--g2:#0E6B4F;--gs:#DDF5EA;
+--r:22px;--sh:0 1px 2px rgba(29,43,36,.05),0 8px 24px rgba(29,43,36,.07);--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:var(--ink)}
+.f{font-family:'Fredoka',ui-rounded,system-ui,sans-serif,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:calc(var(--safeT) + 18px) 20px calc(150px + var(--safeB))}
+/* splash */
+#splash{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s,visibility .5s}
+#splash img{width:112px;height:112px;border-radius:28px;box-shadow:0 18px 40px rgba(14,107,79,.28);animation:bounceIn .9s cubic-bezier(.34,1.56,.64,1) both}
+#splash .t{font:700 34px 'Fredoka',ui-rounded,system-ui,sans-serif;letter-spacing:-.01em;animation:up .7s .25s cubic-bezier(.16,1,.3,1) both}
+#splash .s{color:var(--ink2);font-weight:500;animation:up .7s .35s cubic-bezier(.16,1,.3,1) both}
+#splash.out{opacity:0;visibility:hidden}
+@keyframes bounceIn{0%{transform:scale(.3) rotate(-12deg);opacity:0}60%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* header */
+.top{display:flex;align-items:center;gap:14px}
+.hello{flex:1;min-width:0}
+.hello small{display:block;color:var(--ink2);font-weight:600;font-size:15px}
+.hello h1{margin:2px 0 0;font:700 30px/1.05 'Fredoka',ui-rounded,system-ui,sans-serif;letter-spacing:-.01em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ring{position:relative;width:62px;height:62px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 15px 'Fredoka',ui-rounded,system-ui,sans-serif}
+.ibtn{width:46px;height:46px;border-radius:15px;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;transition:transform .15s}
+.ibtn:active{transform:scale(.92)}
+.ibtn{position:relative}.ibtn .dot{position:absolute;top:9px;right:9px;width:10px;height:10px;border-radius:50%;background:#FF6B5B;border:2px solid #fff}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(9deg)}60%{transform:rotate(-5deg)}}
+.ringing{display:inline-block;animation:ring 1s ease 2}
+.sw{position:relative;width:52px;height:32px;border-radius:99px;background:var(--line);flex:none;transition:background .2s}.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.sw.on{background:var(--g)}.sw.on::after{transform:translateX(20px)}
+.opt{display:flex;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line)}.opt div{flex:1;font-weight:700}.opt small{display:block;color:var(--ink3);font-weight:500;font-size:13px;margin-top:3px}
+.steps{background:var(--bg);border-radius:18px;padding:16px 18px;margin:8px 0 4px;line-height:1.7;font-weight:600}.steps b{color:var(--g2)}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-weight:600;font-size:14px;color:var(--ink2);white-space:nowrap}
+.chip.cal{color:var(--g2);background:var(--gs);box-shadow:none}
+.live{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 rgba(22,163,116,.5);animation:pulse 2s infinite}
+.live.off{background:#C9A43A;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,116,.45)}70%{box-shadow:0 0 0 9px rgba(22,163,116,0)}100%{box-shadow:0 0 0 0 rgba(22,163,116,0)}}
+.av{display:flex}.av span{width:28px;height:28px;border-radius:50%;margin-left:-8px;border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font:700 12px 'Fredoka',ui-rounded,system-ui,sans-serif;color:#fff}
+.av span:first-child{margin-left:0}
+/* filtros */
+.filters{display:flex;gap:10px;overflow-x:auto;margin:16px -20px 4px;padding:4px 20px 8px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fl{flex:none;padding:10px 16px;border-radius:999px;background:transparent;border:1.5px solid var(--line);font-weight:700;font-size:14px;color:var(--ink2);transition:all .2s}
+.fl.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fl i{font-style:normal;opacity:.6;margin-left:4px;font-weight:600}
+/* frecuentes */
+.sec-t{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 12px}
+.sec-t h2{margin:0;font:600 21px 'Fredoka',ui-rounded,system-ui,sans-serif;display:flex;align-items:center;gap:10px}
+.sec-t h2 em{font-style:normal;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink3);background:var(--card);padding:3px 10px;border-radius:99px}
+.sec-t .lnk{font-weight:700;font-size:14px;color:var(--g2)}
+.freq{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:2px 20px 8px;scrollbar-width:none}.freq::-webkit-scrollbar{display:none}
+.fq{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px 10px 10px;border-radius:16px;background:var(--card);box-shadow:var(--sh);font-weight:600;font-size:14px;transition:transform .15s}
+.fq span{font-size:22px}.fq b{color:var(--g);font-size:18px;margin-left:2px}
+.fq:active{transform:scale(.94)}
+/* grid de productos */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px}
+.tile{position:relative;aspect-ratio:1/1.05;border-radius:var(--r);padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;box-shadow:var(--sh);transition:transform .18s cubic-bezier(.34,1.56,.64,1);animation:pop .45s cubic-bezier(.34,1.56,.64,1) both;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tile:active{transform:scale(.93)}
+.tile .e{font-size:42px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.08))}
+.tile .n{font-weight:700;font-size:14.5px;line-height:1.15;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.tile .q{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.9);border-radius:99px;padding:3px 9px;font:700 12px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink)}
+.tile .w{position:absolute;top:8px;left:8px;width:22px;height:22px;border-radius:50%;color:#fff;font:700 11px/22px 'Fredoka',ui-rounded,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.tile .nt{position:absolute;bottom:7px;right:9px;font-size:13px}
+.tile.done{animation:checkOut .55s cubic-bezier(.6,-0.28,.74,.05) forwards}
+.tile.done::after{content:'✓';position:absolute;inset:0;border-radius:var(--r);background:rgba(22,163,116,.92);color:#fff;display:flex;align-items:center;justify-content:center;font:700 54px 'Fredoka',ui-rounded,system-ui,sans-serif;animation:pop .3s both}
+@keyframes checkOut{0%{transform:scale(1)}35%{transform:scale(1.05)}100%{transform:scale(.4) translateY(60px);opacity:0}}
+.cathead{display:flex;align-items:center;gap:10px;margin:26px 2px 12px;font:600 19px 'Fredoka',ui-rounded,system-ui,sans-serif}
+.cathead span.d{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.cathead em{font-style:normal;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink3)}
+/* carrito */
+.cart{margin-top:30px;background:var(--card);border-radius:26px;padding:6px 6px 10px;box-shadow:var(--sh)}
+.cart-h{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px}
+.cart-h{gap:10px}.cart-h h3{white-space:nowrap;margin:0;font:600 18px 'Fredoka',ui-rounded,system-ui,sans-serif;display:flex;gap:8px;align-items:center}
+.btn-g{white-space:nowrap;background:var(--g);color:#fff;font-weight:700;font-size:13.5px;padding:10px 14px;border-radius:14px;box-shadow:0 6px 16px rgba(22,163,116,.3);transition:transform .15s}
+.btn-g:active{transform:scale(.95)}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;animation:fadeUp .35s both}
+.crow:active{background:var(--bg)}
+.crow .ck{width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
+.crow .e{font-size:22px}.crow .n{flex:1;font-weight:600;color:var(--ink3);text-decoration:line-through;text-decoration-color:rgba(151,161,155,.6)}
+.crow small{color:var(--ink3);font-weight:600;font-size:12px}
+/* vacío */
+.empty{text-align:center;padding:56px 20px 20px;animation:fadeUp .5s both}
+.empty .big{font-size:76px;display:inline-block;animation:float 3s ease-in-out infinite}
+.empty h3{font:600 24px 'Fredoka',ui-rounded,system-ui,sans-serif;margin:14px 0 6px}.empty p{color:var(--ink2);margin:0;line-height:1.5}
+@keyframes float{50%{transform:translateY(-10px) rotate(-4deg)}}
+/* barra agregar */
+.addbar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 16px calc(14px + var(--safeB));background:linear-gradient(180deg,rgba(246,243,236,0),var(--bg) 30%)}
+.addin{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center;background:var(--card);border-radius:22px;padding:8px 8px 8px 18px;box-shadow:0 10px 34px rgba(29,43,36,.16);border:1.5px solid transparent;transition:border-color .2s}
+.addin:focus-within{border-color:var(--g)}
+.addin input{flex:1;border:0;outline:0;background:none;font-size:17px;font-weight:600;padding:10px 0;min-width:0}
+.addin input::placeholder{color:var(--ink3);font-weight:500}
+.catpick{flex:none;width:44px;height:44px;border-radius:14px;background:var(--bg);font-size:22px;display:flex;align-items:center;justify-content:center}
+.plus{flex:none;width:50px;height:50px;border-radius:16px;background:var(--g);color:#fff;font-size:30px;font-weight:400;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(22,163,116,.35);transition:transform .15s}
+.plus:active{transform:scale(.9) rotate(90deg)}
+.sugs{max-width:860px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:8px}
+.sug{display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:14px;background:var(--card);box-shadow:var(--sh);font-weight:600;font-size:14px;animation:pop .25s both}
+.sug span{font-size:19px}
+/* hojas */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(20,28,24,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:all .25s}
+.ov.on{opacity:1;visibility:visible}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:620px;margin:0 auto;background:var(--card);border-radius:30px 30px 0 0;padding:12px 22px calc(26px + var(--safeB));transform:translateY(105%);transition:transform .38s cubic-bezier(.16,1,.3,1);max-height:88dvh;overflow:auto}
+.sheet.on{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 16px}
+.sheet h3{margin:0 0 4px;font:600 25px 'Fredoka',ui-rounded,system-ui,sans-serif}
+.sheet .sub{color:var(--ink2);margin:0 0 20px;line-height:1.5}
+.lbl{display:block;font-weight:700;font-size:13px;color:var(--ink2);margin:16px 0 8px;letter-spacing:.02em}
+.inp{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;font-size:17px;font-weight:600;outline:0;background:#FCFBF8;transition:border-color .2s}
+.inp:focus{border-color:var(--g)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cat{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:14px;border:1.5px solid var(--line);font-weight:600;font-size:13.5px;text-align:left}
+.cat.on{border-color:var(--g);background:var(--gs);color:var(--g2)}
+.cat span{font-size:19px}
+.row2{display:flex;gap:10px;margin-top:24px}
+.bbig{flex:1;padding:16px;border-radius:18px;font-weight:800;font-size:16px;transition:transform .15s}
+.bbig:active{transform:scale(.97)}
+.bbig.g{background:var(--g);color:#fff;box-shadow:0 8px 20px rgba(22,163,116,.3)}
+.bbig.s{background:var(--bg)}
+.bbig.r{background:#FDECEA;color:#B4372B}
+.mi{display:flex;align-items:center;gap:14px;width:100%;padding:15px 6px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px;text-align:left}
+.mi:last-child{border:0}.mi span{width:40px;height:40px;border-radius:13px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:19px}
+.mi small{display:block;color:var(--ink3);font-weight:500;font-size:13px;margin-top:2px}
+.code{font:700 40px 'Fredoka',ui-rounded,system-ui,sans-serif;letter-spacing:.14em;text-align:center;padding:18px;border-radius:20px;background:var(--gs);color:var(--g2);margin:6px 0 14px}
+.days{display:flex;gap:6px}
+.day{flex:1;min-width:0;height:46px;border-radius:14px;border:1.5px solid var(--line);font-weight:700}
+.day.on{background:var(--g);border-color:var(--g);color:#fff}
+.seg{display:flex;background:var(--bg);border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;padding:11px 6px;border-radius:12px;font-weight:700;font-size:14px;color:var(--ink2)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.hint{font-size:13px;color:var(--ink3);line-height:1.5;margin-top:12px}
+/* onboarding */
+#ob{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;display:none}
+#ob .in{max-width:480px;margin:0 auto;padding:calc(var(--safeT) + 50px) 26px 40px;animation:fadeUp .5s both}
+#ob img{width:92px;height:92px;border-radius:24px;box-shadow:0 14px 30px rgba(14,107,79,.25)}
+#ob h1{font:700 38px/1.05 'Fredoka',ui-rounded,system-ui,sans-serif;margin:26px 0 10px;letter-spacing:-.01em}
+#ob p{color:var(--ink2);line-height:1.55;margin:0 0 6px;font-size:16px}
+.choice{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--card);box-shadow:var(--sh);border-radius:22px;padding:18px;margin-top:12px;border:2px solid transparent;transition:all .2s}
+.choice.on{border-color:var(--g)}
+.choice span{font-size:30px}.choice b{display:block;font-size:17px}.choice small{color:var(--ink2);font-weight:500}
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(104px + var(--safeB));transform:translate(-50%,30px);z-index:60;background:var(--ink);color:#fff;padding:13px 16px 13px 18px;border-radius:16px;font-weight:600;font-size:14.5px;display:flex;gap:14px;align-items:center;opacity:0;visibility:hidden;transition:all .3s cubic-bezier(.16,1,.3,1);box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#toast button{color:#7DE3B9;font-weight:800}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}.tile .e{font-size:50px}.hello h1{font-size:38px}}
+</style></head>
+<body>
+<div id="splash"><img src="icon-192.png" alt=""><div class="t">Súper</div><div class="s">Nuestra lista, siempre al día</div></div>
+
+<div id="ob"><div class="in" id="obIn"></div></div>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <div class="hello"><small id="hola">Hola 👋</small><h1 id="lname">Nuestra lista</h1></div>
+    <div class="ring"><svg width="62" height="62"><circle cx="31" cy="31" r="26" fill="none" stroke="#E7E2D7" stroke-width="7"/><circle id="ringC" cx="31" cy="31" r="26" fill="none" stroke="#16A374" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" style="transition:stroke-dashoffset .6s cubic-bezier(.16,1,.3,1)"/></svg><b id="ringT">0/0</b></div>
+    <button class="ibtn" id="bellB" aria-label="Notificaciones"><span id="bellI">🔔</span></button>
+    <button class="ibtn" id="menuB" aria-label="Menú">⚙️</button>
+  </div>
+  <div class="meta">
+    <span class="chip"><i class="live" id="live"></i><span id="liveT">En vivo</span><span class="av" id="av"></span></span>
+    <button class="chip cal" id="calB">🗓️ <span id="calT">Elegir día de súper</span></button>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div id="freqBox"></div>
+  <div id="list"></div>
+  <div id="cartBox"></div>
+</div>
+
+<div class="addbar"><div class="sugs" id="sugs"></div>
+  <div class="addin"><button class="catpick" id="catPick" aria-label="Categoría">🛒</button><input id="addI" placeholder="¿Qué falta? Ej. 2 leches" autocomplete="off" enterkeyhint="done"><button class="plus" id="addB" aria-label="Agregar">+</button></div>
+</div>
+
+<div class="ov" id="ov"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetIn"></div></div>
+<div id="toast"><span id="toastT"></span><button id="toastB"></button></div>
+<canvas id="confetti"></canvas>
+
+<script>
+const APP_V='1.0';
+const SB=supabase.createClient('https://npryoickunxvtdlkoswu.supabase.co','sb_publishable__DeaYDXCkodjQ7T-vLQf6Q_mgVk_8TV');
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:(k,d)=>{try{const v=localStorage.getItem('sp_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('sp_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ===== Categorías ===== */
+const CATS=[
+ {id:'frutas',n:'Frutas y verduras',e:'🥕',c:'#E6F6DE'},
+ {id:'refri',n:'Refri y carnes',e:'🧀',c:'#FFF1D6'},
+ {id:'despensa',n:'Despensa',e:'🥫',c:'#FBE7DA'},
+ {id:'pan',n:'Pan y tortillas',e:'🥖',c:'#F7ECDD'},
+ {id:'bebidas',n:'Bebidas',e:'🥤',c:'#E1F0FB'},
+ {id:'congelados',n:'Congelados',e:'🧊',c:'#E4F4F7'},
+ {id:'botanas',n:'Botanas y dulces',e:'🍫',c:'#F6E3EC'},
+ {id:'lavar',n:'Para lavar y limpiar',e:'🧼',c:'#E3ECFC'},
+ {id:'personal',n:'Personal',e:'🧴',c:'#EFE6FA'},
+ {id:'hogar',n:'Hogar',e:'🏠',c:'#EEEAE2'},
+ {id:'mascotas',n:'Mascotas',e:'🐾',c:'#F4EBDD'},
+ {id:'bebe',n:'Bebé',e:'🍼',c:'#FCE8EF'},
+ {id:'farmacia',n:'Farmacia',e:'💊',c:'#E9F3EF'},
+ {id:'otros',n:'Otros',e:'🛒',c:'#EFEDE8'}];
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const AVC=['#16A374','#E07A5F','#5B7FDB','#B565C9','#D9A21B','#3AA0B5'];
+/* ===== Diccionario: emoji + categoría ===== */
+const D=[
+['jab[oó]n (de |para )?(ropa|polvo)|detergente|ariel|roma|foca|ace\\b|persil','🧺','lavar'],['suavizante|downy|suavitel','🌸','lavar'],['cloro|clorox','🫧','lavar'],['fabuloso|pinol|limpiador|multiusos|desengrasante','🧴','lavar'],['lavatrastes|salvo|axion|jab[oó]n (de |para )?trastes','🍽️','lavar'],['esponja|fibra|estropajo','🧽','lavar'],['escoba|trapeador|recogedor|mechud','🧹','lavar'],['bolsa(s)? (de |para )?basura','🗑️','lavar'],['guantes','🧤','lavar'],['aromatizante|glade','🌬️','lavar'],['insecticida|raid','🪳','lavar'],
+['papel (de )?ba[nñ]o|papel higi[eé]nico|petalo|regio|charmin','🧻','personal'],['shampoo|champ[uú]','🧴','personal'],['acondicionador','🧴','personal'],['jab[oó]n( de (ba[nñ]o|tocador|manos))?$|jab[oó]n (de )?(ba[nñ]o|tocador|manos)|dove|palmolive','🧼','personal'],['pasta (de )?dientes|colgate|crest','🪥','personal'],['cepillo( de dientes)?','🪥','personal'],['hilo dental|enjuague','🦷','personal'],['desodorante|rexona|axe','💨','personal'],['toallas? (femeninas|sanitarias)|kotex|saba|tampones','🌸','personal'],['rastrillo|gillette|rasurar|espuma de afeitar','🪒','personal'],['crema (corporal|para manos|facial)|lubriderm|nivea','🧴','personal'],['bloqueador|protector solar','🧴','personal'],['algod[oó]n|cotonetes|hisopos','☁️','personal'],['perfume|loci[oó]n','🌺','personal'],['gel( para (el )?cabello)?$|gel (de|para) cabello','💇','personal'],['maquillaje|labial|rimel','💄','personal'],
+['medicina|paracetamol|ibuprofeno|aspirina|pastillas|jarabe|vitaminas|curitas|alcohol|termometro|term[oó]metro','💊','farmacia'],['cubrebocas','😷','farmacia'],
+['pa[nñ]al(es)?|huggies|kleen ?bebe','👶','bebe'],['toallitas( h[uú]medas)?','🧻','bebe'],['f[oó]rmula|leche para beb[eé]','🍼','bebe'],['papilla|gerber','🥣','bebe'],
+['croquetas|dog ?chow|pedigree|comida (de|para) (perro|gato)','🐶','mascotas'],['arena (de|para) gato','🐱','mascotas'],['premios? (para )?(perro|gato)','🦴','mascotas'],
+['foco|focos','💡','hogar'],['pilas|bater[ií]as','🔋','hogar'],['servilletas|toallas de papel|papel (de )?cocina','🧻','hogar'],['papel aluminio|aluminio|plastico (para )?(alimentos|envolver)|egapack','🫙','hogar'],['velas|veladora','🕯️','hogar'],['cerillos|encendedor','🔥','hogar'],['vasos (desechables)?|platos (desechables)?|cucharas desechables','🥤','hogar'],['bolsas (ziploc|herm[eé]ticas)|ziploc','🛍️','hogar'],['gas\\b','🔥','hogar'],
+['leche','🥛','refri'],['huevo','🥚','refri'],['queso|panela|oaxaca|manchego','🧀','refri'],['yogurt|yoghurt|yogur','🥛','refri'],['crema','🥛','refri'],['mantequilla|margarina','🧈','refri'],['jam[oó]n|salchich[oó]n|pavo','🥓','refri'],['salchicha','🌭','refri'],['tocino','🥓','refri'],['chorizo','🌭','refri'],['pollo|pechuga|alitas|muslos','🍗','refri'],['carne|res|bistec|molida|arrachera|costilla','🥩','refri'],['cerdo|puerco|chuleta','🥩','refri'],['pescado|filete|tilapia|salm[oó]n','🐟','refri'],['camar[oó]n|camarones','🦐','refri'],
+['tortilla','🫓','pan'],['pan( blanco| integral| de caja| bimbo)?$|bimbo|bolillo|telera','🍞','pan'],['pan dulce|conchas|cuernito|croissant','🥐','pan'],['tostadas','🫓','pan'],['galletas|marias|emperador','🍪','botanas'],
+['manzana','🍎','frutas'],['pl[aá]tano|banana','🍌','frutas'],['naranja','🍊','frutas'],['lim[oó]n|limones','🍋','frutas'],['uva','🍇','frutas'],['fresa','🍓','frutas'],['sand[ií]a','🍉','frutas'],['pi[nñ]a','🍍','frutas'],['mango','🥭','frutas'],['papaya','🍈','frutas'],['mel[oó]n','🍈','frutas'],['pera','🍐','frutas'],['durazno','🍑','frutas'],['aguacate','🥑','frutas'],['jitomate|tomate','🍅','frutas'],['cebolla','🧅','frutas'],['ajo','🧄','frutas'],['chile|jalape[nñ]o|serrano|poblano','🌶️','frutas'],['papa(s)?$|papas$','🥔','frutas'],['zanahoria','🥕','frutas'],['lechuga|espinaca|acelga','🥬','frutas'],['pepino','🥒','frutas'],['br[oó]coli|coliflor','🥦','frutas'],['elote|ma[ií]z','🌽','frutas'],['calabaza|calabacita','🥒','frutas'],['champi[nñ]on|hongos','🍄','frutas'],['cilantro|perejil|epazote','🌿','frutas'],['nopal','🌵','frutas'],['ch[ií]charo|ejote','🫛','frutas'],['coco','🥥','frutas'],['kiwi','🥝','frutas'],['cereza','🍒','frutas'],
+['agua','💧','bebidas'],['refresco|coca|pepsi|sprite|fanta|squirt','🥤','bebidas'],['jugo|jumex|boing','🧃','bebidas'],['cerveza|chela|modelo|corona|tecate|indio|xx','🍺','bebidas'],['vino','🍷','bebidas'],['tequila|mezcal|ron|whisky|vodka','🥃','bebidas'],['caf[eé]|nescaf[eé]','☕','despensa'],['t[eé]\\b|t[eé] de','🍵','despensa'],['electrolit|suero','🧃','bebidas'],['hielo','🧊','congelados'],['helado|nieve','🍨','congelados'],['pizza','🍕','congelados'],['nuggets|papas a la francesa','🍟','congelados'],
+['arroz','🍚','despensa'],['frijol','🫘','despensa'],['pasta|spaguetti|espagueti|fideo|macarr[oó]n|codito','🍝','despensa'],['sopa|mar[uú]chan|sopa instant','🍜','despensa'],['aceite','🫒','despensa'],['az[uú]car','🍬','despensa'],['sal\\b|sal de','🧂','despensa'],['pimienta|comino|or[eé]gano|especias|consom[eé]|knorr','🧂','despensa'],['harina|hot ?cakes','🌾','despensa'],['avena','🥣','despensa'],['cereal|zucaritas|choco krispis|corn flakes','🥣','despensa'],['at[uú]n','🐟','despensa'],['sardina','🐟','despensa'],['mayonesa|mcCormick|mostaza|catsup|ketchup|salsa','🫙','despensa'],['mermelada','🍓','despensa'],['crema de cacahuate|nutella','🥜','despensa'],['miel','🍯','despensa'],['chiles en lata|chipotle|lata|enlatad','🥫','despensa'],['pur[eé] de tomate','🥫','despensa'],['gelatina','🍮','despensa'],['vinagre','🫙','despensa'],['caldo','🍲','despensa'],['granola|semillas|nueces|almendras|cacahuate','🥜','botanas'],
+['chocolate','🍫','botanas'],['papitas|sabritas|doritos|ruffles|botana|cheetos|takis','🍿','botanas'],['palomitas','🍿','botanas'],['dulces|gomitas|chicles|paleta','🍬','botanas'],['pastel|panqu[eé]','🍰','botanas']];
+const DR=D.map(([r,e,c])=>[new RegExp('(^|\\s)('+r+')','i'),e,c]);
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function guess(name){const n=name.toLowerCase();for(const [r,e,c] of DR){if(r.test(n)||r.test(norm(n)))return {e,c}}return {e:'🛒',c:'otros'}}
+const emojiOf=it=>{const g=guess(it.nombre);return g.c===it.categoria||g.e!=='🛒'?g.e:(CAT[it.categoria]||CAT.otros).e};
+function parse(txt){let t=txt.trim().replace(/\s+/g,' ');let q='';
+ let m=t.match(/^(medio|media)\s+(kilo|kg|litro|lt)s?\s+(de\s+)?(.+)/i);if(m){q='½ '+(/k/i.test(m[2])?'kg':'L');t=m[4]}
+ else if((m=t.match(/^(\d+(?:[.,]\d+)?|un|una|dos|tres|cuatro|cinco|seis|doce)\s*(kg|kilos?|g|gr|gramos|l|lt|litros?|pzas?|piezas?|paquetes?|paq|bolsas?|latas?|cajas?|botellas?|docenas?|rollos?)?\s+(de\s+)?(.+)/i))){
+   const nums={un:'1',una:'1',dos:'2',tres:'3',cuatro:'4',cinco:'5',seis:'6',doce:'12'};let n=nums[m[1].toLowerCase()]||m[1];
+   let u=(m[2]||'').toLowerCase();const U={kilo:'kg',kilos:'kg',kg:'kg',g:'g',gr:'g',gramos:'g',l:'L',lt:'L',litro:'L',litros:'L'};u=U[u]||u.replace(/s$/,'');
+   q=(n+(u?' '+u:'')).trim();t=m[4];if(q==='1')q=''}
+ else if((m=t.match(/^(.+?)\s+x\s*(\d+)$/i))){t=m[1];q=m[2]}
+ t=t.charAt(0).toUpperCase()+t.slice(1);return {nombre:t.slice(0,80),cantidad:q.slice(0,20)}}
+
+/* ===== Estado ===== */
+let S={codigo:ls.get('codigo',null),nombre:ls.get('nombre',''),lista:ls.get('cache',null),filtro:'todo',catSel:null};
+const items=()=>S.lista?S.lista.items:[];
+async function rpc(fn,args){const {data,error}=await SB.rpc(fn,args);if(error)throw error;return data}
+function setLive(ok){$('#live').classList.toggle('off',!ok);$('#liveT').textContent=ok?'En vivo':'Sin conexión'}
+let loading=false,again=false;
+async function cargar(){if(!S.codigo)return;if(loading){again=true;return}loading=true;
+ try{const d=await rpc('super_abrir',{p_codigo:S.codigo});if(!d){toast('Esa lista ya no existe');salir(true);return}S.lista=d;ls.set('cache',d);setLive(true);render()}catch(e){setLive(false)}
+ loading=false;if(again){again=false;cargar()}}
+/* ===== En vivo (aviso entre teléfonos) ===== */
+let ch=null;
+function conectar(){if(ch)SB.removeChannel(ch);ch=SB.channel('super-'+S.codigo,{config:{broadcast:{self:false}}});
+ ch.on('broadcast',{event:'cambio'},()=>{clearTimeout(window._rt);window._rt=setTimeout(cargar,250)}).subscribe(st=>{if(st==='SUBSCRIBED')setLive(true)})}
+const avisar=()=>{try{ch&&ch.send({type:'broadcast',event:'cambio',payload:{q:S.nombre}})}catch(e){}};
+async function hacer(fn,args,optim){if(optim)optim();render();try{await rpc(fn,args);avisar();setTimeout(cargar,150);return true}catch(e){toast('No se pudo guardar. Revisa tu internet.');setLive(false);cargar();return false}}
+
+/* ===== Render ===== */
+function render(){if(!S.lista)return;const L=S.lista,its=items();
+ $('#lname').textContent=L.nombre;$('#hola').textContent=`Hola, ${S.nombre||'👋'} 👋`;
+ const pend=its.filter(i=>!i.hecho),done=its.filter(i=>i.hecho),tot=its.length;
+ $('#ringT').textContent=`${done.length}/${tot}`;$('#ringC').style.strokeDashoffset=163.4*(1-(tot?done.length/tot:0));
+ const ppl=[...new Set(its.map(i=>i.quien).filter(Boolean).concat(S.nombre?[S.nombre]:[]))].slice(0,4);
+ $('#av').innerHTML=ppl.map(p=>`<span style="background:${col(p)}" title="${esc(p)}">${esc(p[0].toUpperCase())}</span>`).join('');
+ $('#calT').textContent=proxTexto();
+ // filtros
+ const counts={};pend.forEach(i=>counts[i.categoria]=(counts[i.categoria]||0)+1);
+ const fcats=CATS.filter(c=>counts[c.id]);if(S.filtro!=='todo'&&!counts[S.filtro])S.filtro='todo';
+ $('#filters').innerHTML=pend.length?`<button class="fl ${S.filtro==='todo'?'on':''}" data-f="todo">Todo<i>${pend.length}</i></button>`+fcats.map(c=>`<button class="fl ${S.filtro===c.id?'on':''}" data-f="${c.id}">${c.e} ${c.n.split(' ')[0]}<i>${counts[c.id]}</i></button>`).join(''):'';
+ // frecuentes
+ const pn=new Set(pend.map(i=>norm(i.nombre)));const fq=(L.frecuentes||[]).filter(f=>!pn.has(norm(f.nombre))).slice(0,12);
+ $('#freqBox').innerHTML=fq.length?`<div class="sec-t"><h2>Lo de siempre</h2></div><div class="freq">${fq.map(f=>{const g=guess(f.nombre);return `<button class="fq" data-fq="${esc(f.nombre)}" data-c="${esc(f.categoria)}"><span>${g.e!=='🛒'?g.e:(CAT[f.categoria]||CAT.otros).e}</span>${esc(cap(f.nombre))}<b>+</b></button>`}).join('')}</div>`:'';
+ // lista
+ let h='';
+ if(!pend.length){h=done.length?`<div class="empty"><div class="big">🎉</div><h3>¡Ya tienen todo!</h3><p>Cuando terminen, toquen <b>Terminar compra</b> para dejar la lista limpia.</p></div>`:`<div class="empty"><div class="big">🧺</div><h3>La lista está vacía</h3><p>Escribe abajo lo que falta.<br>Lo que agregues le aparece al instante a tu pareja.</p></div>`}
+ else{const show=S.filtro==='todo'?CATS:CATS.filter(c=>c.id===S.filtro);
+  for(const c of show){const g=pend.filter(i=>i.categoria===c.id);if(!g.length)continue;
+   h+=`<div class="cathead"><span class="d" style="background:${c.c}">${c.e}</span>${c.n}<em>${g.length}</em></div><div class="grid">`+
+   g.map((i,k)=>`<div class="tile" data-id="${i.id}" style="background:${c.c};animation-delay:${Math.min(k*35,300)}ms">${i.cantidad?`<span class="q">${esc(i.cantidad)}</span>`:''}${i.nota?'<span class="nt">📝</span>':''}<div class="e">${emojiOf(i)}</div><div class="n">${esc(i.nombre)}</div>${i.quien&&ppl.length>1?`<div class="w" style="background:${col(i.quien)}" title="Lo agregó ${esc(i.quien)}">${esc(i.quien[0].toUpperCase())}</div>`:''}</div>`).join('')+`</div>`}}
+ $('#list').innerHTML=h;
+ $('#cartBox').innerHTML=done.length?`<div class="cart"><div class="cart-h"><h3>🛒 Ya en el carrito <em style="font-style:normal;color:var(--ink3);font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif">${done.length}</em></h3><button class="btn-g" id="finB">Terminar compra</button></div>`+
+  done.map(i=>`<div class="crow" data-un="${i.id}"><span class="ck">✓</span><span class="e">${emojiOf(i)}</span><span class="n">${esc(i.nombre)}${i.cantidad?' · '+esc(i.cantidad):''}</span>${i.hecho_por?`<small>${esc(i.hecho_por)}</small>`:''}</div>`).join('')+`</div>`:'';
+}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function col(n){let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return AVC[h%AVC.length]}
+
+/* ===== Agregar ===== */
+const addI=$('#addI');
+function catActual(){return S.catSel||guess(parse(addI.value).nombre).c}
+function updPick(){const v=addI.value.trim();const c=v?catActual():null;$('#catPick').textContent=c?(S.catSel?CAT[c].e:guess(parse(v).nombre).e):'🛒';sugs()}
+function sugs(){const v=norm(addI.value.trim());if(!v){$('#sugs').innerHTML='';return}
+ const pn=new Set(items().filter(i=>!i.hecho).map(i=>norm(i.nombre)));const pool=new Map();
+ (S.lista?.frecuentes||[]).forEach(f=>pool.set(norm(f.nombre),cap(f.nombre)));
+ COMUNES.forEach(c=>{if(!pool.has(norm(c)))pool.set(norm(c),c)});
+ const r=[...pool].filter(([k])=>k.includes(v)&&!pn.has(k)&&k!==v).slice(0,6);
+ $('#sugs').innerHTML=r.map(([k,n])=>`<button class="sug" data-s="${esc(n)}"><span>${guess(n).e}</span>${esc(n)}</button>`).join('')}
+const COMUNES=['Leche','Huevo','Tortillas','Pan de caja','Jamón','Queso panela','Pollo','Carne molida','Arroz','Frijol','Aceite','Azúcar','Café','Jitomate','Cebolla','Aguacate','Limones','Plátanos','Manzanas','Papas','Agua','Refresco','Papel de baño','Jabón para ropa','Suavizante','Cloro','Lavatrastes','Shampoo','Pasta de dientes','Desodorante','Servilletas','Bolsas de basura','Croquetas','Pañales','Yogurt','Crema','Mantequilla','Cereal','Atún','Galletas'];
+async function agregar(txt,catForce){const p=parse(txt);if(!p.nombre)return;const g=guess(p.nombre);const cat=catForce||S.catSel||g.c;
+ const dup=items().find(i=>!i.hecho&&norm(i.nombre)===norm(p.nombre));if(dup){toast(`${dup.nombre} ya está en la lista`);flash(dup.id);return}
+ const id=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c=='x'?r:(r&3|8)).toString(16)});
+ const it={id,nombre:p.nombre,categoria:cat,cantidad:p.cantidad,nota:'',hecho:false,quien:S.nombre,hecho_por:'',creado:new Date().toISOString()};
+ S.catSel=null;addI.value='';updPick();if(navigator.vibrate)navigator.vibrate(12);
+ const ok=await hacer('super_guardar',{p_codigo:S.codigo,p_id:id,p_nombre:it.nombre,p_categoria:cat,p_cantidad:it.cantidad,p_nota:'',p_quien:S.nombre},()=>{S.lista.items.push(it)});if(ok)avisarPareja(it.nombre)}
+function flash(id){const el=document.querySelector(`.tile[data-id="${id}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:500})}}
+$('#addB').onclick=()=>{if(addI.value.trim())agregar(addI.value);else addI.focus()};
+addI.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(addI.value.trim())agregar(addI.value)}});
+addI.addEventListener('input',updPick);
+$('#sugs').addEventListener('click',e=>{const b=e.target.closest('.sug');if(b)agregar(b.dataset.s)});
+$('#catPick').onclick=()=>{const cur=addI.value.trim()?catActual():null;abrir(`<h3>¿En qué sección va?</h3><p class="sub">${addI.value.trim()?esc(parse(addI.value).nombre):'Elige la sección y luego escribe el producto'}</p><div class="cats">${CATS.map(c=>`<button class="cat ${cur===c.id?'on':''}" data-pc="${c.id}"><span>${c.e}</span>${c.n}</button>`).join('')}</div>`);
+ $('#sheetIn').onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;S.catSel=b.dataset.pc;cerrar();updPick();addI.focus()}};
+
+/* ===== Tocar productos ===== */
+let lp=null,lpFired=false;
+$('#list').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t)return;lpFired=false;lp=setTimeout(()=>{lpFired=true;if(navigator.vibrate)navigator.vibrate(20);editar(t.dataset.id)},480)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('#list').addEventListener(ev,()=>clearTimeout(lp)));
+$('#list').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
+$('#list').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||lpFired)return;const id=t.dataset.id;if(t.classList.contains('done'))return;
+ t.classList.add('done');if(navigator.vibrate)navigator.vibrate([10,40,10]);
+ setTimeout(()=>hacer('super_marcar',{p_codigo:S.codigo,p_id:id,p_hecho:true,p_quien:S.nombre},()=>{const i=items().find(x=>x.id===id);if(i){i.hecho=true;i.hecho_por=S.nombre}}).then(()=>{if(items().length&&items().every(i=>i.hecho))confeti()}),520)});
+$('#cartBox').addEventListener('click',e=>{if(e.target.closest('#finB')){terminar();return}const r=e.target.closest('[data-un]');if(!r)return;const id=r.dataset.un;
+ hacer('super_marcar',{p_codigo:S.codigo,p_id:id,p_hecho:false,p_quien:S.nombre},()=>{const i=items().find(x=>x.id===id);if(i){i.hecho=false;i.hecho_por=''}})});
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filtro=b.dataset.f;render()});
+$('#freqBox').addEventListener('click',e=>{const b=e.target.closest('[data-fq]');if(!b)return;b.animate([{transform:'scale(1)'},{transform:'scale(.85)'},{transform:'scale(1)'}],{duration:250});agregar(cap(b.dataset.fq),b.dataset.c)});
+
+function editar(id){const i=items().find(x=>x.id===id);if(!i)return;let cat=i.categoria;
+ abrir(`<h3>${emojiOf(i)} Editar</h3><p class="sub">Agregado por ${esc(i.quien||'alguien')}</p>
+ <label class="lbl">PRODUCTO</label><input class="inp" id="eN" value="${esc(i.nombre)}" maxlength="80">
+ <label class="lbl">CANTIDAD</label><input class="inp" id="eQ" value="${esc(i.cantidad)}" placeholder="Ej. 2, 1 kg, 3 paquetes" maxlength="20">
+ <label class="lbl">NOTA</label><input class="inp" id="eT" value="${esc(i.nota)}" placeholder="Ej. la marca de siempre, sin lactosa…" maxlength="120">
+ <label class="lbl">SECCIÓN</label><div class="cats">${CATS.map(c=>`<button class="cat ${cat===c.id?'on':''}" data-ec="${c.id}"><span>${c.e}</span>${c.n}</button>`).join('')}</div>
+ <div class="row2"><button class="bbig r" id="eDel">Quitar</button><button class="bbig g" id="eOk">Guardar</button></div>`);
+ $('#sheetIn').onclick=e=>{const b=e.target.closest('[data-ec]');if(!b)return;cat=b.dataset.ec;document.querySelectorAll('[data-ec]').forEach(x=>x.classList.toggle('on',x===b))};
+ $('#eOk').onclick=()=>{const n=$('#eN').value.trim();if(!n)return;cerrar();hacer('super_guardar',{p_codigo:S.codigo,p_id:id,p_nombre:n,p_categoria:cat,p_cantidad:$('#eQ').value.trim(),p_nota:$('#eT').value.trim(),p_quien:i.quien},()=>Object.assign(i,{nombre:n,categoria:cat,cantidad:$('#eQ').value.trim(),nota:$('#eT').value.trim()}))};
+ $('#eDel').onclick=()=>{cerrar();const copia={...i};hacer('super_borrar',{p_codigo:S.codigo,p_id:id},()=>{S.lista.items=items().filter(x=>x.id!==id)});
+  toast(`Quitaste ${copia.nombre}`,'Deshacer',()=>hacer('super_guardar',{p_codigo:S.codigo,p_id:copia.id,p_nombre:copia.nombre,p_categoria:copia.categoria,p_cantidad:copia.cantidad,p_nota:copia.nota,p_quien:copia.quien},()=>S.lista.items.push(copia)))}}
+function terminar(){const n=items().filter(i=>i.hecho).length;
+ abrir(`<h3>¿Terminaron la compra? 🛍️</h3><p class="sub">Se quitan los ${n} productos que ya están en el carrito. Lo que falte se queda en la lista.</p><div class="row2"><button class="bbig s" id="nNo">Todavía no</button><button class="bbig g" id="nSi">Sí, terminar</button></div>`);
+ $('#nNo').onclick=cerrar;$('#nSi').onclick=()=>{cerrar();confeti();hacer('super_limpiar',{p_codigo:S.codigo},()=>{S.lista.items=items().filter(i=>!i.hecho)});toast('¡Compra terminada! 🎉')}}
+
+/* ===== Día de súper + calendario ===== */
+const DIAS=['Do','Lu','Ma','Mi','Ju','Vi','Sá'],DIASL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],BYD=['SU','MO','TU','WE','TH','FR','SA'];
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function ag(){return Object.assign({modo:'semana',dias:[6],hora:'11:00',aviso:60},S.lista?.agenda||{})}
+function proximas(a,n=1){const out=[];const [hh,mm]=(a.hora||'11:00').split(':').map(Number);let d=new Date();d.setSeconds(0,0);
+ for(let k=0;k<400&&out.length<n;k++){const c=new Date(d.getFullYear(),d.getMonth(),d.getDate()+k,hh,mm);if(c<new Date())continue;
+  const last=new Date(c.getFullYear(),c.getMonth()+1,0).getDate();
+  if(a.modo==='semana'&&a.dias.includes(c.getDay()))out.push(c);
+  if(a.modo==='quincena'&&(c.getDate()===15||c.getDate()===last))out.push(c);
+  if(a.modo==='mes'&&c.getDate()===Math.min(a.diaMes||1,last))out.push(c)}return out}
+function fmtF(d){const hoy=new Date();const man=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+1);const h=d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
+ if(d.toDateString()===hoy.toDateString())return `Hoy · ${h}`;if(d.toDateString()===man.toDateString())return `Mañana · ${h}`;return `${cap(DIASL[d.getDay()])} ${d.getDate()} ${MES[d.getMonth()]} · ${h}`}
+function proxTexto(){if(!S.lista?.agenda||!S.lista.agenda.modo)return 'Elegir día de súper';const p=proximas(ag())[0];return p?'Próximo súper: '+fmtF(p):'Elegir día de súper'}
+function agenda(){let a=ag();
+ const draw=()=>{abrir(`<h3>🗓️ Día de súper</h3><p class="sub">Elijan cuándo van al súper. Se guarda para los dos. Les llega como notificación de la app 🔔 y, si quieren, también en el Calendario del iPhone (nunca en Recordatorios).</p>
+ <label class="lbl">¿CADA CUÁNDO?</label><div class="seg">${[['semana','Cada semana'],['quincena','Quincena'],['mes','Cada mes']].map(([k,t])=>`<button data-m="${k}" class="${a.modo===k?'on':''}">${t}</button>`).join('')}</div>
+ ${a.modo==='semana'?`<label class="lbl">¿QUÉ DÍAS?</label><div class="days">${DIAS.map((d,i)=>`<button class="day ${a.dias.includes(i)?'on':''}" data-d="${i}">${d}</button>`).join('')}</div>`:''}
+ ${a.modo==='quincena'?`<p class="hint">El día 15 y el último de cada mes.</p>`:''}
+ ${a.modo==='mes'?`<label class="lbl">¿QUÉ DÍA DEL MES?</label><input class="inp" id="aDM" type="number" min="1" max="31" value="${a.diaMes||1}">`:''}
+ <label class="lbl">HORA</label><input class="inp" id="aH" type="time" value="${a.hora}">
+ <label class="lbl">¿CUÁNDO AVISAR?</label><div class="seg">${[[0,'A la hora'],[60,'1 h antes'],[720,'Noche antes']].map(([k,t])=>`<button data-av="${k}" class="${a.aviso==k?'on':''}">${t}</button>`).join('')}</div>
+ <div class="row2"><button class="bbig s" id="aSave">Guardar</button><button class="bbig g" id="aCal">Agregar a mi calendario</button></div>
+ <p class="hint">Cada quien toca <b>Agregar a mi calendario</b> en su celular. Se abre el Calendario del iPhone con el evento “🛒 Día de súper” que se repite solo y trae el link de la lista. Si cambian el día, vuelvan a agregarlo.</p>`);
+ const sh=$('#sheetIn');
+ sh.onclick=e=>{const m=e.target.closest('[data-m]'),d=e.target.closest('[data-d]'),v=e.target.closest('[data-av]');
+  if(m){leer();a.modo=m.dataset.m;draw()}if(d){leer();const i=+d.dataset.d;a.dias=a.dias.includes(i)?a.dias.filter(x=>x!==i):[...a.dias,i].sort();if(!a.dias.length)a.dias=[i];draw()}if(v){leer();a.aviso=+v.dataset.av;draw()}};
+ $('#aSave').onclick=async()=>{leer();await guardarAg(a);cerrar();toast('Día de súper guardado ✓')};
+ $('#aCal').onclick=async()=>{leer();await guardarAg(a);descargarICS(a)}};
+ const leer=()=>{const h=$('#aH');if(h&&h.value)a.hora=h.value;const dm=$('#aDM');if(dm)a.diaMes=Math.max(1,Math.min(31,+dm.value||1))};
+ draw()}
+async function guardarAg(a){S.lista.agenda=a;render();try{await rpc('super_agenda',{p_codigo:S.codigo,p_agenda:a});avisar()}catch(e){toast('No se pudo guardar el día')}}
+function descargarICS(a){const p=proximas(a)[0];if(!p){toast('Elige un día');return}
+ const z=n=>String(n).padStart(2,'0');const loc=d=>`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}T${z(d.getHours())}${z(d.getMinutes())}00`;
+ const fin=new Date(p.getTime()+60*60000);let rule='';
+ if(a.modo==='semana')rule='RRULE:FREQ=WEEKLY;BYDAY='+a.dias.map(i=>BYD[i]).join(',');
+ if(a.modo==='quincena')rule='RRULE:FREQ=MONTHLY;BYMONTHDAY=15,-1';
+ if(a.modo==='mes')rule='RRULE:FREQ=MONTHLY;BYMONTHDAY='+(a.diaMes||1);
+ const url=location.origin+location.pathname+'?c='+S.codigo;const now=new Date();
+ const nowZ=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Supernova//Super//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+  'BEGIN:VTIMEZONE','TZID:America/Mexico_City','BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:-0600','TZOFFSETTO:-0600','TZNAME:CST','END:STANDARD','END:VTIMEZONE',
+  'BEGIN:VEVENT','UID:super-'+S.codigo+'@supernova','DTSTAMP:'+nowZ,'DTSTART;TZID=America/Mexico_City:'+loc(p),'DTEND;TZID=America/Mexico_City:'+loc(fin),rule,
+  'SUMMARY:🛒 Día de súper','DESCRIPTION:Abran la lista antes de salir: '+url,'URL:'+url,
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:🛒 Día de súper','TRIGGER:-PT'+(a.aviso||0)+'M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+ const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});const u=URL.createObjectURL(blob);const el=document.createElement('a');el.href=u;el.download='dia-de-super.ics';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+ toast('Toca “Agregar” en el Calendario 📅')}
+$('#calB').onclick=agenda;
+
+
+/* ===== Notificaciones (campanita) ===== */
+const VAPID='BKehAhIMUI-WU5ubu-TkNoTEUSjC8ThbGG3dj_Xz-YCR6q4X17tHI5SWktSFoXBZm1ooX1F7_G2gvAJ52EprVDM';
+const FN='https://npryoickunxvtdlkoswu.supabase.co/functions/v1/super-push';
+const esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const instalada=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64=s=>{const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+async function miSub(){if(!pushOK())return null;const r=await navigator.serviceWorker.ready;return r.pushManager.getSubscription()}
+async function pintarCampana(){const sub=await miSub().catch(()=>null);const on=!!sub&&Notification.permission==='granted';$('#bellB').querySelector('.dot')?.remove();if(!on)$('#bellB').insertAdjacentHTML('beforeend','<span class="dot"></span>');return on}
+async function suscribir(cambios){const r=await navigator.serviceWorker.ready;let sub=await r.pushManager.getSubscription();
+ if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});const j=sub.toJSON();
+ await rpc('super_suscribir',{p_codigo:S.codigo,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_nombre:S.nombre,p_cambios:cambios});ls.set('cambios',cambios);return sub}
+async function campana(){
+ if(!pushOK()||(esIOS&&!instalada())){abrir(`<h3>🔔 Activa los avisos</h3><p class="sub">${esIOS?'En iPhone los avisos solo funcionan cuando la app está en tu pantalla de inicio. Hazlo una vez:':'Tu navegador no permite notificaciones. Ábrela en Chrome o Safari actualizados.'}</p>
+  ${esIOS?`<div class="steps">1. Abre este link en <b>Safari</b><br>2. Toca <b>Compartir</b> <span style="font-size:18px">⬆️</span> (abajo)<br>3. Elige <b>“Agregar a inicio”</b><br>4. Abre <b>Súper</b> desde el ícono y toca otra vez la 🔔</div><p class="hint">Se activa una sola vez en cada celular.</p>`:''}<div class="row2"><button class="bbig g" id="okI">Entendido</button></div>`);$('#okI').onclick=cerrar;return}
+ const on=await pintarCampana();const cambios=ls.get('cambios',true);
+ if(!on){abrir(`<h3><span class="ringing">🔔</span> Que te avise la app</h3><p class="sub">Te llegan como notificación del celular, no en Recordatorios.</p>
+  <div class="opt"><span style="font-size:26px">🗓️</span><div>Día de súper<small>${esc(proxTexto())}</small></div></div>
+  <div class="opt"><span style="font-size:26px">💌</span><div>Cuando tu pareja agregue cosas<small>“Ana agregó Leche, Huevo y 2 más”</small></div><button class="sw ${cambios?'on':''}" id="swC"></button></div>
+  <div class="row2"><button class="bbig g" id="actB">Activar notificaciones</button></div><p class="hint">El celular te va a preguntar si permites notificaciones: toca <b>Permitir</b>.</p>`);
+  let c=cambios;$('#swC').onclick=e=>{c=!c;e.currentTarget.classList.toggle('on',c)};
+  $('#actB').onclick=async()=>{const b=$('#actB');b.disabled=true;b.textContent='Activando…';
+   try{const p=await Notification.requestPermission();if(p!=='granted'){cerrar();toast('No diste permiso. Puedes activarlo en Ajustes → Notificaciones → Súper');return}
+    const sub=await suscribir(c);await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'prueba',endpoint:sub.endpoint})});cerrar();pintarCampana();toast('¡Avisos activados! 🔔');
+    if(!S.lista?.agenda?.modo)setTimeout(()=>{toast('Ahora elige su día de súper','Elegir',agenda)},2800)}
+   catch(e){b.disabled=false;b.textContent='Activar notificaciones';toast('No se pudo activar. Intenta de nuevo.')}};return}
+ abrir(`<h3>🔔 Avisos activados</h3><p class="sub">Te llegan a este celular como notificación de la app.</p>
+  <div class="opt"><span style="font-size:26px">🗓️</span><div>Día de súper<small>${esc(proxTexto())}</small></div><button class="lnk" id="agB" style="font-weight:700;color:var(--g2)">Cambiar</button></div>
+  <div class="opt"><span style="font-size:26px">💌</span><div>Cuando tu pareja agregue cosas<small>Te aviso qué agregó</small></div><button class="sw ${cambios?'on':''}" id="swC"></button></div>
+  <div class="row2"><button class="bbig s" id="prB">Mandarme una prueba</button><button class="bbig r" id="offB">Apagar</button></div>`);
+ $('#agB').onclick=()=>{cerrar();setTimeout(agenda,250)};
+ $('#swC').onclick=async e=>{const v=!ls.get('cambios',true);e.currentTarget.classList.toggle('on',v);try{await suscribir(v);toast(v?'Te aviso cuando agreguen cosas':'Ya no te aviso de cambios')}catch(_){toast('No se pudo guardar')}};
+ $('#prB').onclick=async()=>{const s=await miSub();fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accion:'prueba',endpoint:s.endpoint})});toast('Te mandé una prueba 🔔')};
+ $('#offB').onclick=async()=>{const s=await miSub();if(s){await rpc('super_desuscribir',{p_endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}cerrar();pintarCampana();toast('Avisos apagados')}}
+$('#bellB').onclick=campana;
+let colaAv=[],tAv=null;
+function avisarPareja(nombre){colaAv.push(nombre);clearTimeout(tAv);tAv=setTimeout(async()=>{const l=colaAv.splice(0);if(!l.length)return;
+ const texto=l.length<=3?l.join(', ').replace(/, ([^,]*)$/,' y $1'):`${l.slice(0,2).join(', ')} y ${l.length-2} más`;let ep='';try{ep=(await miSub())?.endpoint||''}catch(_){}
+ fetch(FN,{method:'POST',headers:{'content-type':'application/json'},keepalive:true,body:JSON.stringify({accion:'cambio',codigo:S.codigo,quien:S.nombre,texto,endpoint:ep})}).catch(()=>{})},6000)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&colaAv.length){clearTimeout(tAv);tAv=setTimeout(()=>{},0);const l=colaAv.splice(0);const texto=l.length<=3?l.join(', ').replace(/, ([^,]*)$/,' y $1'):`${l.slice(0,2).join(', ')} y ${l.length-2} más`;fetch(FN,{method:'POST',headers:{'content-type':'application/json'},keepalive:true,body:JSON.stringify({accion:'cambio',codigo:S.codigo,quien:S.nombre,texto})}).catch(()=>{})}});
+
+/* ===== Menú ===== */
+$('#menuB').onclick=()=>{abrir(`<h3>${esc(S.lista?.nombre||'Lista')}</h3><p class="sub">Código de la lista: <b>${esc(S.codigo)}</b></p>
+ <button class="mi" id="mShare"><span>💌</span><div>Invitar a mi pareja<small>Manda el link por WhatsApp</small></div></button>
+ <button class="mi" id="mBell"><span>🔔</span><div>Notificaciones<small>Día de súper y lo que agregue tu pareja</small></div></button>
+ <button class="mi" id="mCal"><span>🗓️</span><div>Día de súper<small>${esc(proxTexto())}</small></div></button>
+ <button class="mi" id="mName"><span>🙋</span><div>Mi nombre<small>${esc(S.nombre||'Sin nombre')}</small></div></button>
+ <button class="mi" id="mList"><span>✏️</span><div>Nombre de la lista<small>${esc(S.lista?.nombre||'')}</small></div></button>
+ <button class="mi" id="mOut"><span>🚪</span><div>Salir de esta lista<small>Puedes volver con el código</small></div></button>`);
+ $('#mShare').onclick=compartir;$('#mBell').onclick=()=>{cerrar();setTimeout(campana,250)};$('#mCal').onclick=()=>{cerrar();setTimeout(agenda,250)};
+ $('#mName').onclick=()=>pedirTexto('¿Cómo te llamas?','Así te verá tu pareja en la lista',S.nombre,v=>{S.nombre=v;ls.set('nombre',v);render();miSub().then(x=>x&&suscribir(ls.get('cambios',true))).catch(()=>{})});
+ $('#mList').onclick=()=>pedirTexto('Nombre de la lista','Ej. Súper de la casa',S.lista.nombre,async v=>{S.lista.nombre=v;render();await rpc('super_renombrar',{p_codigo:S.codigo,p_nombre:v}).catch(()=>{});avisar()});
+ $('#mOut').onclick=()=>{abrir(`<h3>¿Salir de la lista?</h3><p class="sub">La lista no se borra. Para volver necesitas el código <b>${esc(S.codigo)}</b>.</p><div class="row2"><button class="bbig s" id="oNo">Cancelar</button><button class="bbig r" id="oSi">Salir</button></div>`);$('#oNo').onclick=cerrar;$('#oSi').onclick=()=>{cerrar();salir()}}};
+function compartir(){const url=location.origin+location.pathname+'?c='+S.codigo;const txt=`🛒 Te invito a nuestra lista del súper "${S.lista?.nombre||''}". Ábrela aquí y agrégala a tu pantalla de inicio: ${url}`;
+ if(navigator.share)navigator.share({title:'Nuestra lista del súper',text:txt}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(txt)}
+function pedirTexto(t,sub,val,ok){abrir(`<h3>${t}</h3><p class="sub">${sub}</p><input class="inp" id="pT" value="${esc(val||'')}" maxlength="40"><div class="row2"><button class="bbig g" id="pOk">Guardar</button></div>`);
+ setTimeout(()=>$('#pT').focus(),350);const go=()=>{const v=$('#pT').value.trim();if(!v)return;cerrar();ok(v)};$('#pOk').onclick=go;$('#pT').onkeydown=e=>{if(e.key==='Enter')go()}}
+function salir(silent){ls.set('codigo',null);ls.set('cache',null);S.codigo=null;S.lista=null;if(ch)SB.removeChannel(ch);onboarding()}
+
+/* ===== Hojas, toast, confeti ===== */
+function abrir(h){$('#sheetIn').innerHTML=h;$('#sheetIn').onclick=null;$('#ov').classList.add('on');$('#sheet').classList.add('on')}
+function cerrar(){$('#ov').classList.remove('on');$('#sheet').classList.remove('on')}
+$('#ov').onclick=cerrar;
+let tt=null;function toast(m,b,fn){$('#toastT').textContent=m;const B=$('#toastB');B.textContent=b||'';B.style.display=b?'':'none';B.onclick=()=>{fn&&fn();$('#toast').classList.remove('on')};$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),b?5000:2600)}
+function confeti(){const c=$('#confetti'),g=c.getContext('2d');c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;g.scale(devicePixelRatio,devicePixelRatio);
+ const cols=['#16A374','#FFD27A','#FF8A9A','#5B7FDB','#B8F5C9','#E07A5F'];const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,r:Math.random()*6+4,c:cols[Math.random()*6|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+ let f=0;(function fr(){g.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r/2,-p.r/3,p.r,p.r*.66);g.restore()});if(++f<150)requestAnimationFrame(fr);else g.clearRect(0,0,innerWidth,innerHeight)})()}
+
+/* ===== Bienvenida ===== */
+function onboarding(prefill){const ob=$('#ob');ob.style.display='block';let modo=prefill?'unir':'crear';
+ const draw=()=>{$('#obIn').innerHTML=`<img src="icon-192.png" alt=""><h1>La lista del súper<br>de los dos 🛒</h1><p>Lo que uno agrega le aparece al otro al instante. Sin cuentas ni contraseñas.</p>
+  <label class="lbl" style="margin-top:28px">¿CÓMO TE LLAMAS?</label><input class="inp" id="oN" placeholder="Tu nombre" value="${esc(S.nombre)}" maxlength="30">
+  <button class="choice ${modo==='crear'?'on':''}" data-o="crear"><span>✨</span><div><b>Crear nuestra lista</b><small>Y luego invitas a tu pareja</small></div></button>
+  <button class="choice ${modo==='unir'?'on':''}" data-o="unir"><span>💌</span><div><b>Ya me invitaron</b><small>Tengo un link o un código</small></div></button>
+  ${modo==='crear'?`<label class="lbl">NOMBRE DE LA LISTA</label><input class="inp" id="oL" placeholder="Ej. Súper de la casa" value="Súper de la casa" maxlength="40">`:`<label class="lbl">CÓDIGO</label><input class="inp" id="oC" placeholder="Ej. K7M2Q9XR" value="${esc(prefill||'')}" maxlength="12" style="text-transform:uppercase;letter-spacing:.12em">`}
+  <div class="row2"><button class="bbig g" id="oGo">${modo==='crear'?'Crear lista':'Entrar a la lista'}</button></div>`;
+  $('#obIn').onclick=e=>{const b=e.target.closest('[data-o]');if(b){S.nombre=$('#oN').value.trim();modo=b.dataset.o;draw()}};
+  $('#oGo').onclick=async()=>{const n=$('#oN').value.trim();if(!n){$('#oN').focus();toast('Escribe tu nombre');return}S.nombre=n;ls.set('nombre',n);
+   const btn=$('#oGo');btn.disabled=true;btn.textContent='Un momento…';
+   try{if(modo==='crear'){const r=await rpc('super_crear',{p_nombre:$('#oL').value.trim()||'Súper de la casa'});await entrar(r.codigo,true)}
+    else{const c=$('#oC').value.trim().toUpperCase();const d=await rpc('super_abrir',{p_codigo:c});if(!d){toast('No encontré esa lista. Revisa el código.');btn.disabled=false;btn.textContent='Entrar a la lista';return}await entrar(c)}}
+   catch(e){toast('Sin conexión. Intenta de nuevo.');btn.disabled=false;draw()}}};draw()}
+async function entrar(c,nueva){S.codigo=c;ls.set('codigo',c);$('#ob').style.display='none';history.replaceState(null,'',location.pathname);conectar();await cargar();setTimeout(pintarCampana,800);
+ if(nueva)setTimeout(()=>{abrir(`<h3>¡Lista creada! 🎉</h3><p class="sub">Invita a tu pareja para que vean la misma lista. Este es el código, por si lo quiere escribir:</p><div class="code">${esc(c)}</div><div class="row2"><button class="bbig g" id="nShare">💌 Mandar invitación</button></div><button class="bbig s" style="width:100%;margin-top:10px" id="nCal">🗓️ Elegir día de súper</button>`);$('#nShare').onclick=compartir;$('#nCal').onclick=()=>{cerrar();setTimeout(agenda,250)}},400)}
+
+/* ===== Arranque ===== */
+(async function(){const q=new URLSearchParams(location.search).get('c');
+ setTimeout(()=>$('#splash').classList.add('out'),900);
+ if(q&&q.toUpperCase()!==S.codigo){if(S.nombre){try{const d=await rpc('super_abrir',{p_codigo:q.toUpperCase()});if(d){await entrar(q.toUpperCase());return}}catch(e){}}onboarding(q.toUpperCase());return}
+ if(!S.codigo){onboarding();return}
+ render();conectar();cargar();setTimeout(pintarCampana,1200)})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){cargar();verificarVersion()}});
+setInterval(()=>{if(!document.hidden)cargar()},20000);
+function verificarVersion(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{if(v.trim()&&v.trim()!==APP_V)location.reload()}).catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go==='refresh')cargar()})}
+</script>
+</body></html>
