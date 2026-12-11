@@ -197,7 +197,10 @@ input,select{font:inherit;color:var(--ink)}
 <canvas id="confetti"></canvas>
 
 <script>
-const APP_V='1.0';
+const APP_V='1.1';
+function reportar(m,d){try{fetch('https://npryoickunxvtdlkoswu.supabase.co/rest/v1/rpc/super_error',{method:'POST',keepalive:true,headers:{'content-type':'application/json',apikey:'sb_publishable__DeaYDXCkodjQ7T-vLQf6Q_mgVk_8TV'},body:JSON.stringify({p_codigo:(window.S&&S.codigo)||'',p_mensaje:String(m).slice(0,500),p_donde:String(d||'').slice(0,200),p_ua:navigator.userAgent.slice(0,200)})})}catch(e){}}
+window.addEventListener('error',e=>reportar(e.message,(e.filename||'')+':'+e.lineno));
+window.addEventListener('unhandledrejection',e=>reportar(e.reason&&(e.reason.message||e.reason),'promesa'));
 const SB=supabase.createClient('https://npryoickunxvtdlkoswu.supabase.co','sb_publishable__DeaYDXCkodjQ7T-vLQf6Q_mgVk_8TV');
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:(k,d)=>{try{const v=localStorage.getItem('sp_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('sp_'+k,JSON.stringify(v))}catch(e){}}};
@@ -248,17 +251,18 @@ function parse(txt){let t=txt.trim().replace(/\s+/g,' ');let q='';
  t=t.charAt(0).toUpperCase()+t.slice(1);return {nombre:t.slice(0,80),cantidad:q.slice(0,20)}}
 
 /* ===== Estado ===== */
-let S={codigo:ls.get('codigo',null),nombre:ls.get('nombre',''),lista:ls.get('cache',null),filtro:'todo',catSel:null};
+var S={codigo:ls.get('codigo',null),nombre:ls.get('nombre',''),lista:ls.get('cache',null),filtro:'todo',catSel:null};
 const items=()=>S.lista?S.lista.items:[];
-async function rpc(fn,args){const {data,error}=await SB.rpc(fn,args);if(error)throw error;return data}
+async function rpc(fn,args){const lim=new Promise((_,r)=>setTimeout(()=>r(new Error('tardó demasiado')),15000));const {data,error}=await Promise.race([SB.rpc(fn,args),lim]);if(error)throw error;return data}
 function setLive(ok){$('#live').classList.toggle('off',!ok);$('#liveT').textContent=ok?'En vivo':'Sin conexión'}
 let loading=false,again=false;
 async function cargar(){if(!S.codigo)return;if(loading){again=true;return}loading=true;
- try{const d=await rpc('super_abrir',{p_codigo:S.codigo});if(!d){toast('Esa lista ya no existe');salir(true);return}S.lista=d;ls.set('cache',d);setLive(true);render()}catch(e){setLive(false)}
+ try{const d=await rpc('super_abrir',{p_codigo:S.codigo});if(!d){toast('Esa lista ya no existe');salir(true);return}S.lista=d;ls.set('cache',d);setLive(true);try{render()}catch(er){reportar(er.message,'render')}}catch(e){setLive(false);reportar(e.message||e,'cargar')}
  loading=false;if(again){again=false;cargar()}}
 /* ===== En vivo (aviso entre teléfonos) ===== */
 let ch=null;
-function conectar(){if(ch)SB.removeChannel(ch);ch=SB.channel('super-'+S.codigo,{config:{broadcast:{self:false}}});
+function conectar(){try{conectar0()}catch(e){reportar(e.message,'conectar')}}
+function conectar0(){if(ch)try{SB.removeChannel(ch)}catch(_){}ch=SB.channel('super-'+S.codigo,{config:{broadcast:{self:false}}});
  ch.on('broadcast',{event:'cambio'},()=>{clearTimeout(window._rt);window._rt=setTimeout(cargar,250)}).subscribe(st=>{if(st==='SUBSCRIBED')setLive(true)})}
 const avisar=()=>{try{ch&&ch.send({type:'broadcast',event:'cambio',payload:{q:S.nombre}})}catch(e){}};
 async function hacer(fn,args,optim){if(optim)optim();render();try{await rpc(fn,args);avisar();setTimeout(cargar,150);return true}catch(e){toast('No se pudo guardar. Revisa tu internet.');setLive(false);cargar();return false}}
@@ -472,19 +476,23 @@ function onboarding(prefill){const ob=$('#ob');ob.style.display='block';let modo
   <div class="row2"><button class="bbig g" id="oGo">${modo==='crear'?'Crear lista':'Entrar a la lista'}</button></div>`;
   $('#obIn').onclick=e=>{const b=e.target.closest('[data-o]');if(b){S.nombre=$('#oN').value.trim();modo=b.dataset.o;draw()}};
   $('#oGo').onclick=async()=>{const n=$('#oN').value.trim();if(!n){$('#oN').focus();toast('Escribe tu nombre');return}S.nombre=n;ls.set('nombre',n);
-   const btn=$('#oGo');btn.disabled=true;btn.textContent='Un momento…';
-   try{if(modo==='crear'){const r=await rpc('super_crear',{p_nombre:$('#oL').value.trim()||'Súper de la casa'});await entrar(r.codigo,true)}
-    else{const c=$('#oC').value.trim().toUpperCase();const d=await rpc('super_abrir',{p_codigo:c});if(!d){toast('No encontré esa lista. Revisa el código.');btn.disabled=false;btn.textContent='Entrar a la lista';return}await entrar(c)}}
-   catch(e){toast('Sin conexión. Intenta de nuevo.');btn.disabled=false;draw()}}};draw()}
-async function entrar(c,nueva){S.codigo=c;ls.set('codigo',c);$('#ob').style.display='none';history.replaceState(null,'',location.pathname);conectar();await cargar();setTimeout(pintarCampana,800);
+   const btn=$('#oGo');if(btn.disabled)return;btn.disabled=true;btn.textContent='Un momento…';
+   if(modo==='crear'){const nom=$('#oL').value.trim()||'Súper de la casa';let r=null;
+    for(let k=0;k<3&&!r;k++){try{r=await rpc('super_crear',{p_nombre:nom})}catch(e){reportar(e.message||e,'crear '+k);await new Promise(z=>setTimeout(z,1200))}}
+    if(!r||!r.codigo){toast('No hay conexión con el servidor. Revisa tu internet e intenta otra vez.');btn.disabled=false;btn.textContent='Crear lista';return}
+    await entrar(r.codigo,true)}
+   else{const c=$('#oC').value.trim().toUpperCase();let d;try{d=await rpc('super_abrir',{p_codigo:c})}catch(e){reportar(e.message||e,'unir');toast('Sin conexión. Intenta de nuevo.');btn.disabled=false;btn.textContent='Entrar a la lista';return}
+    if(!d){toast('No encontré esa lista. Revisa el código.');btn.disabled=false;btn.textContent='Entrar a la lista';return}S.lista=d;ls.set('cache',d);await entrar(c)}}};draw()}
+async function entrar(c,nueva){S.codigo=c;ls.set('codigo',c);$('#ob').style.display='none';try{history.replaceState(null,'',location.pathname)}catch(_){}cargando();conectar();await cargar();if(!S.lista){cargando(true)}setTimeout(pintarCampana,800);
  if(nueva)setTimeout(()=>{abrir(`<h3>¡Lista creada! 🎉</h3><p class="sub">Invita a tu pareja para que vean la misma lista. Este es el código, por si lo quiere escribir:</p><div class="code">${esc(c)}</div><div class="row2"><button class="bbig g" id="nShare">💌 Mandar invitación</button></div><button class="bbig s" style="width:100%;margin-top:10px" id="nCal">🗓️ Elegir día de súper</button>`);$('#nShare').onclick=compartir;$('#nCal').onclick=()=>{cerrar();setTimeout(agenda,250)}},400)}
 
+function cargando(err){if(S.lista)return;$('#list').innerHTML=err?`<div class="empty"><div class="big">📶</div><h3>No pude abrir la lista</h3><p>Revisa tu internet.</p><div class="row2" style="max-width:300px;margin:22px auto 0"><button class="bbig g" onclick="cargar()">Reintentar</button></div></div>`:`<div class="empty"><div class="big">🧺</div><h3>Abriendo tu lista…</h3></div>`}
 /* ===== Arranque ===== */
 (async function(){const q=new URLSearchParams(location.search).get('c');
  setTimeout(()=>$('#splash').classList.add('out'),900);
  if(q&&q.toUpperCase()!==S.codigo){if(S.nombre){try{const d=await rpc('super_abrir',{p_codigo:q.toUpperCase()});if(d){await entrar(q.toUpperCase());return}}catch(e){}}onboarding(q.toUpperCase());return}
  if(!S.codigo){onboarding();return}
- render();conectar();cargar();setTimeout(pintarCampana,1200)})();
+ if(S.lista)render();else cargando();conectar();cargar().then(()=>{if(!S.lista)cargando(true)});setTimeout(pintarCampana,1200)})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){cargar();verificarVersion()}});
 setInterval(()=>{if(!document.hidden)cargar()},20000);
 function verificarVersion(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{if(v.trim()&&v.trim()!==APP_V)location.reload()}).catch(()=>{})}
