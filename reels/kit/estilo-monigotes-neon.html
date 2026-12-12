@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}body{background:#000;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif}
+#st{position:relative;width:1080px;height:1920px;background:radial-gradient(900px 1100px at 50% 45%,#1b1b1e 0%,#0a0a0b 55%,#000 100%)}
+svg{position:absolute;inset:0}
+#gr{position:absolute;inset:0;width:1080px;height:1920px;opacity:.07;mix-blend-mode:screen;image-rendering:pixelated}
+#vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.75) 100%)}
+</style></head><body><div id="st"><svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg><img id="gr" src="grain0.png"><div id="vg"></div></div>
+<script>
+const W='#F4F4F2',PU='#B9A3FF',O=0.25;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,
+eb=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+const V=v=>v+O; // voice time -> video time
+const SC=[[0,2.3],[2.3,5.25],[5.25,6.7],[6.7,10.15],[10.15,12.55],[12.55,15.35],[15.35,18.55],[18.55,24.2]];
+function sa(t,i){const[a,b]=SC[i];const last=i==SC.length-1;const fin=i==0?1:eo(p(t,a,a+.4));const fo=last?1:1-eio(p(t,b-.2,b+.15));return Math.min(fin,fo)}
+const G=(s,f='gl')=>`<g filter="url(#${f})">${s}</g>`;
+function pill(txt,x,y,al,acc){const w=txt.length*23+130;return `<g opacity="${al}" transform="translate(${x-w/2},${y})"><rect x="0" y="0" width="${w}" height="76" rx="38" fill="#0c0c0d" stroke="${W}" stroke-width="3"/><circle cx="42" cy="38" r="7" fill="${acc||W}"/><text x="${w/2+14}" y="50" text-anchor="middle" font-size="33" font-weight="800" letter-spacing="2.5" fill="${W}">${txt}</text></g>`}
+function guy(x,y,o={}){const s=o.s||1,r=o.r||0,al=o.al??1;return `<g opacity="${al}" transform="translate(${x},${y}) rotate(${r}) scale(${s})"><ellipse cx="0" cy="4" rx="60" ry="9" fill="#fff" opacity=".12"/>${G(`<rect x="-44" y="-160" width="88" height="160" rx="44" fill="${W}"/><circle cx="0" cy="-208" r="36" fill="${W}"/><circle cx="0" cy="-208" r="50" fill="none" stroke="${W}" stroke-width="3.5"/>`)}</g>`}
+function circ(cx,cy,r,k,sw=4){const L=2*Math.PI*r;return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${W}" stroke-width="${sw}" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-k)}" transform="rotate(-90 ${cx} ${cy})"/>`}
+function clock(cx,cy,r,k,ang){let s=circ(cx,cy,r,k);for(let i=0;i<12;i++){const a=i*Math.PI/6,a1=r-14,a2=r-(i%3?6:22);s+=`<line x1="${cx+Math.sin(a)*a1}" y1="${cy-Math.cos(a)*a1}" x2="${cx+Math.sin(a)*(r-4)}" y2="${cy-Math.cos(a)*(r-4)}" stroke="${W}" stroke-width="3" opacity="${k}"/>`}
+const h=ang/12,m=ang;s+=`<g opacity="${k}"><line x1="${cx}" y1="${cy}" x2="${cx+Math.sin(h*Math.PI/180)*r*.5}" y2="${cy-Math.cos(h*Math.PI/180)*r*.5}" stroke="${W}" stroke-width="7" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${cx+Math.sin(m*Math.PI/180)*r*.78}" y2="${cy-Math.cos(m*Math.PI/180)*r*.78}" stroke="${W}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="${W}"/></g>`;return G(s)}
+function coin(x,y,al=1){return `<g opacity="${al}"><ellipse cx="${x}" cy="${y+12}" rx="46" ry="15" fill="#0b0b0b" stroke="${W}" stroke-width="3.5"/><rect x="${x-46}" y="${y}" width="92" height="12" fill="#0b0b0b"/><line x1="${x-46}" y1="${y}" x2="${x-46}" y2="${y+12}" stroke="${W}" stroke-width="3.5"/><line x1="${x+46}" y1="${y}" x2="${x+46}" y2="${y+12}" stroke="${W}" stroke-width="3.5"/><ellipse cx="${x}" cy="${y}" rx="46" ry="15" fill="#0b0b0b" stroke="${W}" stroke-width="3.5"/></g>`}
+function gear(cx,cy,R,rot,n=8){let d='';for(let i=0;i<n*2;i++){const a0=(i/(n*2))*Math.PI*2+rot,a1=((i+1)/(n*2))*Math.PI*2+rot,rr=i%2?R*.78:R;d+=`${i?'L':'M'}${cx+Math.cos(a0)*rr},${cy+Math.sin(a0)*rr}L${cx+Math.cos(a1)*rr},${cy+Math.sin(a1)*rr}`}return `<path d="${d}Z" fill="none" stroke="${W}" stroke-width="3.5"/><circle cx="${cx}" cy="${cy}" r="${R*.3}" fill="none" stroke="${W}" stroke-width="3.5"/>`}
+function laptop(x,y,al=1,lit=0){return `<g opacity="${al}">${G(`<rect x="${x-95}" y="${y-140}" width="190" height="128" rx="12" fill="#0b0b0b" stroke="${W}" stroke-width="4"/><line x1="${x-125}" y1="${y-6}" x2="${x+125}" y2="${y-6}" stroke="${W}" stroke-width="7" stroke-linecap="round"/>`)}${[0,1,2].map(i=>`<rect x="${x-66}" y="${y-114+i*30}" width="${(i==2?70:132)*cl(lit*3-i)}" height="9" rx="4.5" fill="${W}" opacity=".85"/>`).join('')}</g>`}
+function robot(x,y,t,al=1,s=1){const bob=Math.sin(t*9)*5,blink=(t%2.4)>2.28?.15:1;return `<g opacity="${al}" transform="translate(${x},${y+bob}) scale(${s})"><ellipse cx="0" cy="${-bob+4}" rx="70" ry="9" fill="#fff" opacity=".12"/>${G(`<rect x="-34" y="-40" width="18" height="40" rx="9" fill="${W}"/><rect x="16" y="-40" width="18" height="40" rx="9" fill="${W}"/><rect x="-80" y="-200" width="160" height="160" rx="34" fill="#0b0b0b" stroke="${W}" stroke-width="5"/><rect x="-58" y="-176" width="116" height="92" rx="22" fill="none" stroke="${W}" stroke-width="3"/><rect x="-34" y="${-158+ (1-blink)*18}" width="20" height="${44*blink}" rx="10" fill="${PU}"/><rect x="14" y="${-158+(1-blink)*18}" width="20" height="${44*blink}" rx="10" fill="${PU}"/>`)}</g>`}
+function phone(x,y,w,h,inner=''){return G(`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${w*.14}" fill="#0b0b0b" stroke="${W}" stroke-width="5"/><rect x="${x-34}" y="${y-h/2+20}" width="68" height="16" rx="8" fill="${W}"/>`)+inner}
+function heart(x,y,s,fill='none'){return `<path transform="translate(${x},${y}) scale(${s})" d="M0,12 C-30,-14 -14,-38 0,-22 C14,-38 30,-14 0,12Z" fill="${fill}" stroke="${W}" stroke-width="${3.5/s}" stroke-linejoin="round"/>`}
+function check(x,y,k){return `<path d="M${x-14},${y} L${x-4},${y+11} L${x+16},${y-12}" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="50" stroke-dashoffset="${50*(1-k)}"/>`}
+function logo(cx,cy,s,al){const R=150*s;return `<g opacity="${al}"><clipPath id="lc${Math.round(cx)}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><image href="logo.png" x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}" clip-path="url(#lc${Math.round(cx)})"/></g>`}
+function ripple(cx,cy,t,t0,al){let s='';for(let i=0;i<3;i++){const k=((t-t0)*.6+i/3)%1;if(t<t0)continue;s+=`<circle cx="${cx}" cy="${cy}" r="${170+k*190}" fill="none" stroke="${W}" stroke-width="2.5" opacity="${(1-k)*.45*al}"/>`}return s}
+function store(x,y,al){let aw='';for(let i=0;i<6;i++)aw+=`<path d="M${x-150+i*50},${y-230} q25,40 50,0" fill="none" stroke="${W}" stroke-width="4"/>`;return `<g opacity="${al}">${G(`<rect x="${x-150}" y="${y-270}" width="300" height="40" rx="6" fill="#0b0b0b" stroke="${W}" stroke-width="4"/>${aw}<rect x="${x-130}" y="${y-205}" width="260" height="205" fill="none" stroke="${W}" stroke-width="4"/><rect x="${x-40}" y="${y-120}" width="80" height="120" rx="6" fill="none" stroke="${W}" stroke-width="4"/><rect x="${x-110}" y="${y-180}" width="60" height="50" rx="6" fill="none" stroke="${W}" stroke-width="3"/><rect x="${x+50}" y="${y-180}" width="60" height="50" rx="6" fill="none" stroke="${W}" stroke-width="3"/>`)}</g>`}
+function gift(x,y,open,al){const ly=-open*120,lr=-open*18;return `<g opacity="${al}">${G(`<rect x="${x-120}" y="${y-170}" width="240" height="170" rx="10" fill="#0b0b0b" stroke="${W}" stroke-width="5"/><line x1="${x}" y1="${y-170}" x2="${x}" y2="${y}" stroke="${W}" stroke-width="5"/><g transform="translate(${x},${y-170+ly}) rotate(${lr})"><rect x="-140" y="-50" width="280" height="50" rx="10" fill="#0b0b0b" stroke="${W}" stroke-width="5"/><line x1="0" y1="-50" x2="0" y2="0" stroke="${W}" stroke-width="5"/><path d="M0,-50 C-60,-110 -90,-50 0,-50 C90,-50 60,-110 0,-50" fill="none" stroke="${W}" stroke-width="5"/></g>`)}</g>`}
+function rays(cx,cy,r1,r2,k,rot,n=14){let s='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rot;s+=`<line x1="${cx+Math.cos(a)*r1}" y1="${cy+Math.sin(a)*r1}" x2="${cx+Math.cos(a)*lerp(r1,r2,k)}" y2="${cy+Math.sin(a)*lerp(r1,r2,k)}" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity="${k}"/>`}return G(s)}
+function txt(s,x,y,size,al=1,o={}){return `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${size}" font-weight="${o.w||800}" letter-spacing="${o.ls||0}" fill="${o.f||W}" opacity="${al}" ${o.fl?'filter="url(#gl)"':''}>${s}</text>`}
+const FY=1350;
+function bg(t){let s='';for(let i=0;i<34;i++){const x=(i*397)%1040+20,y0=(i*733)%1900,y=(y0-t*(10+i%5*6)+1920)%1920;s+=`<circle cx="${x}" cy="${y}" r="${1.2+i%3*.9}" fill="${W}" opacity="${.10+(i%4)*.05}"/>`}
+s+=`<line x1="40" y1="${FY}" x2="1040" y2="${FY}" stroke="${W}" stroke-width="2" stroke-dasharray="6 10" opacity=".35"/>`;return s}
+function draw(t){let s=`<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="gl2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+bg(t);
+ // camera push per scene
+ let a;
+ // ---- S1 trabajar
+ if((a=sa(t,0))>0){const k=eo(p(t,.1,.7));const hrs=Math.floor(lerp(8,14,p(t,.9,2.2)));s+=pill('TE ENSEÑARON A TRABAJAR',540,250,a*eo(p(t,0,.4)));
+  s+=`<g opacity="${a}">${clock(700,820,150,k,t*900)}${txt(hrs+' H',700,1050,56,k*eo(p(t,.6,1)),{fl:1})}${txt('HORAS',700,1090,24,k*.7,{ls:6,w:700})}${laptop(560,FY,eo(p(t,.3,.8)),(t*1.3)%1)}${guy(330,FY+Math.abs(Math.sin(t*14))*-6)}</g>`}
+ // ---- S2 dinero rinda
+ if((a=sa(t,1))>0){const n=Math.floor(cl((t-2.45)/.18,0,6));const out=p(t,V(4.15),V(4.15)+1);let st='';const left=Math.round(lerp(n,1,out));
+  for(let i=0;i<6;i++){const dropk=eb(p(t,2.45+i*.18,2.45+i*.18+.35));if(i<n||dropk>0){const yy=FY-16-i*24-(1-dropk)*420;const gone=i>=left&&out>0;const fx=gone?p(t,V(4.15)+(5-i)*.12,V(4.15)+(5-i)*.12+.55):0;
+   st+=coin(640+eo(fx)*520,yy-Math.sin(fx*Math.PI)*120,dropk*(1-fx))}}
+  s+=pill('NADIE TE ENSEÑÓ A QUE RINDA',540,250,a);s+=`<g opacity="${a}">${G(st,'gl')}${txt('TU DINERO',640,FY+60,26,eo(p(t,2.6,3)),{ls:6,w:700})}`;
+  if(out>0){for(let j=0;j<3;j++){const kk=eo(p(t,V(4.2)+j*.15,V(4.2)+j*.15+.4));s+=`<line x1="${720+j*20}" y1="${FY-120-j*40}" x2="${720+j*20+180*kk}" y2="${FY-120-j*40}" stroke="${W}" stroke-width="3" stroke-dasharray="10 10" opacity="${kk*.7}"/><path d="M${900+j*20+ (kk-1)*180},${FY-132-j*40} l14,12 l-14,12" fill="none" stroke="${W}" stroke-width="3" opacity="${kk*.7}"/>`}}
+  const q=eb(p(t,V(4.25),V(4.25)+.4));s+=txt('?',330,FY-330,110,q,{fl:1})+guy(330,FY,{s:1,r:Math.sin(t*3)*2})+'</g>'}
+ // ---- S3 redes
+ if((a=sa(t,2))>0){const k=eb(p(t,5.35,5.85));let inner='';const dots=Math.floor((t*3)%4);
+  inner+=`<g opacity="${k}"><rect x="560" y="680" width="240" height="240" rx="18" fill="none" stroke="${W}" stroke-width="3.5" opacity=".7"/>${heart(600,970,1,'none')}${txt('0',640,980,34,1,{a:'start'})}${txt('•'.repeat(dots),680,1070,60,.8)}${txt('SIN MENSAJES',680,1130,22,.6,{ls:5,w:700})}</g>`;
+  s+=pill('NI A VENDER EN REDES',540,250,a);s+=`<g opacity="${a}"><g transform="translate(680,900) scale(${lerp(.85,1,k)}) translate(-680,-900)" opacity="${k}">${phone(680,900,340,620,inner)}</g>${guy(330,FY,{r:-3})}${txt('...',330,FY-320,90,eo(p(t,5.6,6)),{fl:1})}</g>`}
+ // ---- S4 IA
+ if((a=sa(t,3))>0){const rx=lerp(1250,720,eio(p(t,V(6.9),V(7.9))));const work=p(t,V(8.4),V(9.6));s+=pill('NI A PONER LA IA A TRABAJAR',540,250,a);
+  const lean=eio(p(t,V(8.6),V(9.1)));let ch='';['IDEAS','RESPUESTAS','TEXTOS'].forEach((w,i)=>{const kk=eo(p(t,V(8.5)+i*.35,V(8.5)+i*.35+.4));ch+=`<g opacity="${kk}" transform="translate(${560+ (1-kk)*30},${560+i*90})">${check(0,0,kk)}${txt(w,40,12,32,1,{a:'start',ls:4})}</g>`});
+  s+=`<g opacity="${a}">${G(gear(850,1010,56,t*2)+gear(930,955,36,-t*3.2,7),'gl')}<g opacity="${eo(p(t,V(7.3),V(7.9)))}">${''}</g>${G(ch)}${robot(rx,FY,t)}${guy(300,FY,{r:-lean*9})}${txt('z',360+lean*10,FY-300-((t*40)%40),40*lean,lean*.8,{fl:1})}</g>`}
+ // ---- S5 brand
+ if((a=sa(t,4))>0){const k=eb(p(t,V(10.7),V(10.7)+.6));const tr=eo(p(t,V(10.8),V(11.4)));s+=pill('POR ESO EXISTE',540,250,a*eo(p(t,10.2,10.6)));
+  s+=`<g opacity="${a}">${ripple(540,780,t,V(10.75),a)}${logo(540,780,k*1.15,cl(k))}${txt('SUPERNOVA',540,1080,92,tr,{ls:lerp(40,14,tr),fl:1})}${txt('ACADEMIA',540,1160,46,eo(p(t,V(11.44),V(11.44)+.5)),{ls:22,f:PU,w:700})}${guy(lerp(330,170,eio(p(t,10.2,10.9))),FY,{s:.8})}</g>`}
+ // ---- S6 7 lecciones
+ if((a=sa(t,5))>0){const k=eb(p(t,12.6,13.1));let inner='';for(let i=0;i<7;i++){const kk=eo(p(t,V(12.5)+i*.2,V(12.5)+i*.2+.35));const y=640+i*84;inner+=`<g opacity="${kk}" transform="translate(${(1-kk)*40},0)"><rect x="560" y="${y}" width="260" height="64" rx="16" fill="none" stroke="${W}" stroke-width="3"/><circle cx="598" cy="${y+32}" r="16" fill="${i==0?PU:'none'}" stroke="${W}" stroke-width="3"/><rect x="630" y="${y+26}" width="${150-i%3*30}" height="11" rx="5.5" fill="${W}" opacity=".7"/></g>`}
+  const box=eb(p(t,V(12.4),V(12.4)+.5));s+=pill('7 LECCIONES · DESDE TU CELULAR',540,250,a);
+  s+=`<g opacity="${a}"><g opacity="${k}">${phone(690,920,340,720,'')}${G(inner,'gl')}</g><g opacity="${cl(box)}" transform="translate(250,700) scale(${box})">${G(`<rect x="-80" y="-100" width="160" height="200" rx="34" fill="#0b0b0b" stroke="${W}" stroke-width="5"/>`)}${txt('7',0,48,150,1,{fl:1})}</g>${txt('CORTAS',250,870,26,eo(p(t,V(13.2),V(13.6))),{ls:6,w:700})}${guy(250,FY+(Math.sin(t*6)>.6?-10:0))}</g>`}
+ // ---- S7 cursos
+ if((a=sa(t,6))>0){const items=[['FINANZAS',V(15.2)],['REDES',V(16.08)],['IA',V(16.72)]];let s7='';
+  items.forEach(([n,tt],i)=>{const x=200+i*340,y=640,k=eb(p(t,tt,tt+.45)),on=p(t,tt,tt+.2);let ic='';
+   if(i==0)ic=coin(x,y+40)+coin(x,y+16)+coin(x,y-8)+txt('$',x,y-30,44,1);if(i==1)ic=`<rect x="${x-45}" y="${y-70}" width="90" height="150" rx="16" fill="none" stroke="${W}" stroke-width="4"/>`+heart(x,y+10,1.1,on>0.5?W:'none');
+   if(i==2)ic=`<g transform="translate(${x},${y+95}) scale(.55)">${robot(0,0,t,1,1)}</g>`;
+   s7+=`<g opacity="${cl(k)}" transform="translate(${x},${y}) scale(${lerp(.6,1,k)}) translate(${-x},${-y})"><rect x="${x-130}" y="${y-140}" width="260" height="280" rx="30" fill="#0b0b0b" stroke="${W}" stroke-width="${on>.5?5:3}"/>${ic}${txt(n,x,y+190,32,1,{ls:5})}</g>`;
+   const lk=eo(p(t,V(17.2)+i*.1,V(17.2)+i*.1+.5));s7+=`<line x1="${x}" y1="${y+220}" x2="${lerp(x,700,lk)}" y2="${lerp(y+220,1040,lk)}" stroke="${W}" stroke-width="3" stroke-dasharray="8 10" opacity="${lk*.7}"/>`});
+  const sk=eb(p(t,V(17.25),V(17.25)+.5));s+=pill('FINANZAS · REDES · IA',540,250,a);
+  s+=`<g opacity="${a}">${G(s7)}${store(700,FY,cl(sk))}${txt('TU NEGOCIO',700,FY+60,26,cl(sk),{ls:6,w:700})}${guy(300,FY)}</g>`}
+ // ---- S8 gratis + CTA
+ if((a=sa(t,7))>0){const op=eb(p(t,V(19.1),V(19.1)+.5));const jump=p(t,V(19.15),V(19.15)+.6);const cta=eo(p(t,V(19.95),V(19.95)+.5));const g=1-cta;
+  s+=pill('LA PRIMERA ES GRATIS',540,250,a,PU);
+  let sp='';for(let i=0;i<10;i++){const an=i/10*Math.PI*2,kk=eo(p(t,V(19.15),V(19.15)+.9));sp+=`<circle cx="${640+Math.cos(an)*kk*220}" cy="${1000+Math.sin(an)*kk*180-kk*60}" r="${6*(1-kk)+2}" fill="${i%3?W:PU}" opacity="${(1-kk)*1.2}"/>`}
+  s+=`<g opacity="${a}"><g opacity="${g}">${rays(640,1080,120,230,op,t*.5,12)}${gift(640,FY,op,1)}${G(sp)}${txt('GRATIS',640,820,120,eo(p(t,V(19.15),V(19.15)+.4)),{fl:1,ls:4})}</g>`;
+  const cw=720;s+=`<g opacity="${cta}" transform="translate(0,${(1-cta)*40})">${txt('ESCRÍBEME',540,820,44,1,{ls:10,w:700})}<g filter="url(#gl)"><rect x="${540-200}" y="870" width="400" height="150" rx="40" fill="${W}"/></g>${txt('CURSO',540,975,96,1,{f:'#000',ls:6})}${txt('POR DM',540,1110,44,eo(p(t,V(21.1),V(21.5))),{ls:10,w:700})}${txt('@supernova.digitall',540,1190,34,eo(p(t,V(21.3),V(21.8))),{w:500,f:PU})}</g>`;
+  s+=guy(lerp(330,260,cta),FY-Math.sin(jump*Math.PI)*120,{s:lerp(1,.85,cta)})+'</g>'}
+ // watermark
+ s+=`<g opacity=".55">${logo(692,1709,.13,1)}${txt('@supernova.digitall',720,1717,24,1,{a:'start',w:600})}</g>`;
+ return s}
+function setT(t){document.getElementById('sv').innerHTML=draw(t);document.getElementById('gr').src='grain'+(Math.floor(t*12)%4)+'.png'}
+setT(0);
+</script></body></html>

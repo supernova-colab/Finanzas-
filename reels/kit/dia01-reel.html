@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}body{background:#000;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;color:#F4F2EE}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;background:#06040b}
+#bg{position:absolute;inset:-200px}
+svg{position:absolute;inset:0}
+#cap{position:absolute;left:60px;right:60px;top:1330px;text-align:center;font:800 70px/1.18 'Inter Display',Inter;letter-spacing:-.025em}
+#cap .w{display:inline-block;margin:0 .1em}
+#cap .k{display:inline-block;background:#B9A3FF;color:#0b0812;padding:2px 22px 6px;border-radius:14px;transform:skewX(-8deg);box-shadow:0 0 40px rgba(139,92,246,.55)}
+#cap .k span{display:inline-block;transform:skewX(8deg)}
+#pill{position:absolute;top:150px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:14px 28px;border-radius:99px;border:2px solid rgba(185,163,255,.5);background:rgba(139,92,246,.14);font:700 28px Inter;letter-spacing:.18em;white-space:nowrap}
+#pill img{width:40px;height:40px;border-radius:50%}
+#pill b{color:#C9B8FF}
+#gr{position:absolute;inset:0;width:1080px;height:1920px;opacity:.07;mix-blend-mode:screen}
+#vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.7) 100%)}
+</style></head><body><div id="st"><div id="bg"></div><svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg><div id="pill"><img src="logo.png"><span>1% MEJOR · <b>DÍA 1</b></span></div><div id="cap"></div><div id="vg"></div><img id="gr" src="grain0.png"></div>
+<script>
+const O=.3,V=v=>v+O,END=27.6;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+eb=x=>{x=cl(x);const c=1.8;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+const W='#F4F2EE',PU='#B9A3FF',PD='#8B5CF6';
+const SC=[[0,V(6.0)],[V(6.0),V(9.0)],[V(9.0),V(13.45)],[V(13.45),V(19.75)],[V(19.75),V(22.33)],[V(22.33),END]];
+function sa(t,i){const[a,b]=SC[i];const fin=i==0?1:eo(p(t,a,a+.35));const fo=i==SC.length-1?1:1-eio(p(t,b-.2,b+.15));return Math.min(fin,fo)}
+const G=s=>`<g filter="url(#gl)">${s}</g>`;
+const T=(s,x,y,sz,al=1,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${sz}" font-weight="${o.w||800}" letter-spacing="${o.ls||0}" fill="${o.f||W}" opacity="${al}" ${o.fl?'filter="url(#gl)"':''} font-family="Inter Display, Inter">${s}</text>`;
+function ring(cx,cy,r,k,rot,al=1,sw=6){const L=2*Math.PI*r;return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${PU}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${L*.82} ${L}" stroke-dashoffset="${L*(1-k)}" transform="rotate(${rot} ${cx} ${cy})" opacity="${al}" filter="url(#gl)"/>`}
+// subtítulos (palabras con tiempos de voz)
+const CAPS=[
+ [[['Si',.147],['mejoras',.24],['solo',.68]],[['1%',1.04,1]],[['cada',2.4],['día…',2.72]]],
+ [[['en',3.56],['un',3.68],['año',3.84],['no',4.16],['eres',4.32]],[['un',4.64],['poquito',4.8,1],['mejor',5.28]]],
+ [[['Eres',6.15]],[['37 veces',6.48,1]],[['mejor',8.08]]],
+ [[['No',9.19],['necesitas',9.28]],[['cambiar',9.84],['tu',10.16],['vida',10.32],['hoy',10.6]]],
+ [[['Solo',11.44],['un',11.84]],[['1%',12.16,1]]],
+ [[['Hoy,',13.52],['antes',14.24],['de',14.44],['dormir',14.52,1]]],
+ [[['escribe',15.28],['1 cosa',15.76,1]],[['que',16.32],['hiciste',16.48],['bien…',16.88]]],
+ [[['y',17.56],['una',17.68],['que',18.08]],[['vas',18.24],['a',18.37],['hacer',18.46],['mejor',18.64,1]]],
+ [[['Mañana,',20.0],['otro',20.84]],[['1%',21.12,1]]],
+ [[['Sígueme',22.35,1]],[['un',23.32],['1%',23.52],['cada',24.76],['día',25.04]]]];
+const capStart=CAPS.map(c=>c[0][0][1]);
+function setCap(t){let idx=-1;for(let i=0;i<CAPS.length;i++)if(t>=V(capStart[i])-.05)idx=i;
+ if(idx<0){document.getElementById('cap').innerHTML='';return}const next=idx+1<CAPS.length?V(capStart[idx+1])-.05:END;const out=p(t,next-.12,next);
+ document.getElementById('cap').innerHTML=CAPS[idx].map(line=>'<div>'+line.map(([w,tt,k])=>{const kk=eb(p(t,V(tt)-.04,V(tt)+.22)),op=cl(p(t,V(tt)-.06,V(tt)+.06))*(1-out);
+  const sc=lerp(.6,1,kk);return k?`<span class="k" style="opacity:${op};transform:skewX(-8deg) scale(${sc})"><span>${w}</span></span>`:`<span class="w" style="opacity:${op};transform:translateY(${(1-eo(p(t,V(tt)-.04,V(tt)+.2)))*24}px)">${w}</span>`}).join(' ')+'</div>').join('')}
+function bg(t){const x1=540+Math.sin(t*.35)*160,y1=620+Math.cos(t*.27)*120,x2=540+Math.cos(t*.22)*220,y2=1250+Math.sin(t*.3)*150;
+ document.getElementById('bg').style.background=`radial-gradient(700px 600px at ${x1+200}px ${y1+200}px,rgba(139,92,246,.30),transparent 65%),radial-gradient(800px 700px at ${x2+200}px ${y2+200}px,rgba(139,92,246,.16),transparent 70%)`}
+function grid(t){let s='';for(let i=0;i<9;i++){const y=200+i*190+((t*30)%190);s+=`<line x1="0" y1="${y}" x2="1080" y2="${y}" stroke="${PU}" stroke-opacity=".05" stroke-width="2"/>`}for(let i=0;i<7;i++)s+=`<line x1="${i*180}" y1="0" x2="${i*180}" y2="1920" stroke="${PU}" stroke-opacity=".04" stroke-width="2"/>`;return s}
+function draw(t){let s=`<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="gg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${PD}" stop-opacity="0"/><stop offset="1" stop-color="${PD}" stop-opacity=".35"/></linearGradient></defs>`+grid(t);let a;
+ // S1: 1% gigante + barrita "poquito"
+ if((a=sa(t,0))>0){const k=eb(p(t,V(1.0),V(1.0)+.6));const z=1+p(t,0,V(6))*.06;
+  s+=`<g opacity="${a}" transform="translate(540,760) scale(${z}) translate(-540,-760)">${ring(540,760,250,eo(p(t,V(.9),V(2.2))),t*40,.9)}<g transform="translate(540,760) scale(${lerp(.4,1,k)})" opacity="${cl(k)}">${T('1%',0,95,300,1,{fl:1,ls:-12})}</g>`;
+  const pq=p(t,V(4.8),V(5.5));if(pq>0){s+=`<g opacity="${eo(pq)}"><rect x="290" y="1110" width="500" height="26" rx="13" fill="${PU}" fill-opacity=".15"/><rect x="290" y="1110" width="${26+eo(pq)*18}" height="26" rx="13" fill="${PU}"/>${T('apenas se nota…',540,1185,32,.7,{w:600})}</g>`}
+  s+='</g>'}
+ // S2: contador 1.00 -> 37.78 + curva
+ if((a=sa(t,1))>0){const k=eio(p(t,V(6.3),V(8.2)));const val=Math.pow(1.01,365*k);let path='';const X0=150,X1=930,Y0=1180,Y1=520;
+  for(let i=0;i<=80;i++){const f=i/80;if(f>k)break;const y=Math.pow(1.01,365*f);path+=(i?'L':'M')+(X0+(X1-X0)*f)+','+(Y0-(Y0-Y1)*(y-1)/36.78)}
+  const ex=X0+(X1-X0)*k,ey=Y0-(Y0-Y1)*(val-1)/36.78;
+  s+=`<g opacity="${a}"><line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="${W}" stroke-opacity=".25" stroke-width="3"/>${T('Día 1',X0,Y0+50,26,.6,{w:600,a:'start'})}${T('Día 365',X1,Y0+50,26,.6,{w:600,a:'end'})}
+   ${path?`<path d="${path}L${ex},${Y0}L${X0},${Y0}Z" fill="url(#gg)"/><path d="${path}" fill="none" stroke="${PU}" stroke-width="8" stroke-linecap="round" filter="url(#gl)"/><circle cx="${ex}" cy="${ey}" r="14" fill="#fff" filter="url(#gl)"/>`:''}
+   ${T(val.toFixed(2).replace('.',','),540,420,150,1,{fl:1,ls:-4})}${T('1,01 ³⁶⁵',540,480,34,.6,{w:600,ls:4})}`;
+  const st=eb(p(t,V(8.0),V(8.0)+.45));if(st>0)s+=`<g transform="translate(830,600) rotate(-10) scale(${lerp(1.8,1,st)})" opacity="${cl(st*1.4)}"><rect x="-120" y="-62" width="240" height="124" rx="22" fill="${PU}" filter="url(#gl)"/>${T('×37',0,34,92,1,{f:'#0b0812',w:900})}</g>`;
+  s+='</g>'}
+ // S3: cambiar tu vida tachado -> 1%
+ if((a=sa(t,2))>0){const k=eo(p(t,V(9.8),V(10.4)));const cut=eio(p(t,V(10.6),V(11.1)));const drop=eb(p(t,V(11.44),V(11.44)+.55));
+  s+=`<g opacity="${a}"><g opacity="${k*(1-drop*.55)}" transform="translate(0,${(1-k)*30})">${T('CAMBIAR',540,640,130,1,{ls:-3})}${T('TU VIDA',540,780,130,1,{ls:-3})}</g>
+   <line x1="150" y1="700" x2="${150+780*cut}" y2="${700-40*cut}" stroke="#FF5C6C" stroke-width="16" stroke-linecap="round" opacity="${cut?1:0}"/>
+   <g transform="translate(540,1010) scale(${lerp(.3,1,drop)}) translate(0,${(1-cl(drop))*-200})" opacity="${cl(drop*1.5)}"><rect x="-190" y="-95" width="380" height="190" rx="95" fill="none" stroke="${PU}" stroke-width="6" filter="url(#gl)"/>${T('SOLO 1%',0,30,88,1,{fl:1})}</g></g>`}
+ // S4: libreta
+ if((a=sa(t,3))>0){const k=eb(p(t,V(13.5),V(14.1)));const L1='✓  Hoy hice bien:',L2='↑  Mañana mejoro:';const w1=eo(p(t,V(15.3),V(16.3))),w2=eo(p(t,V(18.0),V(18.9)));
+  const u1=eio(p(t,V(16.4),V(17.4))),u2=eio(p(t,V(18.9),V(19.6)));
+  s+=`<g opacity="${a}"><g transform="translate(540,830) rotate(${lerp(-12,-3,k)}) scale(${lerp(.7,1,k)})" opacity="${cl(k)}">
+   <rect x="-370" y="-330" width="740" height="660" rx="34" fill="#141020" stroke="${PU}" stroke-opacity=".5" stroke-width="3"/>
+   ${[0,1,2,3,4,5].map(i=>`<line x1="-310" y1="${-170+i*86}" x2="310" y2="${-170+i*86}" stroke="${W}" stroke-opacity=".08" stroke-width="2"/>`).join('')}
+   ${T('🌙  Antes de dormir',-310,-235,40,1,{a:'start',w:700})}
+   <g opacity="${w1>0?1:0}">${T(L1.slice(0,Math.ceil(L1.length*w1)),-310,-95,46,1,{a:'start',w:800,f:PU})}<path d="M-310,-30 q${150},${-14} ${600*u1},0" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity=".85"/></g>
+   <g opacity="${w2>0?1:0}">${T(L2.slice(0,Math.ceil(L2.length*w2)),-310,85,46,1,{a:'start',w:800,f:PU})}<path d="M-310,150 q${150},${-14} ${600*u2},0" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity=".85"/></g>
+   </g>${ring(860,450,70,eo(p(t,V(15.8),V(16.8))),t*60,.8,4)}</g>`}
+ // S5: días que se encienden
+ if((a=sa(t,4))>0){let d='';for(let i=0;i<7;i++){const x=180+i*120,on=i==0?1:(i==1?eb(p(t,V(20.84),V(20.84)+.4)):0);const pre=i<2?eo(p(t,V(19.9)+i*.1,V(20.3)+i*.1)):eo(p(t,V(20.0)+i*.08,V(20.5)+i*.08))*.35;
+   d+=`<g opacity="${pre}"><circle cx="${x}" cy="780" r="44" fill="${on>0.05?PU:'none'}" fill-opacity="${cl(on)}" stroke="${PU}" stroke-width="4" ${on>0.5?'filter="url(#gl)"':''} transform="translate(${x},780) scale(${lerp(1,1.15,Math.sin(cl(on)*Math.PI))}) translate(${-x},-780)"/>${T(String(i+1),x,795,34,1,{f:on>0.5?'#0b0812':W,w:800})}</g>`}
+  s+=`<g opacity="${a}">${T('DÍA',540,640,40,.7,{w:700,ls:10})}${d}${T('+1%',540,980,110,eb(p(t,V(21.12),V(21.12)+.4)),{fl:1})}</g>`}
+ // S6: CTA
+ if((a=sa(t,5))>0){const k=eb(p(t,V(22.4),V(22.9)));const n=Math.round(lerp(1,365,eo(p(t,V(23.4),V(25.4)))));
+  s+=`<g opacity="${a}">${ring(540,720,230,eo(p(t,V(22.4),V(23.6))),t*50,.9)}<g transform="translate(540,720) scale(${lerp(.5,1,k)})" opacity="${cl(k)}"><clipPath id="lc"><circle cx="0" cy="0" r="160"/></clipPath><image href="logo.png" x="-160" y="-160" width="320" height="320" clip-path="url(#lc)"/></g>
+   ${T('@supernova.digitall',540,1060,42,eo(p(t,V(22.9),V(23.4))),{w:700,f:PU})}${T('Día 1 de '+n,540,1140,40,eo(p(t,V(23.4),V(23.8))),{w:600,ls:2})}</g>`}
+ return s}
+function setT(t){bg(t);document.getElementById('sv').innerHTML=draw(t);setCap(t);document.getElementById('gr').src='grain'+(Math.floor(t*12)%4)+'.png';
+ const pl=document.getElementById('pill');pl.style.opacity=eo(p(t,0,.4))}
+window.setT=setT;setT(0);
+</script></body></html>
