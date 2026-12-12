@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase.js"></script>
 <script src="https://supernova-colab.github.io/Finanzas-/sn/stats.js" data-app="super" defer></script>
 <style>
 @font-face{font-family:'Fredoka';font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Fredoka';font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Fredoka';font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
@@ -236,7 +236,7 @@ input,select{font:inherit;color:var(--ink)}
 <input type="file" id="fotoIn" accept="image/*" hidden>
 
 <script>
-const APP_V='1.9';
+const APP_V='2.0';
 function reportar(m,d){try{fetch('https://npryoickunxvtdlkoswu.supabase.co/rest/v1/rpc/super_error',{method:'POST',keepalive:true,headers:{'content-type':'application/json',apikey:'sb_publishable__DeaYDXCkodjQ7T-vLQf6Q_mgVk_8TV'},body:JSON.stringify({p_codigo:(window.S&&S.codigo)||'',p_mensaje:String(m).slice(0,500),p_donde:String(d||'').slice(0,200),p_ua:navigator.userAgent.slice(0,200)})})}catch(e){}}
 window.addEventListener('error',e=>reportar(e.message,(e.filename||'')+':'+e.lineno));
 window.addEventListener('unhandledrejection',e=>reportar(e.reason&&(e.reason.message||e.reason),'promesa'));
@@ -295,10 +295,17 @@ function parse(txt){let t=txt.trim().replace(/\s+/g,' ');let q='';
 var S={codigo:ls.get('codigo',null),nombre:ls.get('nombre',''),lista:ls.get('cache',null),filtro:'todo',catSel:null};
 const items=()=>S.lista?S.lista.items:[];
 async function rpc(fn,args){const lim=new Promise((_,r)=>setTimeout(()=>r(new Error('tardó demasiado')),15000));const {data,error}=await Promise.race([SB.rpc(fn,args),lim]);if(error)throw error;return data}
-function setLive(ok){$('#live').classList.toggle('off',!ok);$('#liveT').textContent=ok?'En vivo':'Sin conexión'}
+function setLive(ok){const n=(ls.get('cola',[])||[]).length;$('#live').classList.toggle('off',!ok);$('#liveT').textContent=ok?'En vivo':(n?`Sin internet · ${n} por subir`:'Sin internet · tu lista sigue aquí')}
+const esRed=e=>!navigator.onLine||e instanceof TypeError||/load failed|failed to fetch|networkerror|tardó|network/i.test(String(e&&(e.message||e)));
+function encolar(fn,args){const c=ls.get('cola',[])||[];c.push({fn,args});ls.set('cola',c);setLive(false)}
+let vaciando=false;
+async function vaciarCola(){if(vaciando)return false;vaciando=true;let c=ls.get('cola',[])||[];let ok=true;
+ while(c.length){const op=c[0];try{await rpc(op.fn,op.args)}catch(e){if(esRed(e)){ok=false;break}reportar(e.message||e,'cola '+op.fn)}c.shift();ls.set('cola',c)}
+ vaciando=false;if(ok){avisar();if(window._colaToast){window._colaToast=0;toast('Listo, ya se subió lo que guardaste sin internet ✓')}}return ok}
+window.addEventListener('online',()=>{setTimeout(cargar,600)});window.addEventListener('offline',()=>setLive(false));
 let loading=false,again=false;
-async function cargar(){if(!S.codigo)return;if(loading){again=true;return}loading=true;
- try{const d=await rpc('super_abrir',{p_codigo:S.codigo});if(!d){toast('Esa lista ya no existe');salir(true);return}S.fallos=0;(d.items||[]).forEach(x=>{if(!CAT[x.categoria]||x.categoria==='lavar')x.categoria=x.categoria==='lavar'?'limpieza':'otros'});S.lista=d;ls.set('cache',d);setLive(true);try{render()}catch(er){reportar(er.message,'render')}}catch(e){S.fallos=(S.fallos||0)+1;if(S.fallos>=2){setLive(false);reportar(e.message||e,'cargar')}else setTimeout(cargar,1500)}
+async function cargar(){if(!S.codigo)return;if(!navigator.onLine){setLive(false);return}if(loading){again=true;return}loading=true;
+ try{if((ls.get('cola',[])||[]).length){const ok=await vaciarCola();if(!ok){setLive(false);loading=false;return}}const d=await rpc('super_abrir',{p_codigo:S.codigo});if(!d){loading=false;toast('Esa lista ya no existe');salir(true);return}S.fallos=0;(d.items||[]).forEach(x=>{if(!CAT[x.categoria]||x.categoria==='lavar')x.categoria=x.categoria==='lavar'?'limpieza':'otros'});S.lista=d;ls.set('cache',d);setLive(true);try{render()}catch(er){reportar(er.message,'render')}}catch(e){S.fallos=(S.fallos||0)+1;if(S.fallos>=2){setLive(false);reportar(e.message||e,'cargar')}else setTimeout(cargar,1500)}
  loading=false;if(again){again=false;cargar()}}
 /* ===== En vivo (aviso entre teléfonos) ===== */
 let ch=null;
@@ -306,7 +313,10 @@ function conectar(){try{conectar0()}catch(e){reportar(e.message,'conectar')}}
 function conectar0(){if(ch)try{SB.removeChannel(ch)}catch(_){}ch=SB.channel('super-'+S.codigo,{config:{broadcast:{self:false}}});
  ch.on('broadcast',{event:'cambio'},()=>{clearTimeout(window._rt);window._rt=setTimeout(cargar,250)}).subscribe(st=>{if(st==='SUBSCRIBED')setLive(true)})}
 const avisar=()=>{try{ch&&ch.send({type:'broadcast',event:'cambio',payload:{q:S.nombre}})}catch(e){}};
-async function hacer(fn,args,optim){if(optim)optim();render();try{await rpc(fn,args);avisar();setTimeout(cargar,150);return true}catch(e){toast('No se pudo guardar. Revisa tu internet.');setLive(false);cargar();return false}}
+async function hacer(fn,args,optim){if(optim)optim();if(S.lista)ls.set('cache',S.lista);render();
+ const offline=()=>{encolar(fn,args);if(!window._colaToast){window._colaToast=1;toast('Sin internet: lo guardé en tu cel y se sube solo al volver la señal 📶')}return true};
+ if(!navigator.onLine||(ls.get('cola',[])||[]).length)return offline();
+ try{await rpc(fn,args);avisar();setTimeout(cargar,150);return true}catch(e){if(esRed(e))return offline();toast('No se pudo guardar.');reportar(e.message||e,'hacer '+fn);cargar();return false}}
 
 /* ===== Render ===== */
 const VISTOS=new Set();
