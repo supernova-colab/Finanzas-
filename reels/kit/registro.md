@@ -4,6 +4,7 @@ La serie arranca el 2026-12-14 con el Día 1. El número de día = último de es
 
 | Día | Fecha | Tema | Estilo | Gancho |
 |---|---|---|---|---|
+| 1 | 2026-12-14 | El 1% diario = 37 veces mejor en un año | Tarjetas 3D tech neón | "Mejorar 1% no se nota… hasta que haces la cuenta." |
 
 ## Pruebas que no se publicaron (no cuentan)
 - 2026-12-12 · El 1% diario = 37 veces mejor · Tipografía cinética · "Si mejoras solo 1% cada día…"
