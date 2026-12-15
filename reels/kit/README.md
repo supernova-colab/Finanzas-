@@ -4,6 +4,8 @@ Un reel al día en Instagram (@supernova.digitall), solo reels (nada de carrusel
 
 ## Reglas fijas
 - Voz: ElevenLabs, modelo `eleven_v4`, voz **Chris** (`re0pzsXzyvweLpAwMscE`), una sola toma (generations_count 1). Guion de 18–28 s, español de México, directo, sin relleno.
+- Gancho: elige una fórmula de `ganchos.md` distinta a la de los últimos 3 días (mira la columna gancho de `registro.md`); gancho hablado ≤2 s y en pantalla ≤6 palabras; calificación 7+ o se cambia.
+- Antes de generar la voz y de programar, pasa guion y caption por `anti-ia.md` (sin rayas largas, sin relleno, frases de largo variado).
 - Estructura: gancho fuerte (0–3 s) → idea/dato verdadero → **reto concreto de hoy** (una acción que se pueda hacer hoy) → cierre "Mañana, otro 1 %. Sígueme: un 1 % cada día."
 - Píldora fija arriba: logo + "1% MEJOR · DÍA N" (identidad de la serie). Todo lo demás cambia cada día.
 - **Cada día un estilo distinto** (nunca dos días seguidos igual): tipografía cinética con caja de palabra (ver `dia01-reel.html`), monigotes neón (`estilo-monigotes-neon.html`), 3D plastilina con three.js (`estilo-plastilina-3d.html`), contadores/gráficas, libreta, tarjetas 3D tech neón, pixel art, cómic, vector plano. Fondo oscuro con morado #8B5CF6 / #B9A3FF, poco color, todo con aire, nada crudo.
