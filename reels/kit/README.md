@@ -53,3 +53,7 @@ Un reel al día en Instagram (@supernova.digitall), solo reels (nada de carrusel
 28. Descansa sin culpa
 29. Mide tu progreso
 30. Mira cuánto avanzaste este mes (repaso) → luego repetir el ciclo con ejemplos nuevos
+
+## Herramientas nuevas (14-dic)
+- **GSAP**: `npm i gsap` y en la página `<script src="node_modules/gsap/dist/gsap.min.js">`. Arma una `gsap.timeline({paused:true})` y `window.setT=t=>tl.seek(t)`. Ejemplo completo: `estilo-gsap-escenario.html` (contador n/5, subtítulos con palabra activa, escenas que se cruzan). Busca cada palabra con `T('palabra', desde)` para no agarrar una anterior.
+- **Revisión con sonido** antes de programar: transcribe el mp4 con ElevenLabs y compáralo con el guion; si `gemini-revisar` responde `gemini_conectado: true`, pídele también la revisión a Gemini (ver skill revision-con-sonido). Corrige lo que marque antes de subirlo.
