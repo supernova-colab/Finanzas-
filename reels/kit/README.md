@@ -17,7 +17,7 @@ Un reel al día en Instagram (@supernova.digitall), solo reels (nada de carrusel
 
 ## Publicar
 1. Copia el mp4 a `reels/1porciento-diaNN.mp4` en este repo, commit y push a `main`; espera a que `https://supernova-colab.github.io/Finanzas-/reels/1porciento-diaNN.mp4` responda 200.
-2. Metricool (`createScheduledPost`, blogId 8089181), Instagram REEL, `autoPublish: false` (a Roberto le llega la notificación y él lo publica: así lo aprueba), `isAiGenerated: true`, `videoCoverMilliseconds` en el cuadro más llamativo, hora 19:47 America/Mexico_City del mismo día.
+2. Metricool (`createScheduledPost`, blogId 8089181), Instagram REEL, `autoPublish: true` (se publica SOLO en Instagram a la hora; Roberto no toca nada. NUNCA uses false: solo manda un aviso y el reel no se sube), `isAiGenerated: true`, `videoCoverMilliseconds` en el cuadro más llamativo, hora 19:47 America/Mexico_City del mismo día.
 3. Caption: primera línea con palabras de búsqueda ("Cómo ser 1% mejor cada día · Día N de 365"), 2–3 líneas de valor, el reto de hoy, "Comenta 1% si te unes" + "guárdalo", una pregunta al final, **máximo 5 hashtags** (#1PorCientoMejor #Disciplina #Supernova + 2 del tema).
 4. Borra del repo los mp4 de más de 7 días (Metricool ya guarda su copia).
 5. Anota el día en `registro.md` (número, fecha, tema, estilo usado, gancho).
