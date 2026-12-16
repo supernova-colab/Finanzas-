@@ -57,3 +57,8 @@ Un reel al día en Instagram (@supernova.digitall), solo reels (nada de carrusel
 ## Herramientas nuevas (14-dic)
 - **GSAP**: `npm i gsap` y en la página `<script src="node_modules/gsap/dist/gsap.min.js">`. Arma una `gsap.timeline({paused:true})` y `window.setT=t=>tl.seek(t)`. Ejemplo completo: `estilo-gsap-escenario.html` (contador n/5, subtítulos con palabra activa, escenas que se cruzan). Busca cada palabra con `T('palabra', desde)` para no agarrar una anterior.
 - **Revisión con sonido** antes de programar: transcribe el mp4 con ElevenLabs y compáralo con el guion; si `gemini-revisar` responde `gemini_conectado: true`, pídele también la revisión a Gemini (ver skill revision-con-sonido). Corrige lo que marque antes de subirlo.
+
+## TikTok (desde 16-dic)
+- Todo lo que se publique en Instagram de Supernova también va a TikTok (mismo video, texto adaptado, máx. 5 hashtags, sin precios). No se hacen videos nuevos solo para TikTok: no gastar créditos de más.
+- La serie 1% mejor va en TikTok con su propia cuenta de días (Día 1 = 2026-12-16), a la 1:00 pm.
+- Los videos y carruseles que ya estaban en Instagram quedaron programados en TikTok hasta el 24-dic (4:00 y 8:00 pm). Ya no quedan pendientes.
