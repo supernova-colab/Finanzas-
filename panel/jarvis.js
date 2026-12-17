@@ -5,6 +5,8 @@ const hoyKey = () => new Date().toLocaleDateString('es-MX');
 const $j = s => document.querySelector(s);
 const G = () => (typeof S!=='undefined'? S : {});
 let rec = null, hablando = false, vozTTS = null;
+const CONFV=()=>{ try{ return Object.assign({rate:.9,pitch:1,grabada:false},JSON.parse(localStorage.getItem('colmenaVoz')||'{}')) }catch(e){ return {rate:.9,pitch:1,grabada:false} } };
+const guardarV=c=>{ try{ localStorage.setItem('colmenaVoz',JSON.stringify(c)) }catch(e){} };
 
 const css = `
 #jv-orb{position:fixed;right:18px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:60;width:64px;height:64px;border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle,#fff 0 9%,#ffd2a1 14%,#ff8a2a 30%,#ff5a00 46%,rgba(255,90,0,.15) 62%,transparent 70%);box-shadow:0 0 0 2px rgba(255,179,107,.55),0 0 30px rgba(255,106,26,.75),inset 0 0 18px rgba(255,255,255,.4);animation:jvp 2.6s ease-in-out infinite}
@@ -33,6 +35,13 @@ const css = `
 #jv .bar input{flex:1;min-width:0;background:#0e0a08;border:1px solid #2b221c;color:#F2F0EA;border-radius:18px;padding:16px 18px;font:500 16px system-ui}
 #jv .mic{flex:none;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(120deg,#ff3d00,#ff8a00);color:#fff;font-size:24px;box-shadow:0 8px 26px rgba(255,106,26,.45)}
 #jv.oye .mic{background:#4ADE80;animation:jvp 1s infinite}
+#jvv{position:fixed;inset:0;z-index:120;background:rgba(4,2,5,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:flex-end;justify-content:center}#jvv.on{display:flex}@media(min-width:700px){#jvv{align-items:center}}
+#jvv .hj{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:linear-gradient(160deg,#1a100b,#090606);border:1px solid rgba(255,138,42,.4);border-radius:18px 18px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));color:#F2F0EA;font-family:Inter,system-ui}@media(min-width:700px){#jvv .hj{border-radius:10px}}
+#jvv h3{margin:0 0 4px;font:800 22px Inter,system-ui}#jvv p{color:#A6A39B;font-size:13.5px;line-height:1.45;margin:0 0 12px}
+#jvv .vl{display:grid;gap:8px;margin-bottom:16px}#jvv .vv{text-align:left;padding:12px 14px;border-radius:6px;border:1px solid #2b221c;background:rgba(255,255,255,.04);color:#F2F0EA}#jvv .vv.on{border-color:#FF8A2A;background:rgba(255,106,26,.14);box-shadow:0 0 14px rgba(255,106,26,.25)}#jvv .vv b{display:block;font:700 15px Inter,system-ui}#jvv .vv small{color:#9A958C;font-size:12px}
+#jvv label{display:flex;justify-content:space-between;margin:12px 0 6px;color:#CFCCC4;font:600 13px Inter,system-ui}#jvv label span{color:#FFD2A1}#jvv input[type=range]{width:100%;accent-color:#FF8A2A}
+#jvv .sw{justify-content:flex-start;gap:10px;align-items:center;margin-top:16px}#jvv .tip{margin-top:14px;padding:12px;border-radius:6px;border:1px dashed rgba(56,225,255,.4);color:#BFE4EC}
+#jvv .bt button{width:100%;margin-top:14px;border:0;border-radius:6px;padding:14px;font:700 15px Inter,system-ui;color:#fff;background:linear-gradient(120deg,#ff3d00,#ff8a00)}
 #jv .jvdots{display:inline-flex;gap:5px;padding:4px 2px}#jv .jvdots i{width:7px;height:7px;border-radius:50%;background:#FF8A2A;animation:jvd 1s infinite}#jv .jvdots i:nth-child(2){animation-delay:.15s}#jv .jvdots i:nth-child(3){animation-delay:.3s}@keyframes jvd{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
 #jv .chips{display:flex;gap:8px;flex-wrap:wrap;max-width:760px;width:100%;margin:0 auto 12px}
 #jv .chips button{background:rgba(255,255,255,.05);border:1px solid #2b221c;color:#CFCCC4;border-radius:999px;padding:9px 14px;font:600 13px system-ui}
@@ -47,18 +56,18 @@ function montar(){
   const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
   const orb=document.createElement('button'); orb.id='jv-orb'; orb.setAttribute('aria-label','Hablar con la Colmena'); orb.onclick=()=>abrir(); document.body.appendChild(orb);
   const d=document.createElement('div'); d.id='jv';
-  d.innerHTML=`<div class="top"><span class="tt">C·O·L·M·E·N·A</span><button class="x" id="jvx">Cerrar</button></div>
+  d.innerHTML=`<div class="top"><span class="tt">C·O·L·M·E·N·A</span><button class="x" id="jvvoz" style="margin-right:8px">🔊 Voz</button><button class="x" id="jvx">Cerrar</button></div>
   <div class="core"><i></i><i></i><i></i></div><div class="est" id="jvst">Toca el micrófono y háblame</div>
   <div class="log" id="jvlog"></div>
   <div class="chips">${['¿Cómo van mis apps?','¿Cómo van mis redes?','¿Qué tengo hoy?','¿Qué se sube hoy?','¿Qué hago hoy?','¿Cómo va la Academia?'].map(t=>`<button>${t}</button>`).join('')}</div>
   <div class="bar"><input id="jvin" placeholder="Escríbele o dicta a la Colmena…" enterkeyhint="send"><button class="mic" id="jvmic" aria-label="Hablar">🎙️</button></div>`;
   document.body.appendChild(d);
-  $j('#jvx').onclick=cerrar;
+  $j('#jvx').onclick=cerrar; $j('#jvvoz').onclick=()=>{desbloquear();hojaVoz()};
   $j('#jvmic').onclick=escuchar;
   $j('#jvin').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.value.trim();e.target.value='';if(t)preguntar(t)}};
   d.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>preguntar(b.textContent));
   revisarCerebro();
-  if (speechSynthesis) { const pick=()=>{const v=speechSynthesis.getVoices();vozTTS=v.find(x=>/es[-_]MX/i.test(x.lang)&&/juan|jorge|diego|carlos/i.test(x.name))||v.find(x=>/es[-_]MX/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}; pick(); speechSynthesis.onvoiceschanged=pick; }
+  if (speechSynthesis) { const pick=()=>{const v=speechSynthesis.getVoices();const c=CONFV();vozTTS=(c.name&&v.find(x=>x.name===c.name))||v.find(x=>/es[-_]MX/i.test(x.lang)&&/paulina|mónica|monica|juan/i.test(x.name))||v.find(x=>/es[-_]MX/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}; pick(); speechSynthesis.onvoiceschanged=pick; window.colmenaPickVoz=pick; }
 }
 
 let cerebro=false, HIST=[];
@@ -82,9 +91,31 @@ function burbuja(q,t){ const b=document.createElement('div'); b.className='b '+q
 function estado(t){ $j('#jvst').textContent=t }
 function desbloquear(){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} }
 
+function hojaVoz(re){
+  if(!re&&!(speechSynthesis.getVoices()||[]).length){ setTimeout(()=>hojaVoz(1),600) }
+  const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^es/i.test(v.lang)).sort((a,b)=>(/MX/i.test(b.lang)-/MX/i.test(a.lang))||a.name.localeCompare(b.name));
+  const c=CONFV(); let d=document.getElementById('jvv'); if(!d){ d=document.createElement('div'); d.id='jvv'; document.body.appendChild(d) }
+  const muestra='Hola Roberto. Soy la Colmena. Así te voy a hablar de ahora en adelante.';
+  d.innerHTML=`<div class="hj"><h3>🔊 Voz de la Colmena</h3><p>Elige la que te guste. Tócala para escucharla.</p>
+   <div class="vl">${vs.length?vs.map(v=>`<button class="vv ${vozTTS&&v.name===vozTTS.name?'on':''}" data-v="${v.name.replace(/"/g,'&quot;')}"><b>${v.name}</b><small>${v.lang.replace('_','-')}${/enhanced|premium|mejorad/i.test(v.name+v.voiceURI)?' · mejorada':''}</small></button>`).join(''):'<p>Tu aparato no tiene voces en español.</p>'}</div>
+   <label>Velocidad <span id="vrv">${c.rate<.86?'muy calmada':c.rate<.96?'calmada':c.rate<1.06?'normal':'rápida'}</span></label><input type="range" id="vr" min=".75" max="1.15" step=".05" value="${c.rate}">
+   <label>Tono <span id="vpv">${c.pitch<.95?'grave':c.pitch<1.05?'natural':'agudo'}</span></label><input type="range" id="vp" min=".8" max="1.2" step=".05" value="${c.pitch}">
+   <label class="sw"><input type="checkbox" id="vg" ${c.grabada?'checked':''}> Usar la voz grabada de antes en el saludo</label>
+   <p class="tip">¿Quieres voces más naturales? En tu iPhone/iPad: Ajustes → Accesibilidad → Contenido leído → Voces → Español (México) y descarga una “Mejorada” o “Premium”. Luego vuelve aquí y elígela.</p>
+   <div class="bt"><button id="vok">Listo</button></div></div>`;
+  d.classList.add('on');
+  const prueba=()=>decir(muestra);
+  d.querySelectorAll('.vv').forEach(b=>b.onclick=()=>{ const c2=CONFV(); c2.name=b.dataset.v; guardarV(c2); window.colmenaPickVoz&&colmenaPickVoz(); d.querySelectorAll('.vv').forEach(x=>x.classList.toggle('on',x===b)); prueba() });
+  const r=d.querySelector('#vr'), p=d.querySelector('#vp');
+  r.onchange=()=>{ const c2=CONFV(); c2.rate=+r.value; guardarV(c2); d.querySelector('#vrv').textContent=c2.rate<.86?'muy calmada':c2.rate<.96?'calmada':c2.rate<1.06?'normal':'rápida'; prueba() };
+  p.onchange=()=>{ const c2=CONFV(); c2.pitch=+p.value; guardarV(c2); d.querySelector('#vpv').textContent=c2.pitch<.95?'grave':c2.pitch<1.05?'natural':'agudo'; prueba() };
+  d.querySelector('#vg').onchange=e=>{ const c2=CONFV(); c2.grabada=e.target.checked; guardarV(c2) };
+  d.querySelector('#vok').onclick=()=>{ speechSynthesis.cancel(); d.classList.remove('on') };
+  d.onclick=e=>{ if(e.target===d){ speechSynthesis.cancel(); d.classList.remove('on') } };
+}
 function decir(t){ return new Promise(res=>{
   if(!window.speechSynthesis){res();return}
-  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/[•✅⚠️🔴🟡📸🎵]/g,'')); u.lang=vozTTS?.lang||'es-MX'; if(vozTTS) u.voice=vozTTS; u.rate=1.02; u.pitch=.92;
+  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/[•✅⚠️🔴🟡📸🎵]/g,'')); u.lang=vozTTS?.lang||'es-MX'; if(vozTTS) u.voice=vozTTS; u.rate=CONFV().rate; u.pitch=CONFV().pitch;
   const J=$j('#jv'); u.onstart=()=>{J&&J.classList.add('habla');estado('La Colmena está hablando…')}; u.onend=u.onerror=()=>{J&&J.classList.remove('habla');estado('Toca el micrófono y háblame');res()};
   speechSynthesis.speak(u);
 })}
@@ -178,7 +209,7 @@ async function preguntar(q){
   const {error}=await sb.from('panel_pedidos').insert({titulo,texto:'Colmena (dictado por Roberto): '+q,app_id:null});
   if(error){ const t='No pude guardar el encargo: '+error.message+'. Revisa tu internet e inténtalo otra vez.'; burbuja('j',t); await decir(t); return }
   burbuja('j','Entendido. Ya se lo pasé al equipo. Cuando le digas a Claude "revisa el panel", lo trabajamos.');
-  await audio('entendido');
+  if(CONFV().grabada) await audio('entendido'); else await decir('Entendido. Ya se lo pasé al equipo.');
   try{ const {data}=await sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20); G().ped=data||[] }catch(e){}
 }
 
@@ -191,7 +222,7 @@ function saludo(){
   document.body.appendChild(w);
   w.onclick=async()=>{ localStorage.setItem('jarvisDia',hoyKey()); desbloquear(); w.remove(); $j('#jv').classList.add('on');
     burbuja('j',`${txt}, ${G().nombre||'Roberto'}. La Colmena está en línea.`);
-    await audio(cual);
+    if(CONFV().grabada) await audio(cual); else await decir(`${txt}, ${G().nombre||'Roberto'}. La Colmena está en línea.`);
     const av=(window.AVn&&AVn())||''; const ag=(window.rAgenda&&rAgenda())||''; const t=(av?av+'\n\n':'')+(ag?ag+'\n\n':'')+rApps()+'\n\n'+rHoy(); burbuja('j',t); await decir(t);
   };
 }
