@@ -72,7 +72,7 @@ async function revisarCerebro(){
       if(error){ $j('#jvkb').textContent='Conectar'; burbuja('j','No pude guardarla: '+error.message); return }
       await revisarCerebro(); const t=cerebro?'Listo. Cerebro conectado. Ahora pregúntame lo que quieras.':'La guardé, pero Gemini no respondió. Revisa que la llave esté completa.'; burbuja('j',t); decir(t) } }
 }
-function contexto(){ return [rApps(), (window.rRedes?'Redes: '+rRedes():''), rHoy(), rTareas(), rAcademia(), rPedidos(), rVentas()].join('\n') }
+function contexto(){ return [(window.rAvisos?'Avisos: '+rAvisos():''), rApps(), (window.rRedes?'Redes: '+rRedes():''), rHoy(), rTareas(), rAcademia(), rPedidos(), rVentas()].join('\n') }
 function abrir(){ try{ if(localStorage.getItem('micOK')) micListo() }catch(e){}
  $j('#jv').classList.add('on'); desbloquear(); if(!$j('#jvlog').children.length) burbuja('j',`A sus órdenes, ${G().nombre||'Roberto'}. Pregúntame cómo van tus apps, qué se sube hoy, o pídeme algo y se lo paso al equipo.`) }
 function cerrar(){ $j('#jv').classList.remove('on','oye','habla'); try{rec&&rec.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} }
@@ -135,13 +135,14 @@ function responder(q){ const s=q.toLowerCase().normalize('NFD').replace(/[\u0300
   if(/hora|fecha|que dia/.test(s)) return [`Son las ${new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})} del ${new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}.`];
   if(/^(arreglal|arregla|corrige)/.test(s)) return null;
   if(/(como van|como estan|estado|caid|en linea|funcionan|revisa).*(app|pagina)|^(mis )?apps\??$/.test(s)) return [rApps()];
+  if(/aviso|error|falla|fallo|algo mal|notificacion/.test(s)) return [window.rAvisos?rAvisos():'No tengo avisos cargados.'];
   if(/vista|como van? (mis )?redes|seguidor|alcance|views/.test(s)) return [window.rRedes?rRedes():'Todavía no tengo los números de tus redes.'];
   if(/(hoy|manana).*(sube|publica|post|reel|redes|tiktok|insta|face)|agenda|que se sube|programad/.test(s)) return [rHoy()];
   if(/que hago|tareas|pendientes del dia|plan de hoy/.test(s)) return [rTareas()];
   if(/academia|alumn|solicitud|curso/.test(s)) return [rAcademia()];
   if(/pedido/.test(s)) return [rPedidos()];
   if(/venta|prospect|client/.test(s) && !/busca|consigue|encuentra/.test(s)) return [rVentas()];
-  if(/resumen|como va todo|reporte|briefing/.test(s)) return [rApps(), (window.rRedes?rRedes():''), rHoy(), rAcademia()].filter(Boolean);
+  if(/resumen|como va todo|reporte|briefing/.test(s)) return [(window.rAvisos?rAvisos():''), rApps(), (window.rRedes?rRedes():''), rHoy(), rAcademia()].filter(Boolean);
   return null; // no es pregunta: es un encargo
 }
 
@@ -177,7 +178,7 @@ function saludo(){
   w.onclick=async()=>{ localStorage.setItem('jarvisDia',hoyKey()); desbloquear(); w.remove(); $j('#jv').classList.add('on');
     burbuja('j',`${txt}, ${G().nombre||'Roberto'}. La Colmena está en línea.`);
     await audio(cual);
-    const t=rApps()+'\n\n'+rHoy(); burbuja('j',t); await decir(t);
+    const av=(window.AVn&&AVn())||''; const t=(av?av+'\n\n':'')+rApps()+'\n\n'+rHoy(); burbuja('j',t); await decir(t);
   };
 }
 
