@@ -348,11 +348,13 @@ textarea#pq2{width:100%;background:var(--c1);border:1px solid var(--bd);color:va
   <button data-v="links"><i>🔗</i>Links</button>
   <button data-v="equipo"><i>🤖</i>Equipo</button>
 </nav>
+<link rel="stylesheet" href="hud.css?v=1797515967">
 <script src="../super/vendor/supabase.js"></script>
-<script src="jarvis.js?v=1797515689"></script>
+<script src="hud.js?v=1797515967" defer></script>
+<script src="jarvis.js?v=1797515967"></script>
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script>
-const APP_V='1797515689';
+const APP_V='1797515967';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -392,7 +394,7 @@ async function start(){
   if(!p?.es_admin){await sb.auth.signOut();return login('Esta cuenta no es de administrador.')}
   S.nombre=(p.nombre||'Roberto').split(' ')[0];
   $('#nav').classList.remove('hide');
-  await cargar(); render(); quitarSplash(); revisarVivo(); try{window.jarvisInit&&jarvisInit()}catch(e){reportar(e.message,'jarvis')}
+  await Promise.all([cargar(),cargarRev()]); render(); quitarSplash(); revisarVivo(); try{window.jarvisInit&&jarvisInit()}catch(e){reportar(e.message,'jarvis')}
 }
 function login(msg=''){
   quitarSplash();
@@ -463,8 +465,12 @@ function appCard(a){const c=S.chq[a.id];return `<div class="app fade" data-app="
 let REV=JSON.parse(localStorage.getItem('prev')||'{}');
 function diaChq(a){const f=S.chq[a.id]?.fecha;return f?new Date(f).toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'}):''}
 function hoyMx(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})}
-function revisado(a,k){const r=REV[a.id+':'+k];return !!r&&r>=diaChq(a)}
-function marcarRev(a,ks,on=true){ks.forEach(k=>{if(on)REV[a.id+':'+k]=hoyMx();else delete REV[a.id+':'+k]});localStorage.setItem('prev',JSON.stringify(REV))}
+function revisado(a,k){const r=REV[a.id+':'+k];if(!r)return false;return (k==='caida'||k==='lenta')?r>=hoyMx():true}
+function marcarRev(a,ks,on=true){const cl=ks.map(k=>a.id+':'+k);ks.forEach(k=>{if(on)REV[a.id+':'+k]=hoyMx();else delete REV[a.id+':'+k]});localStorage.setItem('prev',JSON.stringify(REV));
+  (on?sb.from('panel_revisados').upsert(cl.map(c=>({clave:c,dia:hoyMx()}))):sb.from('panel_revisados').delete().in('clave',cl)).then(({error})=>{if(error)reportar(error.message,'revisados')})}
+async function cargarRev(){try{const {data,error}=await sb.from('panel_revisados').select('clave,dia');if(error)return;
+  const local=Object.entries(REV).filter(([c])=>!data.find(x=>x.clave===c));if(local.length)await sb.from('panel_revisados').upsert(local.map(([clave,dia])=>({clave,dia})));
+  data.forEach(x=>REV[x.clave]=x.dia);localStorage.setItem('prev',JSON.stringify(REV))}catch(e){}}
 function erroresDe(a,todos=false){const c=S.chq[a.id]||{},l=S.live[a.id],e=[];
   if(l&&!l.online) e.push({k:'caida',n:'App caída',t:'Está caída: no carga. Revisa qué pasó y vuelve a ponerla en línea.'});
   else if(l&&l.ms>2500) e.push({k:'lenta',n:'Carga lenta',t:`Carga lenta (${(l.ms/1000).toFixed(1)} s). Hazla más ligera.`});

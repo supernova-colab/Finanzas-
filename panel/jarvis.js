@@ -56,10 +56,25 @@ function montar(){
   $j('#jvmic').onclick=escuchar;
   $j('#jvin').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.value.trim();e.target.value='';if(t)preguntar(t)}};
   d.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>preguntar(b.textContent));
+  revisarCerebro();
   if (speechSynthesis) { const pick=()=>{const v=speechSynthesis.getVoices();vozTTS=v.find(x=>/es[-_]MX/i.test(x.lang)&&/juan|jorge|diego|carlos/i.test(x.name))||v.find(x=>/es[-_]MX/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}; pick(); speechSynthesis.onvoiceschanged=pick; }
 }
 
-function abrir(){ $j('#jv').classList.add('on'); desbloquear(); if(!$j('#jvlog').children.length) burbuja('j',`A sus órdenes, ${G().nombre||'Roberto'}. Pregúntame cómo van tus apps, qué se sube hoy, o pídeme algo y se lo paso al equipo.`) }
+let cerebro=false, HIST=[];
+async function revisarCerebro(){
+  try{ const {data}=await sb.functions.invoke('colmena-chat',{body:{accion:'estado'}}); cerebro=!!data?.gemini }catch(e){ cerebro=false }
+  const L=$j('#jvlog'); const old=$j('#jvkey'); if(old) old.remove();
+  if(!cerebro && L){ const d=document.createElement('div'); d.id='jvkey'; d.className='b j';
+    d.innerHTML='🧠 Para que la Colmena platique de lo que sea, conecta su cerebro (Gemini). Saca tu llave gratis en <b>aistudio.google.com</b> → “Get API key”, cópiala y pégala aquí (se guarda en tu caja fuerte, nadie la ve):<div style="display:flex;gap:8px;margin-top:10px"><input id="jvk" placeholder="Pega aquí tu llave" style="flex:1;min-width:0;background:#070304;border:1px solid #2b221c;color:#F2F0EA;border-radius:12px;padding:12px;font:500 14px system-ui"><button id="jvkb" style="background:linear-gradient(120deg,#ff3d00,#ff8a00);color:#fff;border:0;border-radius:12px;padding:0 14px;font:700 14px system-ui">Conectar</button></div>';
+    L.prepend(d);
+    $j('#jvkb').onclick=async()=>{ const v=$j('#jvk').value.trim(); if(!v) return; $j('#jvkb').textContent='…';
+      const {error}=await sb.rpc('colmena_guardar_gemini',{p_llave:v});
+      if(error){ $j('#jvkb').textContent='Conectar'; burbuja('j','No pude guardarla: '+error.message); return }
+      await revisarCerebro(); const t=cerebro?'Listo. Cerebro conectado. Ahora pregúntame lo que quieras.':'La guardé, pero Gemini no respondió. Revisa que la llave esté completa.'; burbuja('j',t); decir(t) } }
+}
+function contexto(){ return [rApps(), rHoy(), rTareas(), rAcademia(), rPedidos(), rVentas()].join('\n') }
+function abrir(){ try{ if(localStorage.getItem('micOK')) micListo() }catch(e){}
+ $j('#jv').classList.add('on'); desbloquear(); if(!$j('#jvlog').children.length) burbuja('j',`A sus órdenes, ${G().nombre||'Roberto'}. Pregúntame cómo van tus apps, qué se sube hoy, o pídeme algo y se lo paso al equipo.`) }
 function cerrar(){ $j('#jv').classList.remove('on','oye','habla'); try{rec&&rec.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} }
 function burbuja(q,t){ const b=document.createElement('div'); b.className='b '+q; b.textContent=t; const L=$j('#jvlog'); L.appendChild(b); L.scrollTop=L.scrollHeight; }
 function estado(t){ $j('#jvst').textContent=t }
@@ -73,8 +88,13 @@ function decir(t){ return new Promise(res=>{
 })}
 function audio(nombre){ return new Promise(res=>{ const a=new Audio(VOZ+nombre+'.mp3'); const J=$j('#jv'); a.onplay=()=>J&&J.classList.add('habla'); a.onended=a.onerror=()=>{J&&J.classList.remove('habla');res()}; a.play().catch(()=>res()); })}
 
+let MIC=null;
+async function micListo(){ // pide el micrófono una sola vez y lo deja abierto mientras el panel esté abierto
+  if(MIC&&MIC.active) return true;
+  try{ MIC=await navigator.mediaDevices.getUserMedia({audio:true}); MIC.getTracks().forEach(t=>t.enabled=false); try{localStorage.setItem('micOK','1')}catch(e){} return true }catch(e){ return false }
+}
 function escuchar(){
-  desbloquear();
+  desbloquear(); micListo();
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){ $j('#jvin').focus(); estado('Usa el micrófono del teclado para dictar'); return }
   if($j('#jv').classList.contains('oye')){ try{rec.stop()}catch(e){} return }
@@ -126,6 +146,15 @@ function responder(q){ const s=q.toLowerCase().normalize('NFD').replace(/[\u0300
 
 async function preguntar(q){
   burbuja('y',q); estado('Pensando…');
+  if(cerebro){ try{
+      const {data,error}=await sb.functions.invoke('colmena-chat',{body:{mensaje:q,contexto:contexto(),historial:HIST}});
+      if(!error && data?.respuesta){ HIST.push({de:'yo',t:q},{de:'colmena',t:data.respuesta}); HIST=HIST.slice(-10);
+        burbuja('j',data.respuesta);
+        if(data.encargo){ const titulo=data.encargo.length>60?data.encargo.slice(0,57)+'…':data.encargo;
+          await sb.from('panel_pedidos').insert({titulo,texto:'Colmena (dictado por Roberto): '+q+'\nEncargo: '+data.encargo,app_id:null});
+          try{ const {data:pd}=await sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20); G().ped=pd||[] }catch(e){} }
+        await decir(data.respuesta); return }
+    }catch(e){} }
   const r=responder(q);
   if(r){ const t=r.join('\n\n'); burbuja('j',t); await decir(t); return }
   // encargo → se lo pasa al equipo (tabla panel_pedidos)
