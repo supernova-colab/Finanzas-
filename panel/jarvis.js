@@ -72,7 +72,8 @@ async function revisarCerebro(){
       if(error){ $j('#jvkb').textContent='Conectar'; burbuja('j','No pude guardarla: '+error.message); return }
       await revisarCerebro(); const t=cerebro?'Listo. Cerebro conectado. Ahora pregúntame lo que quieras.':'La guardé, pero Gemini no respondió. Revisa que la llave esté completa.'; burbuja('j',t); decir(t) } }
 }
-function contexto(){ return [(window.rAvisos?'Avisos: '+rAvisos():''), rApps(), (window.rRedes?'Redes: '+rRedes():''), rHoy(), rTareas(), rAcademia(), rPedidos(), rVentas()].join('\n') }
+function rPend(){ const P=G().pend||[]; if(!P.length) return 'No tienes apps pendientes.'; return `Tienes ${P.length} apps pendientes: `+P.map(a=>a.nombre+(a.nota?` (${a.nota})`:'')).join('; ')+'.' }
+function contexto(){ return [rPend(), (window.rAvisos?'Avisos: '+rAvisos():''), rApps(), (window.rRedes?'Redes: '+rRedes():''), rHoy(), rTareas(), rAcademia(), rPedidos(), rVentas()].join('\n') }
 function abrir(){ try{ if(localStorage.getItem('micOK')) micListo() }catch(e){}
  $j('#jv').classList.add('on'); desbloquear(); if(!$j('#jvlog').children.length) burbuja('j',`A sus órdenes, ${G().nombre||'Roberto'}. Pregúntame cómo van tus apps, qué se sube hoy, o pídeme algo y se lo paso al equipo.`) }
 function cerrar(){ $j('#jv').classList.remove('on','oye','habla'); try{rec&&rec.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} }
@@ -136,6 +137,7 @@ function responder(q){ const s=q.toLowerCase().normalize('NFD').replace(/[\u0300
   if(/^(arreglal|arregla|corrige)/.test(s)) return null;
   if(/(como van|como estan|estado|caid|en linea|funcionan|revisa).*(app|pagina)|^(mis )?apps\??$/.test(s)) return [rApps()];
   if(/aviso|error|falla|fallo|algo mal|notificacion/.test(s)) return [window.rAvisos?rAvisos():'No tengo avisos cargados.'];
+  if(/pendiente|por terminar|nota/.test(s) && !/pedido/.test(s)) return [rPend()];
   if(/vista|como van? (mis )?redes|seguidor|alcance|views/.test(s)) return [window.rRedes?rRedes():'Todavía no tengo los números de tus redes.'];
   if(/(hoy|manana).*(sube|publica|post|reel|redes|tiktok|insta|face)|agenda|que se sube|programad/.test(s)) return [rHoy()];
   if(/que hago|tareas|pendientes del dia|plan de hoy/.test(s)) return [rTareas()];
