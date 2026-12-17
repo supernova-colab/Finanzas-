@@ -34,6 +34,7 @@ const css=document.createElement('style'); css.textContent=`
 .agi small{display:block;margin-top:3px;color:#A6A39B;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agi .hr{flex:none;font:700 12px ui-monospace,Menlo,monospace;color:var(--tc)}
 .agadd{margin-top:6px;border:1px dashed rgba(255,138,42,.55);background:rgba(255,106,26,.08);color:#FFD2A1;border-radius:4px;padding:13px;font:700 14px Inter,system-ui;-webkit-tap-highlight-color:transparent}
+.agsub{display:flex;gap:14px;align-items:flex-start;margin-top:12px;padding:16px!important;border-color:rgba(56,225,255,.4)!important}.agsub .ic{font-size:24px}.agsub b{display:block;font:800 15px Inter,system-ui}.agsub small{display:block;margin-top:4px;color:#A6A39B;font-size:13px;line-height:1.45}.agsb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.agsb button{border:0;border-radius:4px;padding:11px 14px;font:700 13.5px Inter,system-ui;color:#fff;background:linear-gradient(120deg,#ff3d00,#ff8a00)}.agsb button.g{background:rgba(255,255,255,.06);border:1px solid #2b221c;color:#CFCCC4}
 .agv{padding:18px 6px;text-align:center;color:#8E897F;font-size:13.5px}
 #ag{position:fixed;inset:0;z-index:92;background:rgba(4,2,5,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:flex-end;justify-content:center}
 #ag.on{display:flex}
@@ -87,10 +88,14 @@ function cuerpo(){
    <div class="card agc"><div class="agh"><button data-agm="-1" aria-label="Mes anterior">‹</button><b>${titulo}</b><button data-agm="1" aria-label="Mes siguiente">›</button></div>${grid}
     <div class="agl" style="margin-top:14px"><div class="dh">${fDia(SEL)}</div>${sel.length?sel.map(li).join(''):`<div class="agv">Nada este día.</div>`}<button class="agadd" data-agnew="${SEL}">＋ Agregar a ${fDia(SEL).toLowerCase()==='hoy'?'hoy':fDia(SEL)}</button></div></div>
    <div class="card agc"><div class="agh"><b style="text-align:left">Próximos 7 días</b></div><div class="agl">${!listo&&!AG.length?'<div class="agv">Cargando…</div>':Object.keys(grupos).length?Object.entries(grupos).map(([d,l])=>`<div class="dh">${fDia(d)}</div>${l.map(li).join('')}`).join(''):'<div class="agv">Semana libre. Nada pendiente. ✅</div>'}</div></div>
-  </div>`;
+  </div>${(()=>{try{return localStorage.getItem('calSub')}catch(_){return null}})()?'':`<div class="card agsub"><span class="ic">📲</span><div><b>Que te avise aunque no tengas internet</b><small>Pon esta agenda en el Calendario de tu iPhone/iPad: las alarmas suenan solas, con o sin internet.</small><div class="agsb"><button data-agsub>Agregar a mi Calendario</button><button class="g" data-agsubok>Ya la agregué</button></div></div></div>`}`;
 }
 
-document.addEventListener('click',ev=>{
+document.addEventListener('click',async ev=>{
+  if(ev.target.closest('[data-agsubok]')){ try{localStorage.setItem('calSub','1')}catch(_){} pintar(); return }
+  const sb_=ev.target.closest('[data-agsub]'); if(sb_){ sb_.textContent='Abriendo…';
+    const {data,error}=await cli().rpc('panel_cal_link'); if(error||!data){ sb_.textContent='No se pudo: '+(error?.message||'sin link'); return }
+    location.href='webcal://npryoickunxvtdlkoswu.supabase.co/functions/v1/panel-calendario?t='+data; sb_.textContent='Agregar a mi Calendario'; return }
   const d=ev.target.closest('[data-agd]'); if(d){ SEL=d.dataset.agd; pintar(); return }
   const m=ev.target.closest('[data-agm]'); if(m){ const [y,mm]=MES.split('-').map(Number); const n=new Date(y,mm-1+Number(m.dataset.agm),1); MES=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); pintar(); return }
   const nw=ev.target.closest('[data-agnew]'); if(nw){ hoja(null,nw.dataset.agnew); return }
@@ -104,9 +109,9 @@ function hoja(x,dia){
    <label>Qué es</label><input id="agt" placeholder="Ej. Entregar la app de El Beneficio" value="${e(x?.titulo||'')}">
    <label>Tipo</label><div class="tps">${TIPOS.map(t=>`<button data-tp="${t[0]}" style="--tc:${t[3]}" class="${t[0]===tipo?'on':''}">${t[1]} ${t[2]}</button>`).join('')}</div>
    <div class="two"><div><label>Día</label><input type="date" id="agf" value="${x?.dia||dia||hoy()}"></div><div><label>Hora (opcional)</label><input type="time" id="agh" value="${fh(x?.hora)}"></div></div>
-   <label>Avisarme</label><select id="aga">${[[15,'15 min antes'],[60,'1 hora antes'],[180,'3 horas antes'],[1440,'1 día antes']].map(([v,t])=>`<option value="${v}" ${(x?.avisar_min??60)==v?'selected':''}>${t}</option>`).join('')}</select>
+   <label>Avisarme</label><select id="aga">${[[15,'15 min antes'],[60,'1 hora antes'],[180,'3 horas antes'],[1440,'1 día antes']].map(([v,t])=>`<option value="${v}" ${(x?.avisar_min??180)==v?'selected':''}>${t}</option>`).join('')}</select>
    <label>Nota (opcional)</label><textarea id="agn" rows="3" placeholder="Detalles, a quién, qué llevar…">${e(x?.nota||'')}</textarea>
-   <p style="margin:10px 0 0;color:#8E897F;font-size:12.5px">Sin hora: te aviso ese día a las 9 am. Con hora: te aviso antes, a tu iPhone/iPad.</p>
+   <p style="margin:10px 0 0;color:#8E897F;font-size:12.5px">Sin hora: te aviso ese día a las 9 am. Con hora: te aviso antes y otra vez 30 min antes.</p>
    <div class="er" id="age"></div>
    <div class="bt"><button id="ags">${x?'Guardar':'Agregar'}</button>${x?'':'<button class="g" id="ag2">＋ Agregar y otra</button>'}${x?`<button class="g" id="agk">${x.hecho?'Marcar pendiente':'✓ Ya quedó'}</button><button class="r" id="agx">Borrar</button>`:''}<button class="g" id="agc">Cerrar</button></div></div>`;
   d.classList.add('on');
@@ -114,7 +119,7 @@ function hoja(x,dia){
   d.querySelector('#agc').onclick=()=>d.classList.remove('on');
   const err=t=>{ d.querySelector('#age').textContent=t };
   const guardar=async(otra)=>{
-    const fila={titulo:d.querySelector('#agt').value.trim(),tipo,dia:d.querySelector('#agf').value,hora:d.querySelector('#agh').value||null,avisar_min:Number(d.querySelector('#aga').value),nota:d.querySelector('#agn').value.trim()||null,notificado:false};
+    const fila={titulo:d.querySelector('#agt').value.trim(),tipo,dia:d.querySelector('#agf').value,hora:d.querySelector('#agh').value||null,avisar_min:Number(d.querySelector('#aga').value),nota:d.querySelector('#agn').value.trim()||null,notificado:false,notificado2:false};
     if(!fila.titulo) return err('Escribe qué es.'); if(!fila.dia) return err('Elige el día.');
     const q=x?cli().from('panel_agenda').update(fila).eq('id',x.id):cli().from('panel_agenda').insert(fila);
     const {error}=await q; if(error){ err('No se pudo guardar: '+error.message); try{reportar('Agenda: '+error.message,'agenda')}catch(_){} return }
