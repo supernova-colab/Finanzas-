@@ -328,6 +328,8 @@ code{display:block;margin-top:4px;font:13.5px ui-monospace,Menlo,monospace;color
 .kcol .sec{margin:22px 0 10px}.pro{padding:16px;margin-bottom:10px}.pro b{font-size:15px;display:block}.pro small{color:var(--t3);font-size:12.5px}.pro p{margin:8px 0 0;font-size:13.5px;color:var(--t2);line-height:1.4}
 textarea#pq2{width:100%;background:var(--c1);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:13px 14px;font:15px Inter,sans-serif}
 .lema{margin:-8px 0 22px;padding:16px 20px;border-radius:20px;border:1px solid rgba(255,122,26,.35);background:linear-gradient(120deg,rgba(255,61,0,.12),rgba(255,138,0,.04))}.lema span{display:block;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ol);margin-bottom:6px}.lema b{font-size:19px;line-height:1.35;font-style:italic}
+
+.pnota{display:block;margin-top:8px;cursor:pointer;color:#E9D3B8!important;line-height:1.4;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -348,15 +350,15 @@ textarea#pq2{width:100%;background:var(--c1);border:1px solid var(--bd);color:va
   <button data-v="links"><i>🔗</i>Links</button>
   <button data-v="equipo"><i>🤖</i>Equipo</button>
 </nav>
-<link rel="stylesheet" href="hud.css?v=1797518823">
+<link rel="stylesheet" href="hud.css?v=1797519153">
 <script src="../super/vendor/supabase.js"></script>
-<script src="avisos.js?v=1797518823"></script>
-<script src="redes.js?v=1797518823"></script>
-<script src="hud.js?v=1797518823" defer></script>
-<script src="jarvis.js?v=1797518823"></script>
+<script src="avisos.js?v=1797519153"></script>
+<script src="redes.js?v=1797519153"></script>
+<script src="hud.js?v=1797519153" defer></script>
+<script src="jarvis.js?v=1797519153"></script>
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script>
-const APP_V='1797518823';
+const APP_V='1797519153';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -518,10 +520,16 @@ async function quitarApp(a){preguntar(`¿Quitar ${a.nombre} del panel?`,'La app 
 async function regresarApp(id){await sb.from('apps').update({activa:true}).eq('id',id);await cargar();S.live[id]=undefined;render();revisarVivo()}
 
 function secPend(){const L=S.pend||[];return `<div class="sec pendsec"><h2>⏳ Apps pendientes</h2><span>en GitHub, falta publicarlas · ${L.length}</span></div>
-  <div class="apps grid grid3">${L.map(a=>`<div class="app pnd"><div class="ico">${a.icono||'📱'}</div><div style="min-width:0"><div class="nm">${esc(a.nombre)}</div><div class="mt"><span class="pl g">⏳ Por publicar</span></div>${a.nota?`<small class="pn">${esc(a.nota)}</small>`:''}
-   <div class="pb"><button class="ib or" data-pmd="${a.id}">📨 Pedir a Claude</button><button class="ib" data-pok="${a.id}">✓ Ya está publicada</button><button class="ib" data-pdel="${a.id}">Quitar</button></div></div></div>`).join('')}
+  <div class="apps grid grid3">${L.map(a=>`<div class="app pnd"><div class="ico">${a.icono||'📱'}</div><div style="min-width:0"><div class="nm">${esc(a.nombre)}</div><div class="mt"><span class="pl g">⏳ Por publicar</span></div><small class="pn pnota" data-pnota="${a.id}">${a.nota?'📝 '+esc(a.nota):'📝 Toca para ponerle una nota de lo que falta'}</small>
+   <div class="pb"><button class="ib" data-pnota="${a.id}">📝 Nota</button><button class="ib or" data-pmd="${a.id}">📨 Pedir a Claude</button><button class="ib" data-pok="${a.id}">✓ Ya está publicada</button><button class="ib" data-pdel="${a.id}">Quitar</button></div></div></div>`).join('')}
    <div class="app pnd add" id="padd"><div class="ico">＋</div><div><div class="nm">Agregar pendiente</div><small class="pn">Una app que estás haciendo y aún no sale</small></div></div></div>`}
 function bindPend(){
+  A.querySelectorAll('[data-pnota]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=S.pend.find(x=>x.id===b.dataset.pnota);
+    $('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px">Nota · <em>${esc(a.nombre)}</em></h1><p class="sub">Lo que tienes que hacer para terminarla. Se queda guardada y te sale en la tarjeta.</p><div class="lg" style="margin:0;padding:0;max-width:none;text-align:left"><textarea id="pnt" rows="6" style="width:100%;box-sizing:border-box;background:#070304;border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:14px;font:500 16px/1.45 Inter,system-ui;resize:vertical" placeholder="Ej. Falta el logo del cliente y conectar WhatsApp">${esc(a.nota||'')}</textarea><button class="btn" id="pntok" style="margin-top:14px;width:100%">Guardar nota</button><p id="er" style="color:var(--bad);min-height:18px"></p></div>`;
+    $('#sh').classList.add('on');$('#xx').onclick=cerrar;setTimeout(()=>{try{$('#pnt').focus()}catch(e){}},250);
+    $('#pntok').onclick=async()=>{const v=$('#pnt').value.trim();$('#pntok').textContent='Guardando…';const {error}=await sb.from('apps').update({nota:v||null}).eq('id',a.id);
+      if(error){$('#pntok').textContent='Guardar nota';$('#er').textContent='No se pudo guardar: '+error.message;reportar('Nota de app: '+error.message,'pendientes');return}
+      a.nota=v||null;cerrar();render()}});
   A.querySelectorAll('[data-pmd]').forEach(b=>b.onclick=()=>{const a=S.pend.find(x=>x.id===b.dataset.pmd);mandar(b,'Terminar y publicar '+a.nombre,`Claude, termina y publica la app ${a.nombre}. ${a.nota||''} Repositorio/link actual: ${a.url}. Publícala en GitHub Pages de supernova-colab, revisa que se vea bien en celular y iPad, y cuando quede pásala a "publicada" en mi panel (tabla apps de Supabase npryoickunxvtdlkoswu, campo estado y url).`,a.id)});
   A.querySelectorAll('[data-pok]').forEach(b=>b.onclick=()=>{const a=S.pend.find(x=>x.id===b.dataset.pok);
     $('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px">¿Ya quedó <em>${esc(a.nombre)}</em>?</h1><p class="sub">Pega el link donde ya se ve publicada.</p><div class="lg" style="margin:0;padding:0;max-width:none;text-align:left"><input id="pu" placeholder="https://supernova-colab.github.io/…" inputmode="url" value="${a.url.includes('github.com/')?'':esc(a.url)}"><label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--t2);font-size:15px"><input type="checkbox" id="pp" ${a.publica?'checked':''} style="width:20px;height:20px;margin:0">Es pública (debe salir en Google)</label><button class="btn" id="pgo">Sí, ya está publicada ✓</button><div class="err" id="er"></div></div>`;
