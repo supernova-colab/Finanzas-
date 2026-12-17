@@ -108,18 +108,22 @@ function hoja(x,dia){
    <label>Nota (opcional)</label><textarea id="agn" rows="3" placeholder="Detalles, a quién, qué llevar…">${e(x?.nota||'')}</textarea>
    <p style="margin:10px 0 0;color:#8E897F;font-size:12.5px">Sin hora: te aviso ese día a las 9 am. Con hora: te aviso antes, a tu iPhone/iPad.</p>
    <div class="er" id="age"></div>
-   <div class="bt"><button id="ags">${x?'Guardar':'Agregar'}</button>${x?`<button class="g" id="agk">${x.hecho?'Marcar pendiente':'✓ Ya quedó'}</button><button class="r" id="agx">Borrar</button>`:''}<button class="g" id="agc">Cerrar</button></div></div>`;
+   <div class="bt"><button id="ags">${x?'Guardar':'Agregar'}</button>${x?'':'<button class="g" id="ag2">＋ Agregar y otra</button>'}${x?`<button class="g" id="agk">${x.hecho?'Marcar pendiente':'✓ Ya quedó'}</button><button class="r" id="agx">Borrar</button>`:''}<button class="g" id="agc">Cerrar</button></div></div>`;
   d.classList.add('on');
   d.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{ tipo=b.dataset.tp; d.querySelectorAll('[data-tp]').forEach(z=>z.classList.toggle('on',z===b)) });
   d.querySelector('#agc').onclick=()=>d.classList.remove('on');
   const err=t=>{ d.querySelector('#age').textContent=t };
-  d.querySelector('#ags').onclick=async()=>{
+  const guardar=async(otra)=>{
     const fila={titulo:d.querySelector('#agt').value.trim(),tipo,dia:d.querySelector('#agf').value,hora:d.querySelector('#agh').value||null,avisar_min:Number(d.querySelector('#aga').value),nota:d.querySelector('#agn').value.trim()||null,notificado:false};
     if(!fila.titulo) return err('Escribe qué es.'); if(!fila.dia) return err('Elige el día.');
     const q=x?cli().from('panel_agenda').update(fila).eq('id',x.id):cli().from('panel_agenda').insert(fila);
     const {error}=await q; if(error){ err('No se pudo guardar: '+error.message); try{reportar('Agenda: '+error.message,'agenda')}catch(_){} return }
-    SEL=fila.dia; MES=fila.dia.slice(0,7); d.classList.remove('on'); await cargar();
+    SEL=fila.dia; MES=fila.dia.slice(0,7); await cargar();
+    if(otra){ d.querySelector('#agt').value=''; d.querySelector('#agh').value=''; d.querySelector('#agn').value=''; err(''); const n=delDia(fila.dia).length; d.querySelector('h3').textContent=`Agregar a tu agenda · ${n} ese día`; d.querySelector('#agt').focus(); }
+    else d.classList.remove('on');
   };
+  d.querySelector('#ags').onclick=()=>guardar(false);
+  if(d.querySelector('#ag2')) d.querySelector('#ag2').onclick=()=>guardar(true);
   if(x){
     d.querySelector('#agk').onclick=async()=>{ const {error}=await cli().from('panel_agenda').update({hecho:!x.hecho}).eq('id',x.id); if(error) return err(error.message); d.classList.remove('on'); await cargar() };
     d.querySelector('#agx').onclick=async()=>{ if(!confirm('¿Borrar "'+x.titulo+'"?')) return; const {error}=await cli().from('panel_agenda').delete().eq('id',x.id); if(error) return err(error.message); d.classList.remove('on'); await cargar() };
