@@ -49,7 +49,7 @@ function montar(){
   d.innerHTML=`<div class="top"><span class="tt">C·O·L·M·E·N·A</span><button class="x" id="jvx">Cerrar</button></div>
   <div class="core"><i></i><i></i><i></i></div><div class="est" id="jvst">Toca el micrófono y háblame</div>
   <div class="log" id="jvlog"></div>
-  <div class="chips">${['¿Cómo van mis apps?','¿Qué se sube hoy?','¿Qué hago hoy?','¿Cómo va la Academia?'].map(t=>`<button>${t}</button>`).join('')}</div>
+  <div class="chips">${['¿Cómo van mis apps?','¿Cómo van mis redes?','¿Qué se sube hoy?','¿Qué hago hoy?','¿Cómo va la Academia?'].map(t=>`<button>${t}</button>`).join('')}</div>
   <div class="bar"><input id="jvin" placeholder="Escríbele o dicta a la Colmena…" enterkeyhint="send"><button class="mic" id="jvmic" aria-label="Hablar">🎙️</button></div>`;
   document.body.appendChild(d);
   $j('#jvx').onclick=cerrar;
@@ -72,7 +72,7 @@ async function revisarCerebro(){
       if(error){ $j('#jvkb').textContent='Conectar'; burbuja('j','No pude guardarla: '+error.message); return }
       await revisarCerebro(); const t=cerebro?'Listo. Cerebro conectado. Ahora pregúntame lo que quieras.':'La guardé, pero Gemini no respondió. Revisa que la llave esté completa.'; burbuja('j',t); decir(t) } }
 }
-function contexto(){ return [rApps(), rHoy(), rTareas(), rAcademia(), rPedidos(), rVentas()].join('\n') }
+function contexto(){ return [rApps(), (window.rRedes?'Redes: '+rRedes():''), rHoy(), rTareas(), rAcademia(), rPedidos(), rVentas()].join('\n') }
 function abrir(){ try{ if(localStorage.getItem('micOK')) micListo() }catch(e){}
  $j('#jv').classList.add('on'); desbloquear(); if(!$j('#jvlog').children.length) burbuja('j',`A sus órdenes, ${G().nombre||'Roberto'}. Pregúntame cómo van tus apps, qué se sube hoy, o pídeme algo y se lo paso al equipo.`) }
 function cerrar(){ $j('#jv').classList.remove('on','oye','habla'); try{rec&&rec.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} }
@@ -135,12 +135,13 @@ function responder(q){ const s=q.toLowerCase().normalize('NFD').replace(/[\u0300
   if(/hora|fecha|que dia/.test(s)) return [`Son las ${new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})} del ${new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}.`];
   if(/^(arreglal|arregla|corrige)/.test(s)) return null;
   if(/(como van|como estan|estado|caid|en linea|funcionan|revisa).*(app|pagina)|^(mis )?apps\??$/.test(s)) return [rApps()];
+  if(/vista|como van? (mis )?redes|seguidor|alcance|views/.test(s)) return [window.rRedes?rRedes():'Todavía no tengo los números de tus redes.'];
   if(/(hoy|manana).*(sube|publica|post|reel|redes|tiktok|insta|face)|agenda|que se sube|programad/.test(s)) return [rHoy()];
   if(/que hago|tareas|pendientes del dia|plan de hoy/.test(s)) return [rTareas()];
   if(/academia|alumn|solicitud|curso/.test(s)) return [rAcademia()];
   if(/pedido/.test(s)) return [rPedidos()];
   if(/venta|prospect|client/.test(s) && !/busca|consigue|encuentra/.test(s)) return [rVentas()];
-  if(/resumen|como va todo|reporte|briefing/.test(s)) return [rApps(), rHoy(), rAcademia()];
+  if(/resumen|como va todo|reporte|briefing/.test(s)) return [rApps(), (window.rRedes?rRedes():''), rHoy(), rAcademia()].filter(Boolean);
   return null; // no es pregunta: es un encargo
 }
 

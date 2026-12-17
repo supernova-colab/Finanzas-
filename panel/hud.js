@@ -9,7 +9,7 @@ const ring=(cls)=>`<svg viewBox="0 0 200 200" class="${cls||''}"><g fill="none" 
 
 function montar(){
   if(document.getElementById('hud-bg')) return;
-  const bg=document.createElement('div'); bg.id='hud-bg'; bg.innerHTML=`<div class="grid"></div><div class="scan"></div>${ring()}${ring('b')}`; document.body.prepend(bg);
+  const bg=document.createElement('div'); bg.id='hud-bg'; bg.innerHTML=`<div class="grid"></div><div class="dust"></div><div class="scan"></div>${ring()}${ring('b')}`; document.body.prepend(bg);
   const top=document.createElement('div'); top.id='hud-top'; top.className='hide';
   top.innerHTML=`<span class="st" id="hud-st"><i></i><b>SISTEMA EN LÍNEA</b></span><span class="tk"><span id="hud-tk">Iniciando Colmena…</span></span><span class="clk" id="hud-clk"></span>`;
   document.body.prepend(top);
@@ -25,7 +25,7 @@ function ticker(){
   st.querySelector('b').textContent=caidas?`${caidas} APP${caidas>1?'S':''} CAÍDA${caidas>1?'S':''}`:'SISTEMA EN LÍNEA';
   const d=new Date(), n=Math.floor((new Date(d.toDateString())-new Date('2026-12-14T00:00:00'))/864e5)+1;
   const ped=(s.ped||[]).filter(p=>p.estado!=='hecho').length;
-  const parts=[`APPS ${v.length?on+'/'+A.length:'…'} EN LÍNEA`,`1% MEJOR · DÍA ${n}/365`,`INSTAGRAM 11:00`,`TIKTOK + FACEBOOK 13:00`,`ACADEMIA · ${s.aca?.alumnos??'–'} ALUMNOS · ${s.aca?.pend??0} SOLICITUDES`,`PEDIDOS PENDIENTES · ${ped}`,`PROSPECTOS · ${(s.pros||[]).length}`,`TAKE THE GREATEST RISK YOU CAN`];
+  const parts=[`APPS ${v.length?on+'/'+A.length:'…'} EN LÍNEA`,`1% MEJOR · DÍA ${n}/365`,`INSTAGRAM 11:00`,`TIKTOK + FACEBOOK 13:00`,`ACADEMIA · ${s.aca?.alumnos??'–'} ALUMNOS · ${s.aca?.pend??0} SOLICITUDES`,`PEDIDOS PENDIENTES · ${ped}`,`PROSPECTOS · ${(s.pros||[]).length}`,...(window.rRedes?[rRedes().replace(/\.$/,'').toUpperCase()]:[]),`TAKE THE GREATEST RISK YOU CAN`];
   const t=document.getElementById('hud-tk'); const txt=parts.join('   ◆   ');
   if(t.textContent!==txt){ t.textContent=txt }
 }
@@ -41,6 +41,7 @@ function animar(root){
   const els=root.querySelectorAll('.card,.kpi,.app,.ped,.lk,.tl,.sec,.idea,.kcol');
   els.forEach((e,i)=>{ if(e.dataset.hin) return; e.dataset.hin=1; e.classList.add('hud-in'); e.style.animationDelay=Math.min(i*45,700)+'ms' });
   root.querySelectorAll('.kpi b').forEach(contar);
+  root.querySelectorAll('.kpi').forEach(k=>{ if(!k.querySelector('.hudscan')){ const x=document.createElement('i'); x.className='hudscan'; x.style.animationDelay=(Math.random()*4).toFixed(2)+'s'; k.appendChild(x) } });
 }
 
 function iniciar(){
