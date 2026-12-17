@@ -349,9 +349,10 @@ textarea#pq2{width:100%;background:var(--c1);border:1px solid var(--bd);color:va
   <button data-v="equipo"><i>🤖</i>Equipo</button>
 </nav>
 <script src="../super/vendor/supabase.js"></script>
+<script src="jarvis.js?v=1797515570"></script>
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script>
-const APP_V='1797441772';
+const APP_V='1797515570';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -376,7 +377,7 @@ const AREAS=[
  {id:'pub',n:'Publicar',i:'📅',ag:[['programador','Programador','Agenda en Metricool'],['mesa-de-aprobacion','Aprobación','Todo pasa por ti antes de salir']]},
  {id:'com',n:'Comunidad',i:'💬',ag:[['respuesta-comentarios','Respuestas','Borradores para comentarios'],['creador-faq','Preguntas frecuentes','Arma respuestas que se repiten']]},
  {id:'ven',n:'Ventas',i:'💰',ag:[['prospector','Prospector','Encuentra negocios que necesitan app'],['mensajes-venta','Mensajes de venta','DMs que abren la puerta'],['seguimiento-alumnos','Alumnos','Solicitudes y avance de la academia']]},
- {id:'col',n:'Colmena',i:'🐝',ag:[['colmena','Reina de apps','Reparte, revisa y entrega cada app'],['arquitecto-apps','Arquitecto','Planea pantallas y datos'],['disenador-ui','Diseñador UI','Estilo fino, celular e iPad'],['programador-apps','Programador','Escribe el código'],['seo-apps','SEO','Google, Maps y WhatsApp'],['guardian-seguridad','Guardián','Datos y permisos seguros'],['probador','Probador','Capturas iPhone/iPad y errores'],['publicador-apps','Publicador','GitHub Pages y el panel'],['memoria-colmena','Memoria','Lo que la colmena ya aprendió'],['demo-expres','Demo exprés','App de muestra con la marca del prospecto'],['cotizador-apps','Cotizador','Propuestas y presupuestos'],['analitica-apps','Analítica','Visitas y clics reales'],['fichas-clientes','Fichas','Clientes y cobros'],['deshacer','Deshacer','Regresa versiones'],['biblioteca-piezas','Piezas','WhatsApp, citas, menú, galería…'],['optimizador-velocidad','Velocidad','Apps más ligeras'],['manual-cliente','Entrega','Guía para el cliente'],['vigilante','Vigilante','Revisa tus apps cada 2 horas'],['cazador-novedades-apps','Novedades','Lo nuevo para tus apps'],['buscador-clientes','Buscador de clientes','Negocios que necesitan app'],['reporte-mensual','Reporte mensual','Lo que su app logró'],['ideas-venta','Ideas de venta','Qué más venderle a cada cliente'],['avisos-push','Avisos al celular','Promociones para sus clientes'],['respaldos','Respaldos','Copia semanal de todo'],['revisor-textos','Revisor','Ortografía, links y teléfonos'],['traductor-apps','Traductor','Apps en inglés para turistas']]},
+ {id:'col',n:'Jarvis',i:'🤖',ag:[['colmena','Jarvis','Reparte, revisa y entrega cada app'],['arquitecto-apps','Arquitecto','Planea pantallas y datos'],['disenador-ui','Diseñador UI','Estilo fino, celular e iPad'],['programador-apps','Programador','Escribe el código'],['seo-apps','SEO','Google, Maps y WhatsApp'],['guardian-seguridad','Guardián','Datos y permisos seguros'],['probador','Probador','Capturas iPhone/iPad y errores'],['publicador-apps','Publicador','GitHub Pages y el panel'],['memoria-colmena','Memoria','Lo que Jarvis ya aprendió'],['demo-expres','Demo exprés','App de muestra con la marca del prospecto'],['cotizador-apps','Cotizador','Propuestas y presupuestos'],['analitica-apps','Analítica','Visitas y clics reales'],['fichas-clientes','Fichas','Clientes y cobros'],['deshacer','Deshacer','Regresa versiones'],['biblioteca-piezas','Piezas','WhatsApp, citas, menú, galería…'],['optimizador-velocidad','Velocidad','Apps más ligeras'],['manual-cliente','Entrega','Guía para el cliente'],['vigilante','Vigilante','Revisa tus apps cada 2 horas'],['cazador-novedades-apps','Novedades','Lo nuevo para tus apps'],['buscador-clientes','Buscador de clientes','Negocios que necesitan app'],['reporte-mensual','Reporte mensual','Lo que su app logró'],['ideas-venta','Ideas de venta','Qué más venderle a cada cliente'],['avisos-push','Avisos al celular','Promociones para sus clientes'],['respaldos','Respaldos','Copia semanal de todo'],['revisor-textos','Revisor','Ortografía, links y teléfonos'],['traductor-apps','Traductor','Apps en inglés para turistas']]},
  {id:'cic',n:'El ciclo',i:'🔄',ag:[['buenos-dias','Buenos días','Tu resumen cada mañana'],['plan-semanal','Plan semanal','Arma la semana'],['informe-semanal','Informe','Qué funcionó y qué no'],['equipo','Coordinador','Reparte el trabajo']]}
 ];
 const CHK_TXT={titulo:['Título en Google','Lo que sale en grande en el buscador'],descripcion:['Descripción para Google','El texto gris debajo del título'],celular:['Hecha para celular','Se ajusta a la pantalla'],idioma:['Idioma','Google sabe que es en español'],encabezado:['Título principal','Un H1 que diga qué es'],compartir:['Vista al compartir','Imagen y título al mandarla por WhatsApp'],icono:['Ícono','Se ve en la pestaña y al guardarla'],negocio_local:['Datos de negocio','Dirección, horario y teléfono para Google Maps'],indexable:['Google puede leerla','No está bloqueada'],https:['Conexión segura','Candado en el navegador']};
@@ -391,7 +392,7 @@ async function start(){
   if(!p?.es_admin){await sb.auth.signOut();return login('Esta cuenta no es de administrador.')}
   S.nombre=(p.nombre||'Roberto').split(' ')[0];
   $('#nav').classList.remove('hide');
-  await cargar(); render(); quitarSplash(); revisarVivo();
+  await cargar(); render(); quitarSplash(); revisarVivo(); try{window.jarvisInit&&jarvisInit()}catch(e){reportar(e.message,'jarvis')}
 }
 function login(msg=''){
   quitarSplash();
@@ -656,13 +657,13 @@ function reporte(a){const r=vis(a.id,30),v=serieVel(a.id,30).filter(x=>x!=null),
 const EP=[['nuevo','🆕 Nuevos'],['contactado','💬 Contactados'],['interesado','🔥 Interesados'],['cerrado','🤝 Cerrados']];
 function vVentas(){const P=S.pros||[];const act=P.filter(x=>x.estado!=='descartado');
   return `<div class="wrap fade"><div class="top"><div class="brand">${LOGO}SUPERNOVA</div><button class="ib or" id="pnew">＋ Prospecto</button></div>
-  <h1>Tus <em>ventas</em></h1><p class="sub">Negocios a los que les puedes vender una app. La colmena te los busca; tú los mueves de columna.</p>
+  <h1>Tus <em>ventas</em></h1><p class="sub">Negocios a los que les puedes vender una app. Jarvis te los busca; tú los mueves de columna.</p>
   <div class="kpis k4">${EP.map(([k,n])=>`<div class="kpi ${k==='cerrado'?'ok':k==='interesado'?'m':''}"><b>${act.filter(x=>x.estado===k).length}</b><small>${n}</small></div>`).join('')}</div>
   <div class="kan">${EP.map(([k,n])=>`<div class="kcol"><div class="sec"><h2>${n}</h2></div>${act.filter(x=>x.estado===k).map(x=>`<div class="card pro">
     <b>${esc(x.nombre)}</b><small>${esc([x.giro,x.ciudad].filter(Boolean).join(' · '))}</small>${x.por_que?`<p>${esc(x.por_que)}</p>`:''}
     <div class="pb">${x.contacto?`<a class="ib or" href="${/^\+?\d[\d\s-]{8,}$/.test(x.contacto)?'https://wa.me/52'+x.contacto.replace(/\D/g,'').slice(-10):(/^https?:/.test(x.contacto)?esc(x.contacto):'https://instagram.com/'+esc(x.contacto.replace('@','')))}" target="_blank">Contactar</a>`:''}${x.link?`<a class="ib" href="${esc(x.link)}" target="_blank">Ver</a>`:''}
     ${k!=='cerrado'?`<button class="ib" data-mv="${x.id}" data-to="${EP[EP.findIndex(e=>e[0]===k)+1][0]}">Mover ›</button>`:''}<button class="ib" data-demo="${x.id}">🪄 Demo</button><button class="ib" data-dsc="${x.id}">✕</button></div></div>`).join('')||'<p class="note" style="font-size:13px;color:var(--t3)">Vacío</p>'}</div>`).join('')}</div>
-  <div class="card" style="margin-top:20px"><textarea id="pq2" rows="2" placeholder="Ej.: búscame 10 cafeterías en Coatepec sin app"></textarea><button class="btn" id="pbus" style="margin-top:10px">🐝 Pedir a la colmena que busque clientes</button></div></div>`}
+  <div class="card" style="margin-top:20px"><textarea id="pq2" rows="2" placeholder="Ej.: búscame 10 cafeterías en Coatepec sin app"></textarea><button class="btn" id="pbus" style="margin-top:10px">🤖 Pedir a Jarvis que busque clientes</button></div></div>`}
 function bindVentas(){
   A.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async()=>{await sb.from('prospectos').update({estado:b.dataset.to,actualizado:new Date().toISOString()}).eq('id',b.dataset.mv);await cargar();render()});
   A.querySelectorAll('[data-dsc]').forEach(b=>b.onclick=()=>preguntar('¿Descartar este prospecto?','Ya no saldrá en tus ventas.','Sí, descartar','Cancelar',async()=>{await sb.from('prospectos').update({estado:'descartado'}).eq('id',b.dataset.dsc);await cargar();render()}));
@@ -741,7 +742,7 @@ function vEquipo(){
   const total=AREAS.reduce((s,a)=>s+a.ag.length,0), hoy=Object.keys(act).length;
   return `<div class="wrap fade"><div class="top"><div class="brand">${LOGO}SUPERNOVA</div><span class="pl"><span class="dot ok"></span>${hoy} trabajaron hoy</span></div>
   <h1>0 empleados.<br><em>${total} agentes.</em></h1><p class="sub">Tú en el centro. Ellos hacen el trabajo, tú apruebas.</p>
-  <div class="lema"><span>🐝 Lema de la Colmena</span><b>“Take the greatest risk you can and make the most of it.”</b></div>
+  <div class="lema"><span>🤖 Lema de Jarvis</span><b>“Take the greatest risk you can and make the most of it.”</b></div>
   <div class="eqg"><div><div class="orb">
    <svg viewBox="0 0 100 100"><defs><radialGradient id="gr"><stop offset="0" stop-color="#FF6A1A" stop-opacity=".25"/><stop offset="1" stop-color="#FF6A1A" stop-opacity="0"/></radialGradient></defs>
     <circle cx="50" cy="50" r="46" fill="url(#gr)"/><circle cx="50" cy="50" r="36" fill="none" stroke="#FFB36B" stroke-opacity=".35" stroke-width=".4" stroke-dasharray="1.2 1.6"><animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="60s" repeatCount="indefinite"/></circle>
@@ -754,8 +755,8 @@ function vEquipo(){
   </div><div>
   <div class="sec"><h2>${area.i} ${area.n}</h2><span>${area.ag.length} agentes</span></div>
   <div class="ag">${area.ag.map(g=>`<div class="agt ${act[g[0]]?'act':''}"><div class="a">${area.i}</div><div><b>${g[1]}</b><p>${esc(act[g[0]]||g[2])}</p></div></div>`).join('')}</div>
-  ${(S.mem||[]).length?`<div class="sec"><h2>🧠 Memoria de la colmena</h2><span>${S.mem.length} cosas aprendidas</span></div><div class="card mem">${S.mem.slice(0,8).map(m=>`<div class="row"><span>${({leccion:'💡',decision:'📌',error:'🩹',preferencia:'❤️',tarea:'🗂️'})[m.tipo]||'•'} ${esc(m.texto)}${m.app_id?`<br><small style="color:var(--t3)">${esc((S.apps.find(a=>a.id===m.app_id)||{}).nombre||m.app_id)}</small>`:''}</span><span>${esc(m.agente||'')}</span></div>`).join('')}</div>`:''}
-  <div class="card note" style="margin-top:22px">Para ponerlos a trabajar, dile a Claude: <b>“equipo, armen la semana”</b>, <b>“buenos días”</b> o, para apps, <b>“colmena, …”</b> y <b>“revisa el panel”</b>. Lo que hagan aparece aquí.</div>
+  ${(S.mem||[]).length?`<div class="sec"><h2>🧠 Memoria de Jarvis</h2><span>${S.mem.length} cosas aprendidas</span></div><div class="card mem">${S.mem.slice(0,8).map(m=>`<div class="row"><span>${({leccion:'💡',decision:'📌',error:'🩹',preferencia:'❤️',tarea:'🗂️'})[m.tipo]||'•'} ${esc(m.texto)}${m.app_id?`<br><small style="color:var(--t3)">${esc((S.apps.find(a=>a.id===m.app_id)||{}).nombre||m.app_id)}</small>`:''}</span><span>${esc(m.agente||'')}</span></div>`).join('')}</div>`:''}
+  <div class="card note" style="margin-top:22px">Para ponerlos a trabajar, dile a Claude: <b>“equipo, armen la semana”</b>, <b>“buenos días”</b> o, para apps, <b>“Jarvis, …”</b> y <b>“revisa el panel”</b>. También puedes hablarle al botón naranja de abajo. Lo que hagan aparece aquí.</div>
   </div></div></div>`}
 
 function hoja(id){S.prev=S.view==='app'?S.prev:S.view;S.appId=id;S.pings=S.pings||{};S.pings[id]=S.pings[id]||[];S.view='app';scrollTo(0,0);render();vivo()}

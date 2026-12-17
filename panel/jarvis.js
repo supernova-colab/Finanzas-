@@ -1,0 +1,155 @@
+/* ===== J.A.R.V.I.S. · asistente de voz del Panel Supernova ===== */
+(function(){
+const VOZ = 'jarvis/';            // saludos con voz real (ElevenLabs · Antonio López)
+const hoyKey = () => new Date().toLocaleDateString('es-MX');
+const $j = s => document.querySelector(s);
+const G = () => (typeof S!=='undefined'? S : {});
+let rec = null, hablando = false, vozTTS = null;
+
+const css = `
+#jv-orb{position:fixed;right:18px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:60;width:64px;height:64px;border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle,#fff 0 9%,#ffd2a1 14%,#ff8a2a 30%,#ff5a00 46%,rgba(255,90,0,.15) 62%,transparent 70%);box-shadow:0 0 0 2px rgba(255,179,107,.55),0 0 30px rgba(255,106,26,.75),inset 0 0 18px rgba(255,255,255,.4);animation:jvp 2.6s ease-in-out infinite}
+#jv-orb:after{content:"";position:absolute;inset:7px;border-radius:50%;border:2px dashed rgba(255,230,200,.55);animation:jvr 9s linear infinite}
+@keyframes jvp{50%{box-shadow:0 0 0 2px rgba(255,179,107,.7),0 0 46px rgba(255,106,26,.95),inset 0 0 18px rgba(255,255,255,.5)}}
+@keyframes jvr{to{transform:rotate(360deg)}}
+#jv{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;background:radial-gradient(700px 600px at 50% 18%,rgba(255,106,26,.20),transparent 65%),rgba(7,3,4,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 18px)}
+#jv.on{display:flex;animation:jvin .35s ease both}@keyframes jvin{from{opacity:0;transform:scale(1.03)}}
+#jv .top{display:flex;align-items:center;justify-content:space-between;max-width:760px;width:100%;margin:0 auto}
+#jv .tt{font:800 15px/1 Inter,system-ui;letter-spacing:.34em;color:#FFB36B}
+#jv .x{background:rgba(255,255,255,.06);border:1px solid #2b221c;color:#CFCCC4;border-radius:14px;padding:10px 14px;font:600 14px system-ui}
+#jv .core{position:relative;width:210px;height:210px;margin:26px auto 10px;flex:none}
+#jv .core i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,179,107,.35)}
+#jv .core i:nth-child(1){inset:0;border-style:dashed;animation:jvr 14s linear infinite}
+#jv .core i:nth-child(2){inset:22px;border-color:rgba(255,138,42,.55);border-width:3px;border-left-color:transparent;border-right-color:transparent;animation:jvr 5s linear infinite reverse}
+#jv .core i:nth-child(3){inset:48px;border:0;background:radial-gradient(circle,#fff 0 12%,#ffd2a1 20%,#ff8a2a 40%,#ff5a00 58%,transparent 72%);box-shadow:0 0 60px rgba(255,106,26,.8);transition:transform .12s}
+#jv.habla .core i:nth-child(3){animation:jvh .5s ease-in-out infinite alternate}
+#jv.oye .core i:nth-child(2){border-color:#4ADE80;border-left-color:transparent;border-right-color:transparent}
+@keyframes jvh{from{transform:scale(.92)}to{transform:scale(1.08)}}
+#jv .est{text-align:center;color:#A6A39B;font:600 14px system-ui;letter-spacing:.04em;min-height:20px}
+#jv .log{flex:1;overflow:auto;max-width:760px;width:100%;margin:16px auto 14px;display:flex;flex-direction:column;gap:12px;padding:4px 2px}
+#jv .b{max-width:86%;padding:14px 18px;border-radius:22px;font:500 16px/1.45 Inter,system-ui;white-space:pre-line}
+#jv .b.j{align-self:flex-start;background:#17100c;border:1px solid #2b221c;color:#F2F0EA;border-top-left-radius:8px}
+#jv .b.y{align-self:flex-end;background:linear-gradient(120deg,#ff3d00,#ff8a00);color:#fff;border-top-right-radius:8px}
+#jv .bar{display:flex;gap:10px;max-width:760px;width:100%;margin:0 auto;align-items:center}
+#jv .bar input{flex:1;min-width:0;background:#0e0a08;border:1px solid #2b221c;color:#F2F0EA;border-radius:18px;padding:16px 18px;font:500 16px system-ui}
+#jv .mic{flex:none;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(120deg,#ff3d00,#ff8a00);color:#fff;font-size:24px;box-shadow:0 8px 26px rgba(255,106,26,.45)}
+#jv.oye .mic{background:#4ADE80;animation:jvp 1s infinite}
+#jv .chips{display:flex;gap:8px;flex-wrap:wrap;max-width:760px;width:100%;margin:0 auto 12px}
+#jv .chips button{background:rgba(255,255,255,.05);border:1px solid #2b221c;color:#CFCCC4;border-radius:999px;padding:9px 14px;font:600 13px system-ui}
+#jv-wake{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(600px 500px at 50% 45%,rgba(255,106,26,.25),transparent 65%),#070304;animation:jvin .5s ease both}
+#jv-wake .core{position:relative;width:200px;height:200px}
+#jv-wake p{margin:0;color:#CFCCC4;font:600 16px system-ui;letter-spacing:.06em}
+#jv-wake b{font:800 30px/1 Inter,system-ui;letter-spacing:.3em;color:#FFB36B}
+`;
+
+function montar(){
+  if ($j('#jv-orb')) return;
+  const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+  const orb=document.createElement('button'); orb.id='jv-orb'; orb.setAttribute('aria-label','Hablar con Jarvis'); orb.onclick=()=>abrir(); document.body.appendChild(orb);
+  const d=document.createElement('div'); d.id='jv';
+  d.innerHTML=`<div class="top"><span class="tt">J.A.R.V.I.S.</span><button class="x" id="jvx">Cerrar</button></div>
+  <div class="core"><i></i><i></i><i></i></div><div class="est" id="jvst">Toca el micrófono y háblame</div>
+  <div class="log" id="jvlog"></div>
+  <div class="chips">${['¿Cómo van mis apps?','¿Qué se sube hoy?','¿Qué hago hoy?','¿Cómo va la Academia?'].map(t=>`<button>${t}</button>`).join('')}</div>
+  <div class="bar"><input id="jvin" placeholder="Escríbele o dicta a Jarvis…" enterkeyhint="send"><button class="mic" id="jvmic" aria-label="Hablar">🎙️</button></div>`;
+  document.body.appendChild(d);
+  $j('#jvx').onclick=cerrar;
+  $j('#jvmic').onclick=escuchar;
+  $j('#jvin').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.value.trim();e.target.value='';if(t)preguntar(t)}};
+  d.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>preguntar(b.textContent));
+  if (speechSynthesis) { const pick=()=>{const v=speechSynthesis.getVoices();vozTTS=v.find(x=>/es[-_]MX/i.test(x.lang)&&/juan|jorge|diego|carlos/i.test(x.name))||v.find(x=>/es[-_]MX/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}; pick(); speechSynthesis.onvoiceschanged=pick; }
+}
+
+function abrir(){ $j('#jv').classList.add('on'); desbloquear(); if(!$j('#jvlog').children.length) burbuja('j',`A sus órdenes, ${G().nombre||'Roberto'}. Pregúntame cómo van tus apps, qué se sube hoy, o pídeme algo y se lo paso al equipo.`) }
+function cerrar(){ $j('#jv').classList.remove('on','oye','habla'); try{rec&&rec.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} }
+function burbuja(q,t){ const b=document.createElement('div'); b.className='b '+q; b.textContent=t; const L=$j('#jvlog'); L.appendChild(b); L.scrollTop=L.scrollHeight; }
+function estado(t){ $j('#jvst').textContent=t }
+function desbloquear(){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} }
+
+function decir(t){ return new Promise(res=>{
+  if(!window.speechSynthesis){res();return}
+  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/[•✅⚠️🔴🟡📸🎵]/g,'')); u.lang=vozTTS?.lang||'es-MX'; if(vozTTS) u.voice=vozTTS; u.rate=1.02; u.pitch=.92;
+  const J=$j('#jv'); u.onstart=()=>{J&&J.classList.add('habla');estado('Jarvis está hablando…')}; u.onend=u.onerror=()=>{J&&J.classList.remove('habla');estado('Toca el micrófono y háblame');res()};
+  speechSynthesis.speak(u);
+})}
+function audio(nombre){ return new Promise(res=>{ const a=new Audio(VOZ+nombre+'.mp3'); const J=$j('#jv'); a.onplay=()=>J&&J.classList.add('habla'); a.onended=a.onerror=()=>{J&&J.classList.remove('habla');res()}; a.play().catch(()=>res()); })}
+
+function escuchar(){
+  desbloquear();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ $j('#jvin').focus(); estado('Usa el micrófono del teclado para dictar'); return }
+  if($j('#jv').classList.contains('oye')){ try{rec.stop()}catch(e){} return }
+  try{speechSynthesis.cancel()}catch(e){}
+  rec=new SR(); rec.lang='es-MX'; rec.interimResults=true; rec.maxAlternatives=1; let final='';
+  rec.onstart=()=>{$j('#jv').classList.add('oye');estado('Te escucho…')};
+  rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript; if(r.isFinal) final=t} $j('#jvin').value=t};
+  rec.onerror=e=>{estado(e.error==='not-allowed'?'Permite el micrófono para hablar con Jarvis':'No te escuché bien, otra vez')};
+  rec.onend=()=>{$j('#jv').classList.remove('oye'); const t=(final||$j('#jvin').value).trim(); $j('#jvin').value=''; if(t) preguntar(t); else estado('Toca el micrófono y háblame')};
+  rec.start();
+}
+
+/* ---------- lo que Jarvis sabe ---------- */
+const N = (a)=>a.length;
+function diaSerie(base){ return Math.floor((new Date(new Date().toDateString()) - new Date(base+'T00:00:00'))/864e5)+1 }
+const COLA = {'2026-12-16':['','5 señales de que pierdes clientes (6 pm)'],'2026-12-17':['Tu cliente decide en 3 segundos','Academia: te enseñaron a trabajar'],'2026-12-18':['¿En qué nivel está tu negocio?','Tu negocio en una app'],'2026-12-19':['Las 4 fugas','Supernova Academia'],'2026-12-20':['Mismo negocio, otro nivel','Lección 1 de Finanzas'],'2026-12-21':['3 errores al contestar WhatsApp','Lección 1 de Redes'],'2026-12-22':['Tip de tu bio','Lección 1 de IA'],'2026-12-23':['Carrusel de la Academia','La app de la Academia por dentro'],'2026-12-24':['5 cosas que la IA hace por tu negocio','No es que ganes poco']};
+function hoyISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') }
+
+function rApps(){ const S=G(); const A=S.apps||[]; if(!A.length) return 'Todavía estoy cargando tus apps.';
+  const caidas=A.filter(a=>S.live[a.id]&&!S.live[a.id].online), lentas=A.filter(a=>S.live[a.id]&&S.live[a.id].online&&S.live[a.id].ms>2500);
+  const conErr=A.filter(a=>typeof erroresDe==='function'&&erroresDe(a).length);
+  if(caidas.length) return `Atención: ${caidas.map(a=>a.nombre).join(', ')} no ${caidas.length>1?'abren':'abre'}. Las otras ${N(A)-N(caidas)} están en línea. Dime "arréglalas" y se lo paso al equipo.`;
+  let t=`Tus ${N(A)} apps están en línea.`; if(lentas.length) t+=` ${lentas.map(a=>a.nombre).join(', ')} ${lentas.length>1?'cargan':'carga'} lento.`;
+  if(conErr.length) t+=` ${conErr.length} ${conErr.length>1?'tienen':'tiene'} detalles por mejorar; la que más urge es ${conErr.sort((a,b)=>erroresDe(b).length-erroresDe(a).length)[0].nombre}.`; else t+=' Sin pendientes.';
+  return t }
+function rHoy(){ const n=diaSerie('2026-12-14'), k=diaSerie('2026-12-16'), c=COLA[hoyISO()]||[];
+  let t=`Hoy se publica solo:\n• 11 de la mañana en Instagram: 1% mejor, día ${n}.\n• 1 de la tarde en TikTok y Facebook: 1% mejor, día ${k}.`;
+  if(c[0]) t+=`\n• 4 de la tarde en TikTok y Facebook: ${c[0]}.`; if(c[1]) t+=`\n• 8 de la noche en TikTok y Facebook: ${c[1]}.`;
+  return t }
+function rTareas(){ const R=G().rep?.datos||{}; const T=R.tareas||[]; return T.length?`Para hoy te propongo:\n${T.map((x,i)=>`${i+1}. ${x}`).join('\n')}`:'Hoy no tengo tareas del reporte de la mañana. Pídeme lo que necesites.' }
+function rAcademia(){ const a=G().aca||{}; return `En la Academia tienes ${a.alumnos||0} alumnos activos y ${a.pend||0} solicitudes por atender.` }
+function rPedidos(){ const P=(G().ped||[]).filter(p=>p.estado!=='hecho'); return P.length?`Tienes ${P.length} pedidos sin terminar. El más reciente: ${P[0].titulo}.`:'No hay pedidos pendientes. Todo al día.' }
+function rVentas(){ const P=G().pros||[]; if(!P.length) return 'Todavía no hay prospectos en tu tablero de ventas. Dime "búscame clientes" y el equipo los busca.'; const g={}; P.forEach(p=>g[p.estado||'nuevo']=(g[p.estado||'nuevo']||0)+1); return `Tienes ${P.length} prospectos: ${Object.entries(g).map(([k,v])=>v+' '+k).join(', ')}.` }
+
+function responder(q){ const s=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(/^(hola|buen[oa]s|que onda|jarvis\??)$/.test(s.trim())) return [`A sus órdenes, ${G().nombre||'Roberto'}.`];
+  if(/gracias/.test(s)) return ['Para eso estoy.'];
+  if(/hora|fecha|que dia/.test(s)) return [`Son las ${new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})} del ${new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}.`];
+  if(/^(arreglal|arregla|corrige)/.test(s)) return null;
+  if(/(como van|como estan|estado|caid|en linea|funcionan|revisa).*(app|pagina)|^(mis )?apps\??$/.test(s)) return [rApps()];
+  if(/(hoy|manana).*(sube|publica|post|reel|redes|tiktok|insta|face)|agenda|que se sube|programad/.test(s)) return [rHoy()];
+  if(/que hago|tareas|pendientes del dia|plan de hoy/.test(s)) return [rTareas()];
+  if(/academia|alumn|solicitud|curso/.test(s)) return [rAcademia()];
+  if(/pedido/.test(s)) return [rPedidos()];
+  if(/venta|prospect|client/.test(s) && !/busca|consigue|encuentra/.test(s)) return [rVentas()];
+  if(/resumen|como va todo|reporte|briefing/.test(s)) return [rApps(), rHoy(), rAcademia()];
+  return null; // no es pregunta: es un encargo
+}
+
+async function preguntar(q){
+  burbuja('y',q); estado('Pensando…');
+  const r=responder(q);
+  if(r){ const t=r.join('\n\n'); burbuja('j',t); await decir(t); return }
+  // encargo → se lo pasa al equipo (tabla panel_pedidos)
+  const titulo=q.length>60?q.slice(0,57)+'…':q;
+  const {error}=await sb.from('panel_pedidos').insert({titulo,texto:'Jarvis (dictado por Roberto): '+q,app_id:null});
+  if(error){ const t='No pude guardar el encargo: '+error.message+'. Revisa tu internet e inténtalo otra vez.'; burbuja('j',t); await decir(t); return }
+  burbuja('j','Entendido. Ya se lo pasé al equipo. Cuando le digas a Claude "revisa el panel", lo trabajamos.');
+  await audio('entendido');
+  try{ const {data}=await sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20); G().ped=data||[] }catch(e){}
+}
+
+/* ---------- saludo: solo la primera vez del día ---------- */
+function saludo(){
+  if(localStorage.getItem('jarvisDia')===hoyKey()) return;
+  const h=new Date().getHours(), cual=h<12?'buenos-dias':h<19?'buenas-tardes':'buenas-noches', txt=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
+  const w=document.createElement('div'); w.id='jv-wake';
+  w.innerHTML=`<div class="core" style="position:relative;width:200px;height:200px"><i style="position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(255,179,107,.45);animation:jvr 14s linear infinite"></i><i style="position:absolute;inset:22px;border-radius:50%;border:3px solid rgba(255,138,42,.6);border-left-color:transparent;border-right-color:transparent;animation:jvr 5s linear infinite reverse"></i><i style="position:absolute;inset:48px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#ffd2a1 20%,#ff8a2a 40%,#ff5a00 58%,transparent 72%);box-shadow:0 0 60px rgba(255,106,26,.8);animation:jvp 2s infinite"></i></div><b>J.A.R.V.I.S.</b><p>Toca para despertar a Jarvis</p>`;
+  document.body.appendChild(w);
+  w.onclick=async()=>{ localStorage.setItem('jarvisDia',hoyKey()); desbloquear(); w.remove(); $j('#jv').classList.add('on');
+    burbuja('j',`${txt}, ${G().nombre||'Roberto'}. Jarvis en línea.`);
+    await audio(cual);
+    const t=rApps()+'\n\n'+rHoy(); burbuja('j',t); await decir(t);
+  };
+}
+
+window.jarvisInit=function(){ montar(); saludo(); };
+})();
