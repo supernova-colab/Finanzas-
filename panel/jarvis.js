@@ -59,13 +59,14 @@ function montar(){
   d.innerHTML=`<div class="top"><span class="tt">C·O·L·M·E·N·A</span><button class="x" id="jvvoz" style="margin-right:8px">🔊 Voz</button><button class="x" id="jvx">Cerrar</button></div>
   <div class="core"><i></i><i></i><i></i></div><div class="est" id="jvst">Toca el micrófono y háblame</div>
   <div class="log" id="jvlog"></div>
-  <div class="chips">${['¿Cómo van mis apps?','¿Cómo van mis redes?','¿Qué tengo hoy?','¿Qué se sube hoy?','¿Qué hago hoy?','¿Cómo va la Academia?'].map(t=>`<button>${t}</button>`).join('')}</div>
+  <div class="chips"><button id="jvbrf" style="border-color:#FF8A2A;color:#FFD2A1">✨ Mi resumen del día</button>${['¿Cómo van mis apps?','¿Cómo van mis redes?','¿Qué tengo hoy?','¿Qué se sube hoy?','¿Qué hago hoy?','¿Cómo va la Academia?'].map(t=>`<button>${t}</button>`).join('')}</div>
   <div class="bar"><input id="jvin" placeholder="Escríbele o dicta a la Colmena…" enterkeyhint="send"><button class="mic" id="jvmic" aria-label="Hablar">🎙️</button></div>`;
   document.body.appendChild(d);
   $j('#jvx').onclick=cerrar; $j('#jvvoz').onclick=()=>{desbloquear();hojaVoz()};
   $j('#jvmic').onclick=escuchar;
   $j('#jvin').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.value.trim();e.target.value='';if(t)preguntar(t)}};
-  d.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>preguntar(b.textContent));
+  d.querySelectorAll('.chips button:not(#jvbrf)').forEach(b=>b.onclick=()=>preguntar(b.textContent));
+  d.querySelector('#jvbrf').onclick=()=>{ desbloquear(); d.classList.remove('on'); window.colmenaBriefing&&colmenaBriefing() };
   revisarCerebro();
   if (speechSynthesis) { const pick=()=>{const v=speechSynthesis.getVoices();const c=CONFV();vozTTS=(c.name&&v.find(x=>x.name===c.name))||v.find(x=>/es[-_]MX/i.test(x.lang)&&/paulina|mónica|monica|juan/i.test(x.name))||v.find(x=>/es[-_]MX/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}; pick(); speechSynthesis.onvoiceschanged=pick; window.colmenaPickVoz=pick; }
 }
@@ -242,12 +243,26 @@ function saludo(){
   const w=document.createElement('div'); w.id='jv-wake';
   w.innerHTML=`<div class="core" style="position:relative;width:200px;height:200px"><i style="position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(255,179,107,.45);animation:jvr 14s linear infinite"></i><i style="position:absolute;inset:22px;border-radius:50%;border:3px solid rgba(255,138,42,.6);border-left-color:transparent;border-right-color:transparent;animation:jvr 5s linear infinite reverse"></i><i style="position:absolute;inset:48px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#ffd2a1 20%,#ff8a2a 40%,#ff5a00 58%,transparent 72%);box-shadow:0 0 60px rgba(255,106,26,.8);animation:jvp 2s infinite"></i></div><b>C·O·L·M·E·N·A</b><p>Toca para despertar a la Colmena</p>`;
   document.body.appendChild(w);
-  w.onclick=async()=>{ localStorage.setItem('jarvisDia',hoyKey()); desbloquear(); w.remove(); $j('#jv').classList.add('on');
+  w.onclick=async()=>{ localStorage.setItem('jarvisDia',hoyKey()); desbloquear(); w.remove();
+    if(window.colmenaBriefing){ try{ await colmenaBriefing(); return }catch(e){ try{reportar('Briefing: '+e.message,'briefing')}catch(_){} } }
+    $j('#jv').classList.add('on');
     burbuja('j',`${txt}, ${G().nombre||'Roberto'}. La Colmena está en línea.`);
     if(CONFV().grabada) await audio(cual); else await decir(`${txt}, ${G().nombre||'Roberto'}. La Colmena está en línea.`);
     const av=(window.AVn&&AVn())||''; const ag=(window.rAgenda&&rAgenda())||''; const t=(av?av+'\n\n':'')+(ag?ag+'\n\n':'')+rApps()+'\n\n'+rHoy(); burbuja('j',t); await decir(t);
   };
 }
 
+let PARAR=false;
+window.colmenaPararAudio=()=>{ PARAR=true; try{AUD.pause()}catch(_){} try{speechSynthesis.cancel()}catch(_){} };
+window.colmenaHablarFrases=async function(frases,cb){
+  PARAR=false; const c=CONFV();
+  if(c.ia && typeof sb!=='undefined'){
+    try{ const ps=frases.map(f=>audioIA(f,c.vozIA)); ps.forEach(p=>p.catch(()=>{}));
+      for(let i=0;i<frases.length;i++){ if(PARAR) break; cb&&cb(i); let u=null; try{ u=await ps[i] }catch(e){} if(u) await tocar(u); else await decirAparato(frases[i]) } cb&&cb(-1); return }catch(e){ try{reportar('Briefing voz: '+e.message,'voz')}catch(_){} }
+  }
+  for(let i=0;i<frases.length;i++){ if(PARAR) break; cb&&cb(i); await decirAparato(frases[i]) } cb&&cb(-1);
+};
+window.colmenaDesbloquear=()=>desbloquear();
+window.colmenaRApps=()=>rApps(); window.colmenaRHoy=()=>rHoy();
 window.jarvisInit=function(){ montar(); saludo(); };
 })();
