@@ -5,7 +5,7 @@ const hoyKey = () => new Date().toLocaleDateString('es-MX');
 const $j = s => document.querySelector(s);
 const G = () => (typeof S!=='undefined'? S : {});
 let rec = null, hablando = false, vozTTS = null;
-const CONFV=()=>{ try{ return Object.assign({rate:.9,pitch:1,grabada:false},JSON.parse(localStorage.getItem('colmenaVoz')||'{}')) }catch(e){ return {rate:.9,pitch:1,grabada:false} } };
+const CONFV=()=>{ try{ return Object.assign({rate:.9,pitch:1,grabada:false,ia:true,vozIA:'Charon'},JSON.parse(localStorage.getItem('colmenaVoz')||'{}')) }catch(e){ return {rate:.9,pitch:1,grabada:false,ia:true,vozIA:'Charon'} } };
 const guardarV=c=>{ try{ localStorage.setItem('colmenaVoz',JSON.stringify(c)) }catch(e){} };
 
 const css = `
@@ -38,7 +38,7 @@ const css = `
 #jvv{position:fixed;inset:0;z-index:120;background:rgba(4,2,5,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:flex-end;justify-content:center}#jvv.on{display:flex}@media(min-width:700px){#jvv{align-items:center}}
 #jvv .hj{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:linear-gradient(160deg,#1a100b,#090606);border:1px solid rgba(255,138,42,.4);border-radius:18px 18px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));color:#F2F0EA;font-family:Inter,system-ui}@media(min-width:700px){#jvv .hj{border-radius:10px}}
 #jvv h3{margin:0 0 4px;font:800 22px Inter,system-ui}#jvv p{color:#A6A39B;font-size:13.5px;line-height:1.45;margin:0 0 12px}
-#jvv .vl{display:grid;gap:8px;margin-bottom:16px}#jvv .vv{text-align:left;padding:12px 14px;border-radius:6px;border:1px solid #2b221c;background:rgba(255,255,255,.04);color:#F2F0EA}#jvv .vv.on{border-color:#FF8A2A;background:rgba(255,106,26,.14);box-shadow:0 0 14px rgba(255,106,26,.25)}#jvv .vv b{display:block;font:700 15px Inter,system-ui}#jvv .vv small{color:#9A958C;font-size:12px}
+#jvv .vl{display:grid;gap:8px;margin-bottom:16px}#jvv .vg2{grid-template-columns:1fr 1fr}#jvv .vg2 .vv{padding:10px 12px}#jvv .vv{text-align:left;padding:12px 14px;border-radius:6px;border:1px solid #2b221c;background:rgba(255,255,255,.04);color:#F2F0EA}#jvv .vv.on{border-color:#FF8A2A;background:rgba(255,106,26,.14);box-shadow:0 0 14px rgba(255,106,26,.25)}#jvv .vv b{display:block;font:700 15px Inter,system-ui}#jvv .vv small{color:#9A958C;font-size:12px}
 #jvv label{display:flex;justify-content:space-between;margin:12px 0 6px;color:#CFCCC4;font:600 13px Inter,system-ui}#jvv label span{color:#FFD2A1}#jvv input[type=range]{width:100%;accent-color:#FF8A2A}
 #jvv .sw{justify-content:flex-start;gap:10px;align-items:center;margin-top:16px}#jvv .tip{margin-top:14px;padding:12px;border-radius:6px;border:1px dashed rgba(56,225,255,.4);color:#BFE4EC}
 #jvv .bt button{width:100%;margin-top:14px;border:0;border-radius:6px;padding:14px;font:700 15px Inter,system-ui;color:#fff;background:linear-gradient(120deg,#ff3d00,#ff8a00)}
@@ -89,23 +89,38 @@ function abrir(){ try{ if(localStorage.getItem('micOK')) micListo() }catch(e){}
 function cerrar(){ $j('#jv').classList.remove('on','oye','habla'); try{rec&&rec.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} }
 function burbuja(q,t){ const b=document.createElement('div'); b.className='b '+q; b.textContent=t; const L=$j('#jvlog'); L.appendChild(b); L.scrollTop=L.scrollHeight; }
 function estado(t){ $j('#jvst').textContent=t }
-function desbloquear(){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} }
+const AUD=new Audio(); AUD.playsInline=true; AUD.setAttribute('playsinline','');
+const SILENCIO='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+function desbloquear(){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} try{ if(!AUD.dataset.ok){ AUD.src=SILENCIO; AUD.play().then(()=>{AUD.dataset.ok=1}).catch(()=>{}) } }catch(e){} }
+const VOCES_IA=[['Charon','Hombre · grave y tranquilo'],['Algieba','Hombre · suave'],['Iapetus','Hombre · claro'],['Umbriel','Hombre · relajado'],['Orus','Hombre · firme'],['Sulafat','Mujer · cálida'],['Achernar','Mujer · suave'],['Kore','Mujer · firme'],['Aoede','Mujer · ligera']];
+async function audioIA(texto,voz){
+  const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error('sin sesión');
+  const r=await fetch('https://npryoickunxvtdlkoswu.supabase.co/functions/v1/colmena-voz',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable__DeaYDXCkodjQ7T-vLQf6Q_mgVk_8TV',Authorization:'Bearer '+session.access_token},body:JSON.stringify({texto,voz})});
+  if(!r.ok) throw new Error('voz '+r.status); return URL.createObjectURL(await r.blob());
+}
+function trozos(t){ const p=t.replace(/\s+/g,' ').match(/[^.!?\n]+[.!?]*/g)||[t]; const out=[]; let a=''; for(const s of p){ if((a+s).length>380&&a){ out.push(a.trim()); a=s } else a+=s } if(a.trim()) out.push(a.trim()); return out }
+function tocar(url){ return new Promise(res=>{ const J=$j('#jv'); AUD.onplay=()=>{J&&J.classList.add('habla');estado('La Colmena está hablando…')}; AUD.onended=AUD.onerror=()=>{J&&J.classList.remove('habla');estado('Toca el micrófono y háblame');URL.revokeObjectURL(url);res()}; AUD.src=url; AUD.play().catch(()=>res()) }) }
 
 function hojaVoz(re){
   if(!re&&!(speechSynthesis.getVoices()||[]).length){ setTimeout(()=>hojaVoz(1),600) }
   const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^es/i.test(v.lang)).sort((a,b)=>(/MX/i.test(b.lang)-/MX/i.test(a.lang))||a.name.localeCompare(b.name));
   const c=CONFV(); let d=document.getElementById('jvv'); if(!d){ d=document.createElement('div'); d.id='jvv'; document.body.appendChild(d) }
   const muestra='Hola Roberto. Soy la Colmena. Así te voy a hablar de ahora en adelante.';
-  d.innerHTML=`<div class="hj"><h3>🔊 Voz de la Colmena</h3><p>Elige la que te guste. Tócala para escucharla.</p>
+  d.innerHTML=`<div class="hj"><h3>🔊 Voz de la Colmena</h3><p>Tócala para escucharla. La que toques se queda.</p>
+   <label class="sw"><input type="checkbox" id="via" ${c.ia?'checked':''}> Voz natural con IA (recomendada)</label>
+   <div class="vl vg2" id="vlia" style="${c.ia?'':'display:none'}">${VOCES_IA.map(([n,dsc])=>`<button class="vv ${c.vozIA===n?'on':''}" data-ia="${n}"><b>${n}</b><small>${dsc}</small></button>`).join('')}</div>
+   <p id="vdev" style="${c.ia?'margin-top:4px':''}">${c.ia?'Si no hay internet, usa la voz de tu aparato:':'Voces de tu aparato (funcionan sin internet):'}</p>
    <div class="vl">${vs.length?vs.map(v=>`<button class="vv ${vozTTS&&v.name===vozTTS.name?'on':''}" data-v="${v.name.replace(/"/g,'&quot;')}"><b>${v.name}</b><small>${v.lang.replace('_','-')}${/enhanced|premium|mejorad/i.test(v.name+v.voiceURI)?' · mejorada':''}</small></button>`).join(''):'<p>Tu aparato no tiene voces en español.</p>'}</div>
-   <label>Velocidad <span id="vrv">${c.rate<.86?'muy calmada':c.rate<.96?'calmada':c.rate<1.06?'normal':'rápida'}</span></label><input type="range" id="vr" min=".75" max="1.15" step=".05" value="${c.rate}">
+   <label>Velocidad (voz del aparato) <span id="vrv">${c.rate<.86?'muy calmada':c.rate<.96?'calmada':c.rate<1.06?'normal':'rápida'}</span></label><input type="range" id="vr" min=".75" max="1.15" step=".05" value="${c.rate}">
    <label>Tono <span id="vpv">${c.pitch<.95?'grave':c.pitch<1.05?'natural':'agudo'}</span></label><input type="range" id="vp" min=".8" max="1.2" step=".05" value="${c.pitch}">
    <label class="sw"><input type="checkbox" id="vg" ${c.grabada?'checked':''}> Usar la voz grabada de antes en el saludo</label>
    <p class="tip">¿Quieres voces más naturales? En tu iPhone/iPad: Ajustes → Accesibilidad → Contenido leído → Voces → Español (México) y descarga una “Mejorada” o “Premium”. Luego vuelve aquí y elígela.</p>
    <div class="bt"><button id="vok">Listo</button></div></div>`;
   d.classList.add('on');
   const prueba=()=>decir(muestra);
-  d.querySelectorAll('.vv').forEach(b=>b.onclick=()=>{ const c2=CONFV(); c2.name=b.dataset.v; guardarV(c2); window.colmenaPickVoz&&colmenaPickVoz(); d.querySelectorAll('.vv').forEach(x=>x.classList.toggle('on',x===b)); prueba() });
+  d.querySelectorAll('[data-ia]').forEach(b=>b.onclick=()=>{ const c2=CONFV(); c2.vozIA=b.dataset.ia; c2.ia=true; guardarV(c2); d.querySelectorAll('[data-ia]').forEach(x=>x.classList.toggle('on',x===b)); estado('Cargando voz…'); prueba() });
+  d.querySelector('#via').onchange=e=>{ const c2=CONFV(); c2.ia=e.target.checked; guardarV(c2); d.querySelector('#vlia').style.display=c2.ia?'':'none' };
+  d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ const c2=CONFV(); c2.name=b.dataset.v; guardarV(c2); window.colmenaPickVoz&&colmenaPickVoz(); d.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b)); decirAparato(muestra) });
   const r=d.querySelector('#vr'), p=d.querySelector('#vp');
   r.onchange=()=>{ const c2=CONFV(); c2.rate=+r.value; guardarV(c2); d.querySelector('#vrv').textContent=c2.rate<.86?'muy calmada':c2.rate<.96?'calmada':c2.rate<1.06?'normal':'rápida'; prueba() };
   p.onchange=()=>{ const c2=CONFV(); c2.pitch=+p.value; guardarV(c2); d.querySelector('#vpv').textContent=c2.pitch<.95?'grave':c2.pitch<1.05?'natural':'agudo'; prueba() };
@@ -113,7 +128,14 @@ function hojaVoz(re){
   d.querySelector('#vok').onclick=()=>{ speechSynthesis.cancel(); d.classList.remove('on') };
   d.onclick=e=>{ if(e.target===d){ speechSynthesis.cancel(); d.classList.remove('on') } };
 }
-function decir(t){ return new Promise(res=>{
+async function decir(t){
+  const c=CONFV(); const limpio=t.replace(/[•✅⚠️🔴🟡📸🎵🔔📝⏰]/g,'').trim(); if(!limpio) return;
+  if(c.ia && typeof sb!=='undefined'){
+    try{ const ps=trozos(limpio).map(x=>audioIA(x,c.vozIA)); for(const p of ps){ const u=await p; await tocar(u) } return }catch(e){ try{reportar('Voz IA: '+e.message,'voz')}catch(_){} }
+  }
+  return decirAparato(limpio);
+}
+function decirAparato(t){ return new Promise(res=>{
   if(!window.speechSynthesis){res();return}
   speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/[•✅⚠️🔴🟡📸🎵]/g,'')); u.lang=vozTTS?.lang||'es-MX'; if(vozTTS) u.voice=vozTTS; u.rate=CONFV().rate; u.pitch=CONFV().pitch;
   const J=$j('#jv'); u.onstart=()=>{J&&J.classList.add('habla');estado('La Colmena está hablando…')}; u.onend=u.onerror=()=>{J&&J.classList.remove('habla');estado('Toca el micrófono y háblame');res()};
