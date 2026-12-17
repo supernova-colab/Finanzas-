@@ -355,16 +355,16 @@ textarea#pq2{width:100%;background:var(--c1);border:1px solid var(--bd);color:va
   <button data-v="links"><i>🔗</i>Links</button>
   <button data-v="equipo"><i>🤖</i>Equipo</button>
 </nav>
-<link rel="stylesheet" href="hud.css?v=1797520520">
+<link rel="stylesheet" href="hud.css?v=1797537655">
 <script src="../super/vendor/supabase.js"></script>
-<script src="agenda.js?v=1797520520"></script>
-<script src="avisos.js?v=1797520520"></script>
-<script src="redes.js?v=1797520520"></script>
-<script src="hud.js?v=1797520520" defer></script>
-<script src="jarvis.js?v=1797520520"></script>
+<script src="agenda.js?v=1797537655"></script>
+<script src="avisos.js?v=1797537655"></script>
+<script src="redes.js?v=1797537655"></script>
+<script src="hud.js?v=1797537655" defer></script>
+<script src="jarvis.js?v=1797537655"></script>
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script>
-const APP_V='1797520520';
+const APP_V='1797537655';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -404,7 +404,7 @@ async function start(){
   if(!p?.es_admin){await sb.auth.signOut();return login('Esta cuenta no es de administrador.')}
   S.nombre=(p.nombre||'Roberto').split(' ')[0];
   $('#nav').classList.remove('hide');
-  await Promise.all([cargar(),cargarRev()]); await cargarRedes(); try{window.agendaCargar&&agendaCargar();window.avisosCargar&&avisosCargar()}catch(e){} render(); quitarSplash(); revisarVivo(); try{window.jarvisInit&&jarvisInit()}catch(e){reportar(e.message,'jarvis')}
+  await Promise.all([cargar(),cargarRev()]); await cargarRedes(); try{window.agendaCargar&&agendaCargar();window.avisosCargar&&avisosCargar()}catch(e){} setInterval(async()=>{ if(document.hidden) return; await cargarRedes(); const b=document.getElementById('redes-box'); if(b&&window.secRedesCuerpo) b.innerHTML=secRedesCuerpo() },300000); render(); quitarSplash(); revisarVivo(); try{window.jarvisInit&&jarvisInit()}catch(e){reportar(e.message,'jarvis')}
 }
 function login(msg=''){
   quitarSplash();
@@ -421,7 +421,7 @@ async function cargar(){
     catch(e){if(i===2){aviso('No me pude conectar con la base de datos ('+(e.message||e)+'). Ya quedó reportado.',true);reportar(e.message||e,'panel:cargar')}}
     await new Promise(r=>setTimeout(r,1500*(i+1)))}
 }
-async function cargarRedes(){try{const [{data},{data:ref}]=await Promise.all([sb.from('panel_redes').select('*').gte('dia',new Date(Date.now()-35*864e5).toISOString().slice(0,10)).order('dia'),sb.from('panel_redes_ref').select('*')]);S.redes=data||[];S.redesRef=ref||[]}catch(e){S.redes=[];S.redesRef=[]}}
+async function cargarRedes(){try{const [{data},{data:ref},{data:posts}]=await Promise.all([sb.from('panel_redes').select('*').gte('dia',new Date(Date.now()-35*864e5).toISOString().slice(0,10)).order('dia'),sb.from('panel_redes_ref').select('*'),sb.from('panel_posts').select('red,post_id,url,titulo,publicado,vistas,likes,actualizado').order('vistas',{ascending:false})]);S.redes=data||[];S.redesRef=ref||[];S.posts=posts||[]}catch(e){S.redes=[];S.redesRef=[]}}
 async function cargar1(){
   const [a,c,r,sol,ins,ped,mem,st,cl,hh,pr]=await Promise.all([
     sb.from('apps').select('*').order('orden'),
