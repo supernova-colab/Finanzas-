@@ -44,11 +44,33 @@ function animar(root){
   root.querySelectorAll('.kpi').forEach(k=>{ if(!k.querySelector('.hudscan')){ const x=document.createElement('i'); x.className='hudscan'; x.style.animationDelay=(Math.random()*4).toFixed(2)+'s'; k.appendChild(x) } });
 }
 
+/* bloques que se abren y cierran: menos amontonado */
+const BLQ=(()=>{try{return JSON.parse(localStorage.getItem('bloques')||'{}')}catch(e){return {}}})();
+function bloques(root){
+  const secs=[...root.querySelectorAll('.sec')].filter(x=>!x.dataset.blq && !x.closest('.kcol') && !x.closest('#av'));
+  if(!secs.length) return;
+  let i=root.querySelectorAll('.sec[data-blq]').length;
+  for(const sec of secs){
+    sec.dataset.blq=1; const h=sec.querySelector('h2'); if(!h) continue;
+    const key=h.textContent.trim().replace(/\s+/g,' ').replace(/[^\p{L}\p{N} ·]/gu,'').trim();
+    const cont=[]; let n=sec.nextElementSibling;
+    while(n && !n.classList.contains('sec') && !n.querySelector('.sec')){ cont.push(n); n=n.nextElementSibling }
+    if(!cont.length) continue;
+    const blk=document.createElement('div'); blk.className='blk'; sec.after(blk); cont.forEach(c=>blk.appendChild(c));
+    const abierto = key in BLQ ? BLQ[key] : i<4;
+    i++;
+    if(!abierto){ sec.classList.add('cerr'); blk.classList.add('cerr') }
+    const ch=document.createElement('i'); ch.className='blq-ch'; ch.textContent='⌄'; sec.appendChild(ch);
+    sec.classList.add('blq'); sec.onclick=ev=>{ if(ev.target.closest('a,button,input')) return;
+      const c=!sec.classList.contains('cerr'); sec.classList.toggle('cerr',c); blk.classList.toggle('cerr',c);
+      BLQ[key]=!c; try{localStorage.setItem('bloques',JSON.stringify(BLQ))}catch(e){} };
+  }
+}
 function iniciar(){
   montar();
   const app=document.getElementById('app'), nav=document.getElementById('nav'), top=document.getElementById('hud-top');
   const sync=()=>{ if(nav&&top) top.classList.toggle('hide',nav.classList.contains('hide')); };
-  new MutationObserver(()=>{ animar(app); ticker(); sync(); }).observe(app,{childList:true,subtree:true});
+  new MutationObserver(()=>{ if(typeof S==='undefined'||S.view!=='app') bloques(app); animar(app); ticker(); sync(); }).observe(app,{childList:true,subtree:true});
   if(nav) new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['class']});
   setInterval(ticker,5000); sync();
 }

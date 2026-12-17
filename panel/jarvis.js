@@ -73,7 +73,7 @@ async function revisarCerebro(){
       await revisarCerebro(); const t=cerebro?'Listo. Cerebro conectado. Ahora pregúntame lo que quieras.':'La guardé, pero Gemini no respondió. Revisa que la llave esté completa.'; burbuja('j',t); decir(t) } }
 }
 function rPend(){ const P=G().pend||[]; if(!P.length) return 'No tienes apps pendientes.'; return `Tienes ${P.length} apps pendientes: `+P.map(a=>a.nombre+(a.nota?` (${a.nota})`:'')).join('; ')+'.' }
-function contexto(){ return [rPend(), (window.rAvisos?'Avisos: '+rAvisos():''), rApps(), (window.rRedes?'Redes: '+rRedes():''), rHoy(), rTareas(), rAcademia(), rPedidos(), rVentas()].join('\n') }
+function contexto(){ return [(window.rAgenda?'Agenda: '+rAgenda():''), rPend(), (window.rAvisos?'Avisos: '+rAvisos():''), rApps(), (window.rRedes?'Redes: '+rRedes():''), rHoy(), rTareas(), rAcademia(), rPedidos(), rVentas()].join('\n') }
 function abrir(){ try{ if(localStorage.getItem('micOK')) micListo() }catch(e){}
  $j('#jv').classList.add('on'); desbloquear(); if(!$j('#jvlog').children.length) burbuja('j',`A sus órdenes, ${G().nombre||'Roberto'}. Pregúntame cómo van tus apps, qué se sube hoy, o pídeme algo y se lo paso al equipo.`) }
 function cerrar(){ $j('#jv').classList.remove('on','oye','habla'); try{rec&&rec.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} }
@@ -137,6 +137,7 @@ function responder(q){ const s=q.toLowerCase().normalize('NFD').replace(/[\u0300
   if(/^(arreglal|arregla|corrige)/.test(s)) return null;
   if(/(como van|como estan|estado|caid|en linea|funcionan|revisa).*(app|pagina)|^(mis )?apps\??$/.test(s)) return [rApps()];
   if(/aviso|error|falla|fallo|algo mal|notificacion/.test(s)) return [window.rAvisos?rAvisos():'No tengo avisos cargados.'];
+  if(/agenda|que tengo (hoy|manana)|entrega|calendario|junta|que me toca/.test(s)) return [window.rAgenda?rAgenda():'Todavía no cargo tu agenda.'];
   if(/pendiente|por terminar|nota/.test(s) && !/pedido/.test(s)) return [rPend()];
   if(/vista|como van? (mis )?redes|seguidor|alcance|views/.test(s)) return [window.rRedes?rRedes():'Todavía no tengo los números de tus redes.'];
   if(/(hoy|manana).*(sube|publica|post|reel|redes|tiktok|insta|face)|agenda|que se sube|programad/.test(s)) return [rHoy()];
@@ -180,7 +181,7 @@ function saludo(){
   w.onclick=async()=>{ localStorage.setItem('jarvisDia',hoyKey()); desbloquear(); w.remove(); $j('#jv').classList.add('on');
     burbuja('j',`${txt}, ${G().nombre||'Roberto'}. La Colmena está en línea.`);
     await audio(cual);
-    const av=(window.AVn&&AVn())||''; const t=(av?av+'\n\n':'')+rApps()+'\n\n'+rHoy(); burbuja('j',t); await decir(t);
+    const av=(window.AVn&&AVn())||''; const ag=(window.rAgenda&&rAgenda())||''; const t=(av?av+'\n\n':'')+(ag?ag+'\n\n':'')+rApps()+'\n\n'+rHoy(); burbuja('j',t); await decir(t);
   };
 }
 

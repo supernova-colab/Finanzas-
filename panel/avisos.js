@@ -64,6 +64,7 @@ window.secAvisos=function(){
 };
 window.rAvisos=function(){ const n=nuevos(); if(!n.length) return 'No hay errores nuevos.'; return `Tienes ${n.length} ${n.length>1?'avisos nuevos':'aviso nuevo'}. El más reciente: ${n[0].origen}, ${n[0].titulo}.` };
 window.abrirAvisos=()=>abrir();
+window.avisosCargar=()=>cargar();
 window.AVn=()=>{ const n=nuevos(); return n.length?`Atención: ${n.length} ${n.length>1?'avisos nuevos':'aviso nuevo'}. ${n[0].origen}: ${n[0].titulo}.`:'' };
 
 function abrir(){

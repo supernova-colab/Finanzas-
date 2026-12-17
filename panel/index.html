@@ -332,6 +332,9 @@ textarea#pq2{width:100%;background:var(--c1);border:1px solid var(--bd);color:va
 .pnota{display:block;margin-top:8px;cursor:pointer;color:#E9D3B8!important;line-height:1.4;white-space:pre-line}
 
 .recs{padding:6px 18px!important;margin-bottom:22px}.rec{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,138,42,.14);cursor:pointer}.rec:last-child{border-bottom:0}.rec .ri{font-size:22px;flex:none}.rec div{flex:1;min-width:0}.rec b{display:block;font:700 15px Inter,system-ui}.rec small{display:block;margin-top:3px;color:#CFC0AE;line-height:1.4;white-space:pre-line}.rec .rgo{color:var(--ml);font:700 18px system-ui}
+
+.ligada{margin-top:10px;padding:10px 12px;border-radius:4px;background:rgba(255,106,26,.1);border:1px solid rgba(255,138,42,.35);color:#E9D3B8;font-size:12.5px;line-height:1.45;cursor:pointer}
+.ligada b{color:#FFD2A1}
 </style>
 </head>
 <body>
@@ -352,15 +355,16 @@ textarea#pq2{width:100%;background:var(--c1);border:1px solid var(--bd);color:va
   <button data-v="links"><i>🔗</i>Links</button>
   <button data-v="equipo"><i>🤖</i>Equipo</button>
 </nav>
-<link rel="stylesheet" href="hud.css?v=1797519372">
+<link rel="stylesheet" href="hud.css?v=1797519761">
 <script src="../super/vendor/supabase.js"></script>
-<script src="avisos.js?v=1797519372"></script>
-<script src="redes.js?v=1797519372"></script>
-<script src="hud.js?v=1797519372" defer></script>
-<script src="jarvis.js?v=1797519372"></script>
+<script src="agenda.js?v=1797519761"></script>
+<script src="avisos.js?v=1797519761"></script>
+<script src="redes.js?v=1797519761"></script>
+<script src="hud.js?v=1797519761" defer></script>
+<script src="jarvis.js?v=1797519761"></script>
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script>
-const APP_V='1797519372';
+const APP_V='1797519761';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -400,7 +404,7 @@ async function start(){
   if(!p?.es_admin){await sb.auth.signOut();return login('Esta cuenta no es de administrador.')}
   S.nombre=(p.nombre||'Roberto').split(' ')[0];
   $('#nav').classList.remove('hide');
-  await Promise.all([cargar(),cargarRev()]); await cargarRedes(); render(); quitarSplash(); revisarVivo(); try{window.jarvisInit&&jarvisInit()}catch(e){reportar(e.message,'jarvis')}
+  await Promise.all([cargar(),cargarRev()]); await cargarRedes(); try{window.agendaCargar&&agendaCargar();window.avisosCargar&&avisosCargar()}catch(e){} render(); quitarSplash(); revisarVivo(); try{window.jarvisInit&&jarvisInit()}catch(e){reportar(e.message,'jarvis')}
 }
 function login(msg=''){
   quitarSplash();
@@ -522,16 +526,17 @@ async function quitarApp(a){preguntar(`¿Quitar ${a.nombre} del panel?`,'La app 
 async function regresarApp(id){await sb.from('apps').update({activa:true}).eq('id',id);await cargar();S.live[id]=undefined;render();revisarVivo()}
 
 function secPend(){const L=S.pend||[];return `<div class="sec pendsec"><h2>⏳ Apps pendientes</h2><span>en GitHub, falta publicarlas · ${L.length}</span></div>
-  <div class="apps grid grid3">${L.map(a=>`<div class="app pnd"><div class="ico">${a.icono||'📱'}</div><div style="min-width:0"><div class="nm">${esc(a.nombre)}</div><div class="mt"><span class="pl g">⏳ Por publicar</span></div><small class="pn pnota" data-pnota="${a.id}">${a.nota?'📝 '+esc(a.nota):'📝 Toca para ponerle una nota de lo que falta'}</small>
+  <div class="apps grid grid3">${L.map(a=>`<div class="app pnd"><div class="ico">${a.icono||'📱'}</div><div style="min-width:0"><div class="nm">${esc(a.nombre)}</div><div class="mt"><span class="pl g">⏳ Por publicar</span>${(()=>{const p=(S.pros||[]).find(z=>z.app_id===a.id);return p?` <span class="pl">${{nuevo:'🆕 Nuevo',contactado:'💬 Contactado',interesado:'🔥 Interesado',cerrado:'🤝 Cerrado',descartado:'✖️ Descartado'}[p.estado]||p.estado}</span>`:''})()}</div><small class="pn pnota" data-pnota="${a.id}">${a.nota?'📝 '+esc(a.nota):'📝 Toca para ponerle una nota de lo que falta'}${a.recordar?`<br>⏰ ${fRec(a.recordar)}`:''}</small>
    <div class="pb"><button class="ib" data-pnota="${a.id}">📝 Nota</button><button class="ib or" data-pmd="${a.id}">📨 Pedir a Claude</button><button class="ib" data-pok="${a.id}">✓ Ya está publicada</button><button class="ib" data-pdel="${a.id}">Quitar</button></div></div></div>`).join('')}
    <div class="app pnd add" id="padd"><div class="ico">＋</div><div><div class="nm">Agregar pendiente</div><small class="pn">Una app que estás haciendo y aún no sale</small></div></div></div>`}
+function fRec(d){const h=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});const t=new Date(d+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});return d<h?`Era el ${t} (ya pasó)`:d===h?'Hoy':`Te recuerdo el ${t}`}
 function bindPend(){
   A.querySelectorAll('[data-pnota]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=S.pend.find(x=>x.id===b.dataset.pnota);
-    $('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px">Nota · <em>${esc(a.nombre)}</em></h1><p class="sub">Lo que tienes que hacer para terminarla. Se queda guardada y te sale en la tarjeta.</p><div class="lg" style="margin:0;padding:0;max-width:none;text-align:left"><textarea id="pnt" rows="6" style="width:100%;box-sizing:border-box;background:#070304;border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:14px;font:500 16px/1.45 Inter,system-ui;resize:vertical" placeholder="Ej. Falta el logo del cliente y conectar WhatsApp">${esc(a.nota||'')}</textarea><button class="btn" id="pntok" style="margin-top:14px;width:100%">Guardar nota</button><p id="er" style="color:var(--bad);min-height:18px"></p></div>`;
+    $('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px">Nota · <em>${esc(a.nombre)}</em></h1><p class="sub">Lo que tienes que hacer para terminarla. Se queda guardada y te sale en la tarjeta.</p><div class="lg" style="margin:0;padding:0;max-width:none;text-align:left"><textarea id="pnt" rows="6" style="width:100%;box-sizing:border-box;background:#070304;border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:14px;font:500 16px/1.45 Inter,system-ui;resize:vertical" placeholder="Ej. Falta el logo del cliente y conectar WhatsApp">${esc(a.nota||'')}</textarea><label style="display:block;margin-top:14px;color:var(--t2);font-size:14px">⏰ Recuérdame el día (te llega notificación a las 9 am)</label><input type="date" id="pnf" value="${a.recordar||''}" style="width:100%;box-sizing:border-box;margin-top:8px;background:#070304;border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:13px;font:500 16px Inter,system-ui"><button class="btn" id="pntok" style="margin-top:14px;width:100%">Guardar nota</button><p id="er" style="color:var(--bad);min-height:18px"></p></div>`;
     $('#sh').classList.add('on');$('#xx').onclick=cerrar;setTimeout(()=>{try{$('#pnt').focus()}catch(e){}},250);
-    $('#pntok').onclick=async()=>{const v=$('#pnt').value.trim();$('#pntok').textContent='Guardando…';const {error}=await sb.from('apps').update({nota:v||null}).eq('id',a.id);
+    $('#pntok').onclick=async()=>{const v=$('#pnt').value.trim();$('#pntok').textContent='Guardando…';const f=$('#pnf').value||null;const {error}=await sb.from('apps').update({nota:v||null,recordar:f}).eq('id',a.id);
       if(error){$('#pntok').textContent='Guardar nota';$('#er').textContent='No se pudo guardar: '+error.message;reportar('Nota de app: '+error.message,'pendientes');return}
-      a.nota=v||null;cerrar();render()}});
+      a.nota=v||null;a.recordar=f;cerrar();render()}});
   A.querySelectorAll('[data-pmd]').forEach(b=>b.onclick=()=>{const a=S.pend.find(x=>x.id===b.dataset.pmd);mandar(b,'Terminar y publicar '+a.nombre,`Claude, termina y publica la app ${a.nombre}. ${a.nota||''} Repositorio/link actual: ${a.url}. Publícala en GitHub Pages de supernova-colab, revisa que se vea bien en celular y iPad, y cuando quede pásala a "publicada" en mi panel (tabla apps de Supabase npryoickunxvtdlkoswu, campo estado y url).`,a.id)});
   A.querySelectorAll('[data-pok]').forEach(b=>b.onclick=()=>{const a=S.pend.find(x=>x.id===b.dataset.pok);
     $('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px">¿Ya quedó <em>${esc(a.nombre)}</em>?</h1><p class="sub">Pega el link donde ya se ve publicada.</p><div class="lg" style="margin:0;padding:0;max-width:none;text-align:left"><input id="pu" placeholder="https://supernova-colab.github.io/…" inputmode="url" value="${a.url.includes('github.com/')?'':esc(a.url)}"><label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--t2);font-size:15px"><input type="checkbox" id="pp" ${a.publica?'checked':''} style="width:20px;height:20px;margin:0">Es pública (debe salir en Google)</label><button class="btn" id="pgo">Sí, ya está publicada ✓</button><div class="err" id="er"></div></div>`;
@@ -541,6 +546,7 @@ function bindPend(){
       cerrar();await cargar();render();revisarVivo()}});
   A.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const a=S.pend.find(x=>x.id===b.dataset.pdel);preguntar(`¿Quitar ${a.nombre} de pendientes?`,'No borra nada en GitHub; solo deja de salir aquí.','Sí, quitarla','Cancelar',async()=>{await sb.from('apps').update({activa:false}).eq('id',a.id);await cargar();render()})});
   if($('#padd')) $('#padd').onclick=()=>nuevaApp(true);
+  if($('#radd')) $('#radd').onclick=()=>nuevaApp(true);
 }
 
 /* ===== visitas ===== */
@@ -677,10 +683,11 @@ const EP=[['nuevo','🆕 Nuevos'],['contactado','💬 Contactados'],['interesado
 function vVentas(){const P=S.pros||[];const act=P.filter(x=>x.estado!=='descartado');
   return `<div class="wrap fade"><div class="top"><div class="brand">${LOGO}SUPERNOVA</div><button class="ib or" id="pnew">＋ Prospecto</button></div>
   <h1>Tus <em>ventas</em></h1><p class="sub">Negocios a los que les puedes vender una app. La colmena te los busca; tú los mueves de columna.</p>
-  ${(S.pend||[]).length?`<div class="sec"><h2>Recordatorios · apps pendientes</h2><span>${S.pend.length} por terminar</span></div><div class="card recs">${S.pend.map(a=>`<div class="rec" data-pnota="${a.id}"><span class="ri">${a.icono||'📱'}</span><div><b>${esc(a.nombre)}</b><small>${a.nota?'📝 '+esc(a.nota):'Sin nota · toca para anotar lo que falta'}</small></div><span class="rgo">›</span></div>`).join('')}</div>`:''}
+  ${typeof secAgenda==='function'?secAgenda():''}
+  ${(S.pend||[]).length?`<div class="sec"><h2>Recordatorios · apps pendientes</h2><span>${S.pend.length} por terminar</span></div><div class="card recs">${S.pend.map(a=>`<div class="rec" data-pnota="${a.id}"><span class="ri">${a.icono||'📱'}</span><div><b>${esc(a.nombre)}</b><small>${a.nota?'📝 '+esc(a.nota):'Sin nota · toca para anotar lo que falta'}${a.recordar?`<br>⏰ ${fRec(a.recordar)}`:''}</small></div><span class="rgo">›</span></div>`).join('')}<div class="rec" id="radd"><span class="ri">＋</span><div><b>Agregar app pendiente</b><small>Con su nota y recordatorio</small></div><span class="rgo">›</span></div></div>`:''}
   <div class="kpis k4">${EP.map(([k,n])=>`<div class="kpi ${k==='cerrado'?'ok':k==='interesado'?'m':''}"><b>${act.filter(x=>x.estado===k).length}</b><small>${n}</small></div>`).join('')}</div>
   <div class="kan">${EP.map(([k,n])=>`<div class="kcol"><div class="sec"><h2>${n}</h2></div>${act.filter(x=>x.estado===k).map(x=>`<div class="card pro">
-    <b>${esc(x.nombre)}</b><small>${esc([x.giro,x.ciudad].filter(Boolean).join(' · '))}</small>${x.por_que?`<p>${esc(x.por_que)}</p>`:''}
+    <b>${esc(x.nombre)}</b><small>${esc([x.giro,x.ciudad].filter(Boolean).join(' · '))}</small>${x.por_que?`<p>${esc(x.por_que)}</p>`:''}${x.app_id?(()=>{const ap=(S.pend||[]).find(a=>a.id===x.app_id)||(S.apps||[]).find(a=>a.id===x.app_id);return ap?`<div class="ligada" ${S.pend?.some(a=>a.id===x.app_id)?`data-pnota="${x.app_id}"`:''}>${ap.icono||'📱'} Su app: <b>${ap.estado==='pendiente'?'pendiente':'publicada'}</b>${ap.nota?` · 📝 ${esc(ap.nota)}`:''}${ap.recordar?` · ⏰ ${fRec(ap.recordar)}`:''}</div>`:''})():''}
     <div class="pb">${x.contacto?`<a class="ib or" href="${/^\+?\d[\d\s-]{8,}$/.test(x.contacto)?'https://wa.me/52'+x.contacto.replace(/\D/g,'').slice(-10):(/^https?:/.test(x.contacto)?esc(x.contacto):'https://instagram.com/'+esc(x.contacto.replace('@','')))}" target="_blank">Contactar</a>`:''}${x.link?`<a class="ib" href="${esc(x.link)}" target="_blank">Ver</a>`:''}
     ${k!=='cerrado'?`<button class="ib" data-mv="${x.id}" data-to="${EP[EP.findIndex(e=>e[0]===k)+1][0]}">Mover ›</button>`:''}<button class="ib" data-demo="${x.id}">🪄 Demo</button><button class="ib" data-dsc="${x.id}">✕</button></div></div>`).join('')||'<p class="note" style="font-size:13px;color:var(--t3)">Vacío</p>'}</div>`).join('')}</div>
   <div class="card" style="margin-top:20px"><textarea id="pq2" rows="2" placeholder="Ej.: búscame 10 cafeterías en Coatepec sin app"></textarea><button class="btn" id="pbus" style="margin-top:10px">🐝 Pedir a la colmena que busque clientes</button></div></div>`}
@@ -922,12 +929,13 @@ function nuevaApp(pend=false){
   <input id="n1" placeholder="Nombre (ej. Team Z Muay Thai)"><input id="n2" placeholder="Link de GitHub (https://supernova-colab.github.io/…)" inputmode="url"><input id="n3" placeholder="Emoji (ej. 🥊)" maxlength="4">
   <select id="n4" style="width:100%;margin-top:10px;background:var(--c1);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:15px;font:16px Inter"><option value="Cliente">Cliente</option><option value="Personal">Personal (mía)</option></select>
   <label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--t2);font-size:15px"><input type="checkbox" id="n5" checked style="width:20px;height:20px;margin:0">Es pública (debe salir en Google)</label>
+  ${pend?`<textarea id="n6" rows="3" placeholder="Nota: qué falta hacer (opcional)" style="width:100%;box-sizing:border-box;margin-top:10px;background:var(--c1);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:15px;font:16px Inter;resize:vertical"></textarea><label style="display:block;margin-top:12px;color:var(--t2);font-size:14px">⏰ Recuérdame el día (opcional)</label><input type="date" id="n7" style="width:100%;box-sizing:border-box;margin-top:8px">`:''}
   <button class="btn" id="ok">Guardar</button><button class="btn g" id="cl">Cancelar</button><div class="err" id="er"></div></div>`;
   $('#sh').classList.add('on'); $('#cl').onclick=cerrar;
   $('#ok').onclick=async()=>{let u=$('#n2').value.trim();if(u&&!/^https?:/.test(u))u='https://'+u;const n=$('#n1').value.trim();if(pend&&!u)u='https://github.com/supernova-colab';if(!n||!u){$('#er').textContent='Pon nombre y link.';return}
     const id=n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'').slice(0,24)+Date.now().toString(36).slice(-3);
-    const {error}=await sb.from('apps').insert({id,nombre:n,url:u,icono:$('#n3').value||'📱',tipo:$('#n4').value,publica:$('#n5').checked,orden:99,estado:pend?'pendiente':'publicada'});
-    if(error){$('#er').textContent='No se pudo guardar.';return} cerrar(); await cargar(); S.live[id]=await ping(u); render()};
+    const {error}=await sb.from('apps').insert({id,nombre:n,url:u,icono:$('#n3').value||'📱',tipo:$('#n4').value,publica:$('#n5').checked,orden:99,estado:pend?'pendiente':'publicada',...(pend?{nota:($('#n6').value.trim()||null),recordar:($('#n7').value||null)}:{})});
+    if(error){$('#er').textContent='No se pudo guardar: '+error.message;reportar('Agregar app: '+error.message,'apps');return} cerrar(); await cargar(); S.live[id]=await ping(u); render()};
 }
 
 function render(){
