@@ -1,4 +1,4 @@
-/* ===== J.A.R.V.I.S. · asistente de voz del Panel Supernova ===== */
+/* ===== C·O·L·M·E·N·A · asistente de voz del Panel Supernova ===== */
 (function(){
 const VOZ = 'jarvis/';            // saludos con voz real (ElevenLabs · Antonio López)
 const hoyKey = () => new Date().toLocaleDateString('es-MX');
@@ -44,13 +44,13 @@ const css = `
 function montar(){
   if ($j('#jv-orb')) return;
   const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
-  const orb=document.createElement('button'); orb.id='jv-orb'; orb.setAttribute('aria-label','Hablar con Jarvis'); orb.onclick=()=>abrir(); document.body.appendChild(orb);
+  const orb=document.createElement('button'); orb.id='jv-orb'; orb.setAttribute('aria-label','Hablar con la Colmena'); orb.onclick=()=>abrir(); document.body.appendChild(orb);
   const d=document.createElement('div'); d.id='jv';
-  d.innerHTML=`<div class="top"><span class="tt">J.A.R.V.I.S.</span><button class="x" id="jvx">Cerrar</button></div>
+  d.innerHTML=`<div class="top"><span class="tt">C·O·L·M·E·N·A</span><button class="x" id="jvx">Cerrar</button></div>
   <div class="core"><i></i><i></i><i></i></div><div class="est" id="jvst">Toca el micrófono y háblame</div>
   <div class="log" id="jvlog"></div>
   <div class="chips">${['¿Cómo van mis apps?','¿Qué se sube hoy?','¿Qué hago hoy?','¿Cómo va la Academia?'].map(t=>`<button>${t}</button>`).join('')}</div>
-  <div class="bar"><input id="jvin" placeholder="Escríbele o dicta a Jarvis…" enterkeyhint="send"><button class="mic" id="jvmic" aria-label="Hablar">🎙️</button></div>`;
+  <div class="bar"><input id="jvin" placeholder="Escríbele o dicta a la Colmena…" enterkeyhint="send"><button class="mic" id="jvmic" aria-label="Hablar">🎙️</button></div>`;
   document.body.appendChild(d);
   $j('#jvx').onclick=cerrar;
   $j('#jvmic').onclick=escuchar;
@@ -68,7 +68,7 @@ function desbloquear(){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume
 function decir(t){ return new Promise(res=>{
   if(!window.speechSynthesis){res();return}
   speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/[•✅⚠️🔴🟡📸🎵]/g,'')); u.lang=vozTTS?.lang||'es-MX'; if(vozTTS) u.voice=vozTTS; u.rate=1.02; u.pitch=.92;
-  const J=$j('#jv'); u.onstart=()=>{J&&J.classList.add('habla');estado('Jarvis está hablando…')}; u.onend=u.onerror=()=>{J&&J.classList.remove('habla');estado('Toca el micrófono y háblame');res()};
+  const J=$j('#jv'); u.onstart=()=>{J&&J.classList.add('habla');estado('La Colmena está hablando…')}; u.onend=u.onerror=()=>{J&&J.classList.remove('habla');estado('Toca el micrófono y háblame');res()};
   speechSynthesis.speak(u);
 })}
 function audio(nombre){ return new Promise(res=>{ const a=new Audio(VOZ+nombre+'.mp3'); const J=$j('#jv'); a.onplay=()=>J&&J.classList.add('habla'); a.onended=a.onerror=()=>{J&&J.classList.remove('habla');res()}; a.play().catch(()=>res()); })}
@@ -82,7 +82,7 @@ function escuchar(){
   rec=new SR(); rec.lang='es-MX'; rec.interimResults=true; rec.maxAlternatives=1; let final='';
   rec.onstart=()=>{$j('#jv').classList.add('oye');estado('Te escucho…')};
   rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript; if(r.isFinal) final=t} $j('#jvin').value=t};
-  rec.onerror=e=>{estado(e.error==='not-allowed'?'Permite el micrófono para hablar con Jarvis':'No te escuché bien, otra vez')};
+  rec.onerror=e=>{estado(e.error==='not-allowed'?'Permite el micrófono para hablar con la Colmena':'No te escuché bien, otra vez')};
   rec.onend=()=>{$j('#jv').classList.remove('oye'); const t=(final||$j('#jvin').value).trim(); $j('#jvin').value=''; if(t) preguntar(t); else estado('Toca el micrófono y háblame')};
   rec.start();
 }
@@ -110,7 +110,7 @@ function rPedidos(){ const P=(G().ped||[]).filter(p=>p.estado!=='hecho'); return
 function rVentas(){ const P=G().pros||[]; if(!P.length) return 'Todavía no hay prospectos en tu tablero de ventas. Dime "búscame clientes" y el equipo los busca.'; const g={}; P.forEach(p=>g[p.estado||'nuevo']=(g[p.estado||'nuevo']||0)+1); return `Tienes ${P.length} prospectos: ${Object.entries(g).map(([k,v])=>v+' '+k).join(', ')}.` }
 
 function responder(q){ const s=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  if(/^(hola|buen[oa]s|que onda|jarvis\??)$/.test(s.trim())) return [`A sus órdenes, ${G().nombre||'Roberto'}.`];
+  if(/^(hola|buen[oa]s|que onda|colmena\??)$/.test(s.trim())) return [`A sus órdenes, ${G().nombre||'Roberto'}.`];
   if(/gracias/.test(s)) return ['Para eso estoy.'];
   if(/hora|fecha|que dia/.test(s)) return [`Son las ${new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})} del ${new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}.`];
   if(/^(arreglal|arregla|corrige)/.test(s)) return null;
@@ -130,7 +130,7 @@ async function preguntar(q){
   if(r){ const t=r.join('\n\n'); burbuja('j',t); await decir(t); return }
   // encargo → se lo pasa al equipo (tabla panel_pedidos)
   const titulo=q.length>60?q.slice(0,57)+'…':q;
-  const {error}=await sb.from('panel_pedidos').insert({titulo,texto:'Jarvis (dictado por Roberto): '+q,app_id:null});
+  const {error}=await sb.from('panel_pedidos').insert({titulo,texto:'Colmena (dictado por Roberto): '+q,app_id:null});
   if(error){ const t='No pude guardar el encargo: '+error.message+'. Revisa tu internet e inténtalo otra vez.'; burbuja('j',t); await decir(t); return }
   burbuja('j','Entendido. Ya se lo pasé al equipo. Cuando le digas a Claude "revisa el panel", lo trabajamos.');
   await audio('entendido');
@@ -142,10 +142,10 @@ function saludo(){
   if(localStorage.getItem('jarvisDia')===hoyKey()) return;
   const h=new Date().getHours(), cual=h<12?'buenos-dias':h<19?'buenas-tardes':'buenas-noches', txt=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
   const w=document.createElement('div'); w.id='jv-wake';
-  w.innerHTML=`<div class="core" style="position:relative;width:200px;height:200px"><i style="position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(255,179,107,.45);animation:jvr 14s linear infinite"></i><i style="position:absolute;inset:22px;border-radius:50%;border:3px solid rgba(255,138,42,.6);border-left-color:transparent;border-right-color:transparent;animation:jvr 5s linear infinite reverse"></i><i style="position:absolute;inset:48px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#ffd2a1 20%,#ff8a2a 40%,#ff5a00 58%,transparent 72%);box-shadow:0 0 60px rgba(255,106,26,.8);animation:jvp 2s infinite"></i></div><b>J.A.R.V.I.S.</b><p>Toca para despertar a Jarvis</p>`;
+  w.innerHTML=`<div class="core" style="position:relative;width:200px;height:200px"><i style="position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(255,179,107,.45);animation:jvr 14s linear infinite"></i><i style="position:absolute;inset:22px;border-radius:50%;border:3px solid rgba(255,138,42,.6);border-left-color:transparent;border-right-color:transparent;animation:jvr 5s linear infinite reverse"></i><i style="position:absolute;inset:48px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#ffd2a1 20%,#ff8a2a 40%,#ff5a00 58%,transparent 72%);box-shadow:0 0 60px rgba(255,106,26,.8);animation:jvp 2s infinite"></i></div><b>C·O·L·M·E·N·A</b><p>Toca para despertar a la Colmena</p>`;
   document.body.appendChild(w);
   w.onclick=async()=>{ localStorage.setItem('jarvisDia',hoyKey()); desbloquear(); w.remove(); $j('#jv').classList.add('on');
-    burbuja('j',`${txt}, ${G().nombre||'Roberto'}. Jarvis en línea.`);
+    burbuja('j',`${txt}, ${G().nombre||'Roberto'}. La Colmena está en línea.`);
     await audio(cual);
     const t=rApps()+'\n\n'+rHoy(); burbuja('j',t); await decir(t);
   };
