@@ -50,7 +50,7 @@ function montar(){
   d.innerHTML=`<div class="top"><span class="tt">C·O·L·M·E·N·A</span><button class="x" id="jvx">Cerrar</button></div>
   <div class="core"><i></i><i></i><i></i></div><div class="est" id="jvst">Toca el micrófono y háblame</div>
   <div class="log" id="jvlog"></div>
-  <div class="chips">${['¿Cómo van mis apps?','¿Cómo van mis redes?','¿Qué se sube hoy?','¿Qué hago hoy?','¿Cómo va la Academia?'].map(t=>`<button>${t}</button>`).join('')}</div>
+  <div class="chips">${['¿Cómo van mis apps?','¿Cómo van mis redes?','¿Qué tengo hoy?','¿Qué se sube hoy?','¿Qué hago hoy?','¿Cómo va la Academia?'].map(t=>`<button>${t}</button>`).join('')}</div>
   <div class="bar"><input id="jvin" placeholder="Escríbele o dicta a la Colmena…" enterkeyhint="send"><button class="mic" id="jvmic" aria-label="Hablar">🎙️</button></div>`;
   document.body.appendChild(d);
   $j('#jvx').onclick=cerrar;
@@ -138,7 +138,8 @@ function responder(q){ const s=q.toLowerCase().normalize('NFD').replace(/[\u0300
   if(/^(arreglal|arregla|corrige)/.test(s)) return null;
   if(/(como van|como estan|estado|caid|en linea|funcionan|revisa).*(app|pagina)|^(mis )?apps\??$/.test(s)) return [rApps()];
   if(/aviso|error|falla|fallo|algo mal|notificacion/.test(s)) return [window.rAvisos?rAvisos():'No tengo avisos cargados.'];
-  if(/agenda|que tengo (hoy|manana)|entrega|calendario|junta|que me toca/.test(s)) return [window.rAgenda?rAgenda():'Todavía no cargo tu agenda.'];
+  if(/recuerdame|agendame|agendalo|apuntame|anotame|a las \d|tengo (una )?(junta|cita|entrega|pago|reunion)|(lunes|martes|miercoles|jueves|viernes|sabado|domingo|manana|pasado).*(junta|cita|entrega|pago|reunion)/.test(s)) return null; // agendar: lo hace la IA
+  if(/mi agenda|que tengo (hoy|manana)|calendario|que me toca|pendientes de hoy/.test(s)) return [window.rAgenda?rAgenda():'Todavía no cargo tu agenda.'];
   if(/pendiente|por terminar|nota/.test(s) && !/pedido/.test(s)) return [rPend()];
   if(/vista|como van? (mis )?redes|seguidor|alcance|views/.test(s)) return [window.rRedes?rRedes():'Todavía no tengo los números de tus redes.'];
   if(/(hoy|manana).*(sube|publica|post|reel|redes|tiktok|insta|face)|agenda|que se sube|programad/.test(s)) return [rHoy()];
@@ -163,6 +164,8 @@ async function preguntar(q){
       pz.remove();
       if(!error && data?.respuesta){ HIST.push({de:'yo',t:q},{de:'colmena',t:data.respuesta}); HIST=HIST.slice(-10);
         burbuja('j',data.respuesta);
+        if(data.agenda){ const ag=data.agenda; const {error:ea}=await sb.from('panel_agenda').insert({dia:ag.dia,hora:ag.hora,titulo:ag.titulo,tipo:ag.tipo,avisar_min:180,creado_por:'colmena'});
+          if(ea){ burbuja('j','Ojo: no pude guardarlo en tu agenda ('+ea.message+').'); try{reportar('Colmena agenda: '+ea.message,'agenda')}catch(_){} } else { try{window.agendaCargar&&agendaCargar()}catch(_){} } }
         if(data.encargo){ const titulo=data.encargo.length>60?data.encargo.slice(0,57)+'…':data.encargo;
           await sb.from('panel_pedidos').insert({titulo,texto:'Colmena (dictado por Roberto): '+q+'\nEncargo: '+data.encargo,app_id:null});
           try{ const {data:pd}=await sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20); G().ped=pd||[] }catch(e){} }
