@@ -7,6 +7,7 @@ La serie arranca el 2026-12-14 con el Día 1. El número de día = último de es
 | 1 | 2026-12-14 | El 1% diario = 37 veces mejor en un año | Tarjetas 3D tech neón | "Mejorar 1% no se nota… hasta que haces la cuenta." |
 | 2 | 2026-12-15 | Regla de los 2 minutos: empieza tan pequeño que no puedas fallar | Libreta a mano (Caveat + Inter, hoja oscura con renglones) | "No necesitas una hora. Necesitas dos minutos." (fórmula 20 Permiso) |
 | 3 | 2026-12-16 | Prepara la noche anterior lo que harás primero mañana | Vector plano noche → amanecer (GSAP: despertador, celular, papel en el buró, sol) | "El que madruga sin plan, nomás se desvela." (fórmula 22 Refrán al revés) |
+| 4 | 2026-12-17 | Un hábito pegado a otro que ya tienes ("después de… voy a…") | Cómic en viñetas (Bangers + Caveat, puntos de trama, onomatopeyas ¡CLIC! ¡CLONK! ¡HOY!, GSAP) | "Deja de buscar tiempo para tu hábito." (fórmula 2 Orden negativa) |
 
 ## Pruebas que no se publicaron (no cuentan)
 - 2026-12-12 · El 1% diario = 37 veces mejor · Tipografía cinética · "Si mejoras solo 1% cada día…"

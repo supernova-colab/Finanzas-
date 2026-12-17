@@ -1,0 +1,246 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:J;font-weight:500;src:url(plus-jakarta-sans-latin-500-normal.woff2)}
+@font-face{font-family:J;font-weight:700;src:url(plus-jakarta-sans-latin-700-normal.woff2)}
+@font-face{font-family:J;font-weight:800;src:url(plus-jakarta-sans-latin-800-normal.woff2)}
+@font-face{font-family:B;src:url(bangers-latin-400-normal.woff2)}
+@font-face{font-family:C;font-weight:700;src:url(caveat-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+body{background:#000;width:1080px;height:1920px;overflow:hidden;font-family:J,sans-serif;color:#F2F0EA}
+#st{position:absolute;inset:0;overflow:hidden;background:radial-gradient(1000px 1300px at 50% 25%,#1d1438 0%,#0b0816 60%,#05040a 100%)}
+#dots{position:absolute;inset:-60px;background-image:radial-gradient(rgba(185,163,255,.10) 24%,transparent 26%);background-size:30px 30px}
+#cam{position:absolute;inset:0;transform-origin:50% 45%}
+.sc{position:absolute;inset:0;opacity:0}
+.pn{position:absolute;border:7px solid #F2F0EA;border-radius:22px;background:#150f29;box-shadow:16px 16px 0 #8B5CF6;overflow:hidden}
+.pn:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(185,163,255,.16) 22%,transparent 25%);background-size:22px 22px}
+.bg{font-family:B;letter-spacing:.02em;line-height:.95;color:#F2F0EA;text-shadow:7px 7px 0 #8B5CF6}
+.ono{position:absolute;font-family:B;color:#F2F0EA;-webkit-text-stroke:5px #0b0816;paint-order:stroke fill;text-shadow:8px 8px 0 #8B5CF6;white-space:nowrap}
+.lab{position:absolute;left:0;right:0;text-align:center;font:800 40px/1.1 J;letter-spacing:.02em}
+.box{position:absolute;padding:14px 26px;border-radius:14px;background:#F2F0EA;color:#0b0816;font:800 44px J;white-space:nowrap}
+#pill{position:absolute;top:110px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:14px 28px;border-radius:99px;border:2px solid rgba(185,163,255,.5);background:rgba(139,92,246,.16);font:700 28px J;letter-spacing:.18em;white-space:nowrap;z-index:20}
+#pill img{width:42px;height:42px;border-radius:50%}
+#pill b{color:#C9B8FF}
+#cap{position:absolute;left:50px;right:50px;top:1380px;height:200px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 18px;font:800 70px/1.15 J;letter-spacing:-.02em;z-index:20}
+#cap span{display:inline-block;color:rgba(242,240,234,.5)}
+#cap span.on{color:#fff}
+#cap span.k{background:#B9A3FF;color:#0b0812;padding:0 20px 6px;border-radius:14px;box-shadow:0 0 40px rgba(139,92,246,.55)}
+#gr{position:absolute;inset:0;width:1080px;height:1920px;opacity:.07;mix-blend-mode:screen;z-index:25}
+#vg{position:absolute;inset:0;background:radial-gradient(1200px 1700px at 50% 45%,transparent 60%,rgba(0,0,0,.55));z-index:19;pointer-events:none}
+</style></head><body>
+<div id="st"><div id="dots"></div>
+<div id="cam">
+
+<!-- S0 gancho -->
+<div class="sc" id="s0">
+ <svg id="b0" viewBox="-500 -500 1000 1000" width="1000" height="1000" style="position:absolute;left:40px;top:180px"></svg>
+ <div id="h0" class="bg" style="position:absolute;left:0;right:0;top:330px;text-align:center;transform:rotate(-4deg)">
+  <div id="h0a" style="font-size:120px">DEJA DE</div><div id="h0b" style="font-size:170px">BUSCAR TIEMPO</div></div>
+ <div class="pn" id="clk" style="left:330px;top:720px;width:420px;height:420px;border-radius:50%">
+  <svg viewBox="0 0 420 420" width="406" height="406" style="position:absolute;inset:0">
+   <g stroke="#F2F0EA" stroke-width="10" stroke-linecap="round">
+    <line x1="203" y1="40" x2="203" y2="70"/><line x1="203" y1="336" x2="203" y2="366"/><line x1="40" y1="203" x2="70" y2="203"/><line x1="336" y1="203" x2="366" y2="203"/></g>
+   <line id="hh" x1="203" y1="203" x2="203" y2="120" stroke="#B9A3FF" stroke-width="16" stroke-linecap="round"/>
+   <line id="mh" x1="203" y1="203" x2="203" y2="80" stroke="#F2F0EA" stroke-width="10" stroke-linecap="round"/>
+   <circle cx="203" cy="203" r="16" fill="#F2F0EA"/></svg></div>
+ <svg id="mag" viewBox="0 0 200 200" width="230" style="position:absolute;left:640px;top:980px"><circle cx="80" cy="80" r="58" fill="rgba(185,163,255,.15)" stroke="#F2F0EA" stroke-width="16"/><line x1="122" y1="122" x2="182" y2="182" stroke="#F2F0EA" stroke-width="26" stroke-linecap="round"/></svg>
+ <svg id="x0" viewBox="0 0 300 300" width="440" style="position:absolute;left:320px;top:710px"><path id="xp" d="M40 40 L260 260 M260 40 L40 260" stroke="#B9A3FF" stroke-width="34" stroke-linecap="round" fill="none"/></svg>
+</div>
+
+<!-- S1 pégalo -->
+<div class="sc" id="s1">
+ <div id="kA" style="position:absolute;left:90px;top:560px;width:440px;height:330px;border:7px solid #F2F0EA;border-radius:26px;background:#F2F0EA;color:#0b0816;display:flex;align-items:center;justify-content:center;text-align:center;font:800 52px/1.1 J;box-shadow:14px 14px 0 #8B5CF6">LO QUE<br>YA HACES</div>
+ <div id="kB" style="position:absolute;left:530px;top:560px;width:460px;height:330px;border:7px solid #F2F0EA;border-radius:26px;background:#8B5CF6;display:flex;align-items:center;justify-content:center;text-align:center;font:800 52px/1.1 J;box-shadow:14px 14px 0 #4c2f9a">+ TU HÁBITO<br>NUEVO</div>
+ <svg id="b1" viewBox="-300 -300 600 600" width="520" height="520" style="position:absolute;left:270px;top:800px"></svg>
+ <div class="ono" id="o1" style="left:0;right:0;top:940px;text-align:center;font-size:150px">¡CLIC!</div>
+ <div class="bg" id="t1" style="position:absolute;left:0;right:0;top:330px;text-align:center;font-size:110px">PÉGALO</div>
+</div>
+
+<!-- S2 rutinas -->
+<div class="sc" id="s2">
+ <div class="pn" id="p2a" style="left:80px;top:290px;width:920px;height:250px">
+  <svg id="loop" viewBox="0 0 120 120" width="170" style="position:absolute;left:40px;top:34px"><path d="M100 60a40 40 0 1 1-12-28" fill="none" stroke="#B9A3FF" stroke-width="13" stroke-linecap="round"/><path d="M78 14l14 20-24 4z" fill="#B9A3FF"/></svg>
+  <div class="bg" style="position:absolute;left:250px;top:40px;font-size:96px">TODOS LOS DÍAS</div>
+  <div id="auto" style="position:absolute;left:254px;top:150px;font:800 34px J;letter-spacing:.2em;color:#B9A3FF">SIN PENSAR</div>
+ </div>
+ <div class="pn" id="p2b" style="left:80px;top:610px;width:440px;height:560px">
+  <svg viewBox="0 0 300 300" width="330" style="position:absolute;left:48px;top:50px">
+   <g id="steam" fill="none" stroke="#B9A3FF" stroke-width="9" stroke-linecap="round"><path d="M110 80c-14-20 14-30 0-52"/><path d="M150 80c-14-20 14-30 0-52"/><path d="M190 80c-14-20 14-30 0-52"/></g>
+   <path d="M60 110h180v80a70 70 0 0 1-70 70h-40a70 70 0 0 1-70-70z" fill="#F2F0EA"/>
+   <path d="M240 130h18a32 32 0 0 1 0 64h-22" fill="none" stroke="#F2F0EA" stroke-width="16"/>
+   <rect x="60" y="110" width="180" height="22" fill="#8B5CF6"/></svg>
+  <div class="lab" id="l2b" style="top:410px">SERVIRTE<br>CAFÉ</div>
+ </div>
+ <div class="pn" id="p2c" style="left:560px;top:610px;width:440px;height:560px">
+  <svg viewBox="0 0 300 300" width="330" style="position:absolute;left:48px;top:50px">
+   <g id="brush" transform="rotate(-30 150 150)"><rect x="40" y="160" width="230" height="34" rx="17" fill="#F2F0EA"/><rect x="40" y="110" width="80" height="50" rx="6" fill="#B9A3FF"/>
+   <g stroke="#0b0816" stroke-width="5"><line x1="58" y1="112" x2="58" y2="158"/><line x1="80" y1="112" x2="80" y2="158"/><line x1="102" y1="112" x2="102" y2="158"/></g></g>
+   <g id="bub" fill="none" stroke="#F2F0EA" stroke-width="6"><circle cx="230" cy="70" r="20"/><circle cx="262" cy="110" r="12"/><circle cx="200" cy="40" r="10"/></g></svg>
+  <div class="lab" id="l2c" style="top:410px">LAVARTE<br>LOS DIENTES</div>
+ </div>
+</div>
+
+<!-- S3 ancla -->
+<div class="sc" id="s3">
+ <div class="pn" id="p3" style="left:130px;top:300px;width:820px;height:900px">
+  <svg id="anc" viewBox="0 0 300 340" width="380" style="position:absolute;left:213px;top:120px">
+   <g fill="none" stroke="#F2F0EA" stroke-width="22" stroke-linecap="round"><circle cx="150" cy="50" r="30"/><line x1="150" y1="80" x2="150" y2="300"/><line x1="90" y1="130" x2="210" y2="130"/><path d="M40 210c10 70 60 95 110 95s100-25 110-95"/></g>
+   <path d="M18 220l22-30 22 30z M238 220l22-30 22 30z" fill="#F2F0EA"/></svg>
+  <div class="bg" id="t3" style="position:absolute;left:0;right:0;top:620px;text-align:center;font-size:150px">TU ANCLA</div>
+ </div>
+ <svg id="b3" viewBox="-300 -300 600 600" width="460" height="460" style="position:absolute;left:600px;top:170px"></svg>
+ <div class="ono" id="o3" style="left:600px;top:340px;width:460px;text-align:center;font-size:110px;transform:rotate(10deg)">¡CLONK!</div>
+</div>
+
+<!-- S4 fórmula -->
+<div class="sc" id="s4">
+ <div class="bg" id="t4" style="position:absolute;left:0;right:0;top:280px;text-align:center;font-size:120px">LA FÓRMULA</div>
+ <div class="pn" id="p4" style="left:80px;top:450px;width:920px;height:780px">
+  <div id="r1" style="position:absolute;left:50px;top:60px;font:800 58px J;color:#CFCCC4">DESPUÉS DE…</div>
+  <div id="f1" style="position:absolute;left:50px;top:150px;width:806px;height:170px;border:6px dashed rgba(185,163,255,.6);border-radius:24px"></div>
+  <div id="c1" style="position:absolute;left:50px;top:150px;width:806px;height:170px;border-radius:24px;background:#F2F0EA;color:#0b0816;display:flex;align-items:center;gap:30px;padding:0 40px;font:800 60px J;opacity:0">
+   <svg viewBox="0 0 300 300" width="120"><path d="M60 110h180v80a70 70 0 0 1-70 70h-40a70 70 0 0 1-70-70z" fill="#0b0816"/><path d="M240 130h18a32 32 0 0 1 0 64h-22" fill="none" stroke="#0b0816" stroke-width="18"/><rect x="60" y="110" width="180" height="22" fill="#8B5CF6"/></svg>servir mi café</div>
+  <svg id="chain" viewBox="0 0 120 120" width="120" style="position:absolute;left:393px;top:326px"><g fill="none" stroke="#B9A3FF" stroke-width="14"><rect x="34" y="6" width="52" height="62" rx="26"/><rect x="34" y="52" width="52" height="62" rx="26"/></g></svg>
+  <div id="r2" style="position:absolute;left:50px;top:440px;font:800 58px J;color:#CFCCC4">VOY A…</div>
+  <div id="f2" style="position:absolute;left:50px;top:530px;width:806px;height:170px;border:6px dashed rgba(185,163,255,.6);border-radius:24px"></div>
+  <div id="c2" style="position:absolute;left:50px;top:530px;width:806px;height:170px;border-radius:24px;background:#8B5CF6;color:#fff;display:flex;align-items:center;gap:30px;padding:0 40px;font:800 60px J;opacity:0">
+   <svg viewBox="0 0 300 300" width="120"><path d="M20 70c50-20 100-20 130 10v170c-30-30-80-30-130-10z" fill="#F2F0EA"/><path d="M280 70c-50-20-100-20-130 10v170c30-30 80-30 130-10z" fill="#E2DBF8"/></svg>leer 1 página</div>
+ </div>
+</div>
+
+<!-- S6 reto -->
+<div class="sc" id="s6">
+ <div id="stamp" style="position:absolute;left:220px;top:270px;padding:16px 46px;border:8px solid #B9A3FF;border-radius:18px;font:400 120px/1 B;color:#B9A3FF;letter-spacing:.04em;transform:rotate(-6deg)">RETO DE HOY</div>
+ <div id="note" style="position:absolute;left:120px;top:520px;width:840px;height:690px;border-radius:14px;background:#f1ead9;box-shadow:16px 16px 0 #8B5CF6;transform:rotate(2.5deg);overflow:hidden">
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(#f1ead9 0 96px,#cfc4ad 96px 100px);background-position:0 40px"></div>
+  <div style="position:absolute;left:90px;top:0;bottom:0;width:4px;background:#d79aa8"></div>
+  <div id="hw" style="position:absolute;left:130px;top:96px;width:660px;font:700 84px/100px C;color:#2b2540;clip-path:inset(0 100% 0 0)">Después de lavarme los dientes, voy a leer 1 página.</div>
+  <div id="ck" style="position:absolute;left:130px;top:520px;display:flex;align-items:center;gap:24px;font:700 72px C;color:#2b2540"><div style="width:80px;height:80px;border:6px solid #2b2540;border-radius:14px;position:relative"><svg id="tick" viewBox="0 0 40 40" width="110" style="position:absolute;left:-8px;top:-30px"><path id="tp" d="M6 22l10 10L36 6" fill="none" stroke="#8B5CF6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Hecho hoy</div>
+ </div>
+ <div id="pen" style="position:absolute;left:240px;top:350px;width:30px;height:300px;border-radius:15px;background:linear-gradient(#B9A3FF,#6d44d8);transform-origin:50% 100%;transform:rotate(30deg)"><div style="position:absolute;bottom:-26px;left:3px;border-left:12px solid transparent;border-right:12px solid transparent;border-top:28px solid #e9d8b5"></div></div>
+ <svg id="b6" viewBox="-300 -300 600 600" width="420" height="420" style="position:absolute;left:620px;top:880px"></svg>
+ <div class="ono" id="o6" style="left:620px;top:1030px;width:420px;text-align:center;font-size:120px;transform:rotate(-8deg)">¡HOY!</div>
+</div>
+
+<!-- S7 cierre -->
+<div class="sc" id="s7" style="display:flex;flex-direction:column;align-items:center;padding-top:300px;gap:44px">
+ <img id="lg7" src="logo.png" style="width:240px;height:240px;border-radius:50%;box-shadow:0 0 0 7px #F2F0EA,14px 14px 0 7px #8B5CF6">
+ <div id="t7" class="bg" style="font-size:132px;text-align:center">MAÑANA,<br>OTRO 1 %</div>
+ <div id="d7" style="display:flex;align-items:center;gap:26px;font:800 50px J"><span style="color:#A6A39B">DÍA 4</span><span style="color:#B9A3FF">→</span><span id="d75" style="background:#F2F0EA;color:#0b0816;border-radius:16px;padding:8px 26px">DÍA 5</span></div>
+ <div id="at7" style="font:700 44px J;color:#B9A3FF">@supernova.digitall</div>
+</div>
+
+</div>
+<div id="pill"><img src="logo.png"><span>1% MEJOR · <b>DÍA 4</b></span></div>
+<div id="vg"></div>
+<div id="cap"></div>
+<img id="gr" src="grain0.png">
+<div id="flash" style="position:absolute;inset:0;background:#F2F0EA;opacity:0;z-index:30"></div>
+</div>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+const SP=1.08,OFF=0.3,END=28.8;
+const RAW=[["Deja",0,0.32],["de",0.4,0.44],["buscar",0.48,0.88],["tiempo",1.04,1.44],["para",1.56,1.68],["tu",1.76,1.84],["hábito.",1.92,2.6],["Pégalo",2.8,3.2],["a",3.36,3.44],["algo",3.56,3.68],["que",3.84,3.92],["ya",4,4.24],["haces.",4.28,5.04],["Todos",5.28,5.52],["los",5.6,5.68],["días",5.76,6.08],["repites",6.2,6.64],["cosas",6.76,6.96],["sin",7.04,7.12],["pensar:",7.2,8.08],["servirte",8.2,8.56],["café,",8.64,9.28],["lavarte",9.36,9.68],["los",9.76,9.84],["dientes.",9.88,10.56],["Esa",10.96,11.28],["es",11.44,11.6],["tu",11.68,11.76],["ancla.",11.84,12.52],["La",12.72,12.8],["fórmula:",12.88,13.44],["después",13.76,14.16],["de",14.24,14.32],["esto,",14.52,14.84],["voy",14.96,15.2],["a",15.28,15.36],["aquello.",15.48,16.16],["Después",16.4,16.72],["de",16.76,16.8],["servir",16.88,17.12],["mi",17.2,17.28],["café,",17.36,17.8],["voy",17.92,18.08],["a",18.16,18.2],["leer",18.24,18.4],["una",18.48,18.64],["página.",18.72,19.52],["Reto",19.92,20.24],["de",20.28,20.32],["hoy:",20.4,20.88],["escribe",21.12,21.52],["tu",21.6,21.68],["frase",21.76,22],["en",22.08,22.16],["un",22.2,22.24],["papel",22.32,22.8],["y",22.84,22.88],["cúmplela",23.04,23.52],["hoy.",23.68,24.24],["Mañana,",24.48,25.12],["otro",25.28,25.6],["1",25.68,25.76],["%.",25.84,26.64],["Sígueme:",26.88,27.68],["un",27.76,27.84],["1",28.08,28.24],["%",28.36,28.88],["cada",29.04,29.28],["día.",29.36,29.92]];
+const words=[];RAW.forEach(([t,s,e])=>{s=s/SP+OFF;e=e/SP+OFF;if(t.startsWith('%')&&words.length){const p=words[words.length-1];p.t=p.t+' '+t;p.e=e}else words.push({t,s,e})});
+const KEY=['tiempo','Pégalo','ancla','fórmula','después','voy','leer','Reto','papel','cúmplela','1 %.','1 %'];
+const chunks=[];let cur=[];
+words.forEach(w=>{cur.push(w);if(cur.length>=4||/[.,:?]$/.test(w.t)){chunks.push(cur);cur=[]}});if(cur.length)chunks.push(cur);
+const cap=document.getElementById('cap');
+function caption(t){
+  let c=chunks.find((ch,i)=>t>=ch[0].s-0.05&&t<(chunks[i+1]?chunks[i+1][0].s-0.05:END));
+  if(!c||t>END-0.6){cap.innerHTML='';cap.dataset.k='';return}
+  const key=c[0].s;
+  if(cap.dataset.k!=key){cap.dataset.k=key;cap.innerHTML=c.map(w=>`<span>${w.t.replace(/[.,:]$/,'')}</span>`).join('')}
+  [...cap.children].forEach((sp,i)=>{const w=c[i];const k=KEY.includes(w.t)||KEY.includes(w.t.replace(/[.,:]$/,''));sp.className=t>=w.s?(k?'k':'on'):''});
+  const age=t-c[0].s;cap.style.transform=`translateY(${Math.max(0,1-age/0.18)*24}px)`;cap.style.opacity=Math.min(1,age/0.12+.2);
+}
+const T=(k,after=0)=>{const w=words.find(x=>x.s>=after&&x.t.startsWith(k));if(!w)throw new Error('no '+k);return w.s};
+function burst(id,n,r1,r2,fill){let d='';for(let i=0;i<n*2;i++){const a=Math.PI*i/n,r=i%2?r1:r2;d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}document.getElementById(id).innerHTML=`<path d="${d}Z" fill="${fill}" stroke="#F2F0EA" stroke-width="8" stroke-linejoin="round"/>`}
+burst('b0',14,330,440,'rgba(139,92,246,.22)');burst('b1',12,170,250,'#8B5CF6');burst('b3',11,150,220,'#8B5CF6');burst('b6',11,140,200,'#8B5CF6');
+
+const tl=gsap.timeline({paused:true,defaults:{ease:'power3.out'}});
+function show(id,a,b){tl.fromTo('#'+id,{opacity:0},{opacity:1,duration:.25},a);if(b)tl.to('#'+id,{opacity:0,duration:.25},b-.12)}
+function pop(sel,at,extra={}){tl.fromTo(sel,{scale:0,rotation:-20},{scale:1,rotation:0,duration:.45,ease:'back.out(2.6)',transformOrigin:'50% 50%',...extra},at)}
+const t1=T('Pégalo'),t2=T('Todos'),t3=T('Esa'),t4=T('La'),t5=T('Después',14),t6=T('Reto'),t7=T('Mañana');
+// S0
+show('s0',0,t1);
+tl.fromTo('#b0',{rotation:0,scale:.9},{rotation:30,scale:1,duration:t1,ease:'none',transformOrigin:'50% 50%'},0);
+tl.from('#h0a',{y:-80,opacity:0,duration:.35,ease:'back.out(2)'},0);
+tl.from('#h0b',{scale:1.6,opacity:0,duration:.4,ease:'back.out(2)'},T('buscar')-.05);
+tl.from('#clk',{y:300,opacity:0,duration:.5},0.1);
+tl.fromTo('#mh',{rotation:0},{rotation:1440,svgOrigin:'203 203',duration:t1,ease:'none'},0);
+tl.fromTo('#hh',{rotation:0},{rotation:120,svgOrigin:'203 203',duration:t1,ease:'none'},0);
+tl.fromTo('#mag',{x:-420,y:-260,rotation:-10},{x:0,y:0,rotation:10,duration:1.2,ease:'sine.inOut'},0.1);
+tl.to('#mag',{x:-200,y:-120,duration:.8,ease:'sine.inOut'},1.3);
+tl.fromTo('#xp',{strokeDasharray:700,strokeDashoffset:700},{strokeDashoffset:0,duration:.35,ease:'power2.in'},T('hábito')-.1);
+tl.to('#cam',{scale:1.06,duration:.12},T('hábito'));tl.to('#cam',{scale:1,duration:.4},T('hábito')+.15);
+// S1
+show('s1',t1-.05,t2);
+tl.from('#t1',{scale:2,opacity:0,duration:.3,ease:'back.out(2)'},t1);
+tl.from('#kA',{x:-500,rotation:-8,duration:.5},t1+.05);
+tl.fromTo('#kB',{x:600,rotation:10},{x:40,rotation:0,duration:.6,ease:'power2.out'},T('algo')-.2);
+tl.to('#kB',{x:0,duration:.12,ease:'power4.in'},T('ya'));
+tl.to(['#kA','#kB'],{y:-14,duration:.08,yoyo:true,repeat:3},T('ya')+.12);
+pop('#b1',T('ya')+.08);pop('#o1',T('ya')+.1);
+tl.to('#b1',{rotation:25,duration:1.4,ease:'none'},T('ya')+.55);
+// S2
+show('s2',t2-.05,t3);
+tl.from('#p2a',{y:-200,opacity:0,duration:.5},t2);
+tl.fromTo('#loop',{rotation:0},{rotation:-720,transformOrigin:'50% 50%',duration:t3-t2,ease:'none'},t2);
+tl.from('#auto',{opacity:0,x:-30,duration:.3},T('sin'));
+tl.from('#p2b',{x:-500,rotation:-6,opacity:0,duration:.5},T('servirte')-.15);
+tl.fromTo('#steam',{y:10,opacity:.3},{y:-14,opacity:1,duration:.9,repeat:3,yoyo:true,ease:'sine.inOut'},T('servirte'));
+tl.from('#l2b',{scale:0,duration:.35,ease:'back.out(2.5)'},T('café'));
+tl.from('#p2c',{x:500,rotation:6,opacity:0,duration:.5},T('lavarte')-.15);
+tl.fromTo('#brush',{x:-10},{x:14,duration:.09,repeat:13,yoyo:true,ease:'none'},T('lavarte'));
+tl.from('#bub circle',{scale:0,transformOrigin:'50% 50%',stagger:.1,duration:.3,ease:'back.out(3)'},T('dientes'));
+tl.from('#l2c',{scale:0,duration:.35,ease:'back.out(2.5)'},T('dientes'));
+// S3
+show('s3',t3-.05,t4);
+tl.from('#p3',{scale:.8,opacity:0,duration:.35},t3);
+tl.fromTo('#anc',{y:-700},{y:0,duration:.55,ease:'power3.in'},t3+.05);
+tl.to('#p3',{y:16,duration:.07,yoyo:true,repeat:3},T('ancla')-.25);
+tl.to('#flash',{opacity:.35,duration:.05},T('ancla')-.25);tl.to('#flash',{opacity:0,duration:.3},T('ancla')-.18);
+pop('#b3',T('ancla')-.2);pop('#o3',T('ancla')-.18,{rotation:10});
+tl.from('#t3',{y:60,opacity:0,duration:.35},T('ancla'));
+// S4 + S5
+show('s4',t4-.05,t6);
+tl.from('#t4',{scale:1.8,opacity:0,duration:.35,ease:'back.out(2)'},t4);
+tl.from('#p4',{y:300,opacity:0,duration:.5},t4+.1);
+tl.from('#chain',{scale:0,opacity:0,duration:.3},t4+.4);
+tl.to('#r1',{color:'#B9A3FF',scale:1.08,transformOrigin:'0% 50%',duration:.25},T('después'));
+tl.to('#f1',{borderColor:'#F2F0EA',duration:.2},T('esto'));
+tl.to('#r2',{color:'#B9A3FF',scale:1.08,transformOrigin:'0% 50%',duration:.25},T('voy'));
+tl.to('#r1',{color:'#CFCCC4',scale:1,duration:.2},T('voy'));
+tl.to('#f2',{borderColor:'#F2F0EA',duration:.2},T('aquello'));
+tl.fromTo('#c1',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.4,ease:'back.out(2)'},T('servir',15));
+tl.fromTo('#chain',{rotation:0},{rotation:360,transformOrigin:'50% 50%',duration:.5},T('voy',16.4));
+tl.fromTo('#c2',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.4,ease:'back.out(2)'},T('leer'));
+tl.to('#cam',{scale:1.05,duration:.3},T('página'));tl.to('#cam',{scale:1,duration:.5},T('página')+.4);
+// S6
+show('s6',t6-.05,t7);
+tl.fromTo('#stamp',{scale:2.4,opacity:0,rotation:-20},{scale:1,opacity:1,rotation:-6,duration:.3,ease:'power4.in'},t6);
+tl.to('#stamp',{x:'+=8',duration:.05,yoyo:true,repeat:3},t6+.3);
+tl.from('#note',{y:500,rotation:12,duration:.55},t6+.2);
+tl.from('#pen',{opacity:0,x:200,y:200,duration:.4},T('escribe')-.3);
+const hw0=T('escribe'),hw1=T('papel')+.4;
+tl.to('#hw',{clipPath:'inset(0 0% 0 0)',duration:hw1-hw0,ease:'none'},hw0);
+tl.fromTo('#pen',{x:0,y:100},{keyframes:[{x:120,y:110},{x:220,y:90},{x:320,y:115},{x:420,y:95},{x:520,y:110}],duration:hw1-hw0,ease:'none'},hw0);
+tl.fromTo('#tp',{strokeDasharray:60,strokeDashoffset:60},{strokeDashoffset:0,duration:.3},T('cúmplela'));
+tl.to('#pen',{opacity:0,duration:.25},T('cúmplela'));
+pop('#b6',T('hoy',21)-.05);pop('#o6',T('hoy',21),{rotation:-8});
+// S7
+show('s7',t7-.05,null);
+tl.from('#lg7',{scale:0,rotation:-120,duration:.6,ease:'back.out(1.8)'},t7);
+tl.from('#t7',{y:80,opacity:0,duration:.45},t7+.15);
+tl.from('#d7',{opacity:0,y:40,duration:.4},T('otro'));
+tl.fromTo('#d75',{scale:.6},{scale:1,duration:.4,ease:'back.out(3)'},T('1',23));
+tl.from('#at7',{opacity:0,y:30,duration:.4},T('Sígueme'));
+tl.to('#lg7',{scale:1.05,duration:.5,yoyo:true,repeat:3,ease:'sine.inOut'},T('Sígueme')+.3);
+tl.to('#st',{opacity:0,duration:.5},END-.5);
+// ambiente
+tl.fromTo('#dots',{x:0,y:0},{x:-30,y:-60,duration:END,ease:'none'},0);
+tl.fromTo('#pill',{opacity:0},{opacity:1,duration:.4},0);
+tl.set({},{},END);
+window.setT=t=>{tl.seek(t,false);caption(t);document.getElementById('gr').src='grain'+(Math.floor(t*12)%4)+'.png'};
+setT(0);
+</script></body></html>
