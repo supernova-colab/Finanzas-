@@ -31,9 +31,9 @@ function ticker(){
 }
 
 function contar(el){
-  const raw=el.textContent.trim(); const m=raw.match(/^(\d+)(\/(\d+))?$/); if(!m||el.dataset.hc===raw) return;
+  const raw=el.textContent.trim(); const m=raw.match(/^(\d+)(\/(\d+))?$/); if(!m||el.dataset.hc===raw||el.dataset.cnt) return; el.dataset.cnt=1;
   el.dataset.hc=raw; const fin=+m[1], tot=m[3]; const t0=performance.now(), dur=900;
-  const paso=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=Math.round(fin*e)+(tot?'/'+tot:''); if(k<1) requestAnimationFrame(paso); else el.textContent=raw };
+  const paso=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=Math.round(fin*e)+(tot?'/'+tot:''); if(k<1) requestAnimationFrame(paso); else { el.textContent=raw; delete el.dataset.cnt } };
   requestAnimationFrame(paso);
 }
 
