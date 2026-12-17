@@ -35,6 +35,7 @@ const css=document.createElement('style'); css.textContent=`
 .agi .hr{flex:none;font:700 12px ui-monospace,Menlo,monospace;color:var(--tc)}
 .agadd{margin-top:6px;border:1px dashed rgba(255,138,42,.55);background:rgba(255,106,26,.08);color:#FFD2A1;border-radius:4px;padding:13px;font:700 14px Inter,system-ui;-webkit-tap-highlight-color:transparent}
 .agsub{display:flex;gap:14px;align-items:flex-start;margin-top:12px;padding:16px!important;border-color:rgba(56,225,255,.4)!important}.agsub .ic{font-size:24px}.agsub b{display:block;font:800 15px Inter,system-ui}.agsub small{display:block;margin-top:4px;color:#A6A39B;font-size:13px;line-height:1.45}.agsb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.agsb button{border:0;border-radius:4px;padding:11px 14px;font:700 13.5px Inter,system-ui;color:#fff;background:linear-gradient(120deg,#ff3d00,#ff8a00)}.agsb button.g{background:rgba(255,255,255,.06);border:1px solid #2b221c;color:#CFCCC4}
+.agics{display:block;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border-radius:4px;border:1px solid rgba(56,225,255,.45);background:rgba(56,225,255,.07);color:#E6FAFF;font:700 14px Inter,system-ui}.agics small{display:block;margin-top:3px;color:#9FC9D4;font:500 12px Inter,system-ui}
 .agv{padding:18px 6px;text-align:center;color:#8E897F;font-size:13.5px}
 #ag{position:fixed;inset:0;z-index:92;background:rgba(4,2,5,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:flex-end;justify-content:center}
 #ag.on{display:flex}
@@ -87,7 +88,7 @@ function cuerpo(){
   return `<div class="agw">
    <div class="card agc"><div class="agh"><button data-agm="-1" aria-label="Mes anterior">‹</button><b>${titulo}</b><button data-agm="1" aria-label="Mes siguiente">›</button></div>${grid}
     <div class="agl" style="margin-top:14px"><div class="dh">${fDia(SEL)}</div>${sel.length?sel.map(li).join(''):`<div class="agv">Nada este día.</div>`}<button class="agadd" data-agnew="${SEL}">＋ Agregar a ${fDia(SEL).toLowerCase()==='hoy'?'hoy':fDia(SEL)}</button></div></div>
-   <div class="card agc"><div class="agh"><b style="text-align:left">Próximos 7 días</b></div><div class="agl">${!listo&&!AG.length?'<div class="agv">Cargando…</div>':Object.keys(grupos).length?Object.entries(grupos).map(([d,l])=>`<div class="dh">${fDia(d)}</div>${l.map(li).join('')}`).join(''):'<div class="agv">Semana libre. Nada pendiente. ✅</div>'}</div></div>
+   <div class="card agc"><div class="agh"><b style="text-align:left">Próximos 7 días</b></div><button class="agics" data-agics="1">📅 Ponerla en mi Calendario de Apple<small>Así te avisa aunque no tengas internet</small></button><div class="agl">${!listo&&!AG.length?'<div class="agv">Cargando…</div>':Object.keys(grupos).length?Object.entries(grupos).map(([d,l])=>`<div class="dh">${fDia(d)}</div>${l.map(li).join('')}`).join(''):'<div class="agv">Semana libre. Nada pendiente. ✅</div>'}</div></div>
   </div>${(()=>{try{return localStorage.getItem('calSub')}catch(_){return null}})()?'':`<div class="card agsub"><span class="ic">📲</span><div><b>Que te avise aunque no tengas internet</b><small>Pon esta agenda en el Calendario de tu iPhone/iPad: las alarmas suenan solas, con o sin internet.</small><div class="agsb"><button data-agsub>Agregar a mi Calendario</button><button class="g" data-agsubok>Ya la agregué</button></div></div></div>`}`;
 }
 
@@ -98,10 +99,24 @@ document.addEventListener('click',async ev=>{
     location.href='webcal://npryoickunxvtdlkoswu.supabase.co/functions/v1/panel-calendario?t='+data; sb_.textContent='Agregar a mi Calendario'; return }
   const d=ev.target.closest('[data-agd]'); if(d){ SEL=d.dataset.agd; pintar(); return }
   const m=ev.target.closest('[data-agm]'); if(m){ const [y,mm]=MES.split('-').map(Number); const n=new Date(y,mm-1+Number(m.dataset.agm),1); MES=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); pintar(); return }
+  const ic=ev.target.closest('[data-agics]'); if(ic){ suscribir(); return }
   const nw=ev.target.closest('[data-agnew]'); if(nw){ hoja(null,nw.dataset.agnew); return }
   const it=ev.target.closest('[data-agi]'); if(it){ const x=items().find(z=>String(z.id)===it.dataset.agi); if(!x) return; if(x._app){ const b=document.querySelector(`[data-pnota="${x._app}"]`); if(b) b.click(); return } hoja(x); return }
 });
 
+async function suscribir(){
+  let d=document.getElementById('ag'); if(!d){ d=document.createElement('div'); d.id='ag'; d.onclick=ev=>{ if(ev.target===d) d.classList.remove('on') }; document.body.appendChild(d) }
+  const {data:url,error}=await cli().rpc('panel_ics_url');
+  if(error){ try{reportar('Calendario: '+error.message,'agenda')}catch(_){} alert('No pude sacar el link: '+error.message); return }
+  d.innerHTML=`<div class="hj"><h3>📅 Tu agenda en el Calendario de Apple</h3>
+   <p style="color:#CFCCC4;line-height:1.5;margin:0 0 12px">Las alarmas del Calendario suenan aunque no tengas internet. Todo lo que agregues aquí aparece solo ahí (se actualiza cada 15 min cuando hay señal).</p>
+   <div style="color:#E9D3B8;line-height:1.7;font-size:14.5px">1. Toca <b>Suscribirme</b> y luego <b>Suscribirse</b>.<br>2. En la pantalla que sale, apaga <b>“Eliminar alertas”</b> para que sí te avise.<br>3. Toca <b>OK</b>. Listo: verás el calendario “Panel Supernova”.</div>
+   <div class="bt"><button id="agsus">Suscribirme</button><button class="g" id="agcp">Copiar link</button><button class="g" id="agc">Cerrar</button></div><div class="er" id="age"></div></div>`;
+  d.classList.add('on');
+  d.querySelector('#agsus').onclick=()=>{ location.href=url };
+  d.querySelector('#agcp').onclick=async()=>{ try{ await navigator.clipboard.writeText(url); d.querySelector('#age').style.color='#4ADE80'; d.querySelector('#age').textContent='Copiado. En Ajustes → Calendario → Cuentas → Agregar cuenta → Otra → Agregar calendario suscrito, pégalo.' }catch(_){ d.querySelector('#age').textContent=url } };
+  d.querySelector('#agc').onclick=()=>d.classList.remove('on');
+}
 function hoja(x,dia){
   let d=document.getElementById('ag'); if(!d){ d=document.createElement('div'); d.id='ag'; d.onclick=ev=>{ if(ev.target===d) d.classList.remove('on') }; document.body.appendChild(d) }
   let tipo=x?.tipo||'tarea';

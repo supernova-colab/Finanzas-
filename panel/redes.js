@@ -14,7 +14,8 @@ function datos(){
     const seg=[...filas].reverse().find(x=>x.seguidores!=null)?.seguidores??null;
     const ultimo=filas.filter(x=>x.vistas!=null).map(x=>x.dia).sort().pop()||null;
     const atraso=ultimo?Math.round((new Date(iso(hoy))-new Date(ultimo))/864e5):99;
-    out[k]={serie,u7,p7,seg,ultimo,atraso,hoy:por[iso(hoy)]?.vistas??null,ayer:por[iso(new Date(hoy-864e5))]?.vistas??null};
+    const ref=((typeof S!=='undefined'&&S.redesRef)||[]).find(x=>x.red===k)||null;
+    out[k]={serie,u7,p7,seg:seg??ref?.seguidores??null,ultimo,atraso,ref,hoy:por[iso(hoy)]?.vistas??null,ayer:por[iso(new Date(hoy-864e5))]?.vistas??null};
   }
   return out;
 }
@@ -33,16 +34,17 @@ window.secRedes=function(){
    <div class="kpi rtot"><small class="lb">Vistas en total · 7 días</small><b>${tot}</b>${cambio(tot,totp)}</div>
    ${Object.entries(RED).map(([k,[n,c,ab]])=>{const x=D[k];return `<div class="kpi rd" style="--rc:${c}">
      <div class="rh"><span class="rb">${ab}</span><span class="rn">${n}</span><span class="rf">${x.seg!=null?fmt(x.seg)+' seguidores':''}</span></div>
-     <b>${x.u7}</b><small class="lb">vistas · 7 días</small>${cambio(x.u7,x.p7)}
+     ${x.ref&&!x.u7?`<b>${fmt(x.ref.vistas_30d)}</b><small class="lb">vistas · 30 días</small><small class="g">● dato de tu perfil · ${x.ref.publicaciones} publicaciones</small>
+     <div class="rbase">📈 Desde mañana cuenta día por día aquí.</div>`:`<b>${x.u7}</b><small class="lb">vistas · 7 días</small>${cambio(x.u7,x.p7)}
      ${spark(x.serie,c)}
-     <div class="rp">${x.atraso>3?`⚠️ Sin datos nuevos desde ${x.ultimo?new Date(x.ultimo+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'el inicio'}`:`Ayer ${fmt(x.ayer)} · hoy ${fmt(x.hoy)}`}</div>
+     <div class="rp">${x.atraso>3?`⚠️ Sin datos nuevos desde ${x.ultimo?new Date(x.ultimo+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'el inicio'}`:`Ayer ${fmt(x.ayer)} · hoy ${fmt(x.hoy)}`}</div>`}
    </div>`}).join('')}
   </div>`;
 };
 window.rRedes=function(){
   const D=datos(); const p=[];
   for(const [k,[n]] of Object.entries(RED)){ const x=D[k];
-    let t=`${n}: ${x.u7} vistas en 7 días`; if(x.p7) t+=` (${x.u7>=x.p7?'subió':'bajó'} ${Math.abs(Math.round((x.u7-x.p7)/x.p7*100))}%)`; if(x.seg!=null) t+=`, ${x.seg} seguidores`; if(x.atraso>3) t+=', sin datos nuevos de Metricool en varios días';
+    let t=x.ref&&!x.u7?`${n}: ${fmt(x.ref.vistas_30d)} vistas en 30 días según tu perfil`:`${n}: ${x.u7} vistas en 7 días`; if(x.p7) t+=` (${x.u7>=x.p7?'subió':'bajó'} ${Math.abs(Math.round((x.u7-x.p7)/x.p7*100))}%)`; if(x.seg!=null) t+=`, ${x.seg} seguidores`; if(x.atraso>3&&!(x.ref&&!x.u7)) t+=', sin datos nuevos de Metricool en varios días';
     p.push(t) }
   return p.join('. ')+'.';
 };
