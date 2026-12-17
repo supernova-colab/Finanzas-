@@ -33,6 +33,7 @@ const css = `
 #jv .bar input{flex:1;min-width:0;background:#0e0a08;border:1px solid #2b221c;color:#F2F0EA;border-radius:18px;padding:16px 18px;font:500 16px system-ui}
 #jv .mic{flex:none;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(120deg,#ff3d00,#ff8a00);color:#fff;font-size:24px;box-shadow:0 8px 26px rgba(255,106,26,.45)}
 #jv.oye .mic{background:#4ADE80;animation:jvp 1s infinite}
+#jv .jvdots{display:inline-flex;gap:5px;padding:4px 2px}#jv .jvdots i{width:7px;height:7px;border-radius:50%;background:#FF8A2A;animation:jvd 1s infinite}#jv .jvdots i:nth-child(2){animation-delay:.15s}#jv .jvdots i:nth-child(3){animation-delay:.3s}@keyframes jvd{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
 #jv .chips{display:flex;gap:8px;flex-wrap:wrap;max-width:760px;width:100%;margin:0 auto 12px}
 #jv .chips button{background:rgba(255,255,255,.05);border:1px solid #2b221c;color:#CFCCC4;border-radius:999px;padding:9px 14px;font:600 13px system-ui}
 #jv-wake{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(600px 500px at 50% 45%,rgba(255,106,26,.25),transparent 65%),#070304;animation:jvin .5s ease both}
@@ -151,16 +152,23 @@ function responder(q){ const s=q.toLowerCase().normalize('NFD').replace(/[\u0300
 
 async function preguntar(q){
   burbuja('y',q); estado('Pensando…');
+  // 1) Lo que la Colmena ya sabe se contesta al instante, sin esperar a la IA
+  const rapido=responder(q);
+  if(rapido){ const t=rapido.join('\n\n'); HIST.push({de:'yo',t:q},{de:'colmena',t}); HIST=HIST.slice(-10); burbuja('j',t); await decir(t); return }
+  // 2) Lo demás va a Gemini, con indicador de que está pensando
+  const L=$j('#jvlog'); const pz=document.createElement('div'); pz.className='b j'; pz.innerHTML='<span class="jvdots"><i></i><i></i><i></i></span>';
+  if(cerebro&&L){ L.appendChild(pz); L.scrollTop=L.scrollHeight }
   if(cerebro){ try{
       const {data,error}=await sb.functions.invoke('colmena-chat',{body:{mensaje:q,contexto:contexto(),historial:HIST}});
+      pz.remove();
       if(!error && data?.respuesta){ HIST.push({de:'yo',t:q},{de:'colmena',t:data.respuesta}); HIST=HIST.slice(-10);
         burbuja('j',data.respuesta);
         if(data.encargo){ const titulo=data.encargo.length>60?data.encargo.slice(0,57)+'…':data.encargo;
           await sb.from('panel_pedidos').insert({titulo,texto:'Colmena (dictado por Roberto): '+q+'\nEncargo: '+data.encargo,app_id:null});
           try{ const {data:pd}=await sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20); G().ped=pd||[] }catch(e){} }
         await decir(data.respuesta); return }
-    }catch(e){} }
-  const r=responder(q);
+    }catch(e){ pz.remove() } }
+  const r=null;
   if(r){ const t=r.join('\n\n'); burbuja('j',t); await decir(t); return }
   // encargo → se lo pasa al equipo (tabla panel_pedidos)
   const titulo=q.length>60?q.slice(0,57)+'…':q;
