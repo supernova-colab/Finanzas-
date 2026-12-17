@@ -111,10 +111,11 @@ window.colmenaBriefing=async function(){
   await colmenaHablarFrases(F,i=>{
     if(cancel) return;
     if(i<0){ w.classList.remove('habla'); return }
-    sub.innerHTML=`<span>${e(F[i])}</span>`;
+    sub.innerHTML='<span></span>'; const sp=sub.querySelector('span');
     w.querySelectorAll('.tl').forEach(t=>t.classList.remove('act'));
     const k=T[i]; if(k){ const t=w.querySelector(`[data-k="${k}"]`); if(t){ t.classList.add('on','act'); vistos.add(k) } }
     if(i===F.length-1) w.querySelectorAll('.tl').forEach(t=>t.classList.add('on'));
+    return sp;
   });
   if(!cancel) setTimeout(cerrar,1800);
 };

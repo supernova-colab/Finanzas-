@@ -42,6 +42,7 @@ const css = `
 #jvv label{display:flex;justify-content:space-between;margin:12px 0 6px;color:#CFCCC4;font:600 13px Inter,system-ui}#jvv label span{color:#FFD2A1}#jvv input[type=range]{width:100%;accent-color:#FF8A2A}
 #jvv .sw{justify-content:flex-start;gap:10px;align-items:center;margin-top:16px}#jvv .tip{margin-top:14px;padding:12px;border-radius:6px;border:1px dashed rgba(56,225,255,.4);color:#BFE4EC}
 #jvv .bt button{width:100%;margin-top:14px;border:0;border-radius:6px;padding:14px;font:700 15px Inter,system-ui;color:#fff;background:linear-gradient(120deg,#ff3d00,#ff8a00)}
+#jv .b.vz:empty:before{content:'…';opacity:.5}#jv .b.vz:after{content:'▍';margin-left:2px;color:#FF8A2A;animation:jvcur .8s steps(1) infinite}@keyframes jvcur{50%{opacity:0}}
 #jv .jvdots{display:inline-flex;gap:5px;padding:4px 2px}#jv .jvdots i{width:7px;height:7px;border-radius:50%;background:#FF8A2A;animation:jvd 1s infinite}#jv .jvdots i:nth-child(2){animation-delay:.15s}#jv .jvdots i:nth-child(3){animation-delay:.3s}@keyframes jvd{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
 #jv .chips{display:flex;gap:8px;flex-wrap:wrap;max-width:760px;width:100%;margin:0 auto 12px}
 #jv .chips button{background:rgba(255,255,255,.05);border:1px solid #2b221c;color:#CFCCC4;border-radius:999px;padding:9px 14px;font:600 13px system-ui}
@@ -85,10 +86,13 @@ async function revisarCerebro(){
 }
 function rPend(){ const P=G().pend||[]; if(!P.length) return 'No tienes apps pendientes.'; return `Tienes ${P.length} apps pendientes: `+P.map(a=>a.nombre+(a.nota?` (${a.nota})`:'')).join('; ')+'.' }
 function contexto(){ return [(window.rAgenda?'Agenda: '+rAgenda():''), rPend(), (window.rAvisos?'Avisos: '+rAvisos():''), rApps(), (window.rRedes?'Redes: '+rRedes():''), rHoy(), rTareas(), rAcademia(), rPedidos(), rVentas()].join('\n') }
-function abrir(){ try{ if(localStorage.getItem('micOK')) micListo() }catch(e){}
+function abrir(){
  $j('#jv').classList.add('on'); desbloquear(); if(!$j('#jvlog').children.length) burbuja('j',`A sus órdenes, ${G().nombre||'Roberto'}. Pregúntame cómo van tus apps, qué se sube hoy, o pídeme algo y se lo paso al equipo.`) }
 function cerrar(){ $j('#jv').classList.remove('on','oye','habla'); try{rec&&rec.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} }
-function burbuja(q,t){ const b=document.createElement('div'); b.className='b '+q; b.textContent=t; const L=$j('#jvlog'); L.appendChild(b); L.scrollTop=L.scrollHeight; }
+function burbuja(q,t){ const b=document.createElement('div'); b.className='b '+q; b.textContent=t; const L=$j('#jvlog'); L.appendChild(b); L.scrollTop=L.scrollHeight; return b }
+// Escribe la respuesta AL MISMO TIEMPO que la dice
+async function hablar(t){ const b=burbuja('j',''); b.classList.add('vz'); b.dataset.full=t; await decir(t,b); b.textContent=t; b.classList.remove('vz') }
+function revelar(el,base,texto,frac){ if(!el) return; const n=Math.max(0,Math.min(texto.length,Math.round(texto.length*frac))); el.textContent=base+texto.slice(0,n); const L=$j('#jvlog'); if(L) L.scrollTop=L.scrollHeight }
 function estado(t){ $j('#jvst').textContent=t }
 const AUD=new Audio(); AUD.playsInline=true; AUD.setAttribute('playsinline','');
 const SILENCIO='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
@@ -100,7 +104,8 @@ async function audioIA(texto,voz){
   if(!r.ok) throw new Error('voz '+r.status); return URL.createObjectURL(await r.blob());
 }
 function trozos(t){ const p=t.replace(/\s+/g,' ').match(/[^.!?\n]+[.!?]*/g)||[t]; const out=[]; let a=''; for(const s of p){ if((a+s).length>380&&a){ out.push(a.trim()); a=s } else a+=s } if(a.trim()) out.push(a.trim()); return out }
-function tocar(url){ return new Promise(res=>{ const J=$j('#jv'); AUD.onplay=()=>{J&&J.classList.add('habla');estado('La Colmena está hablando…')}; AUD.onended=AUD.onerror=()=>{J&&J.classList.remove('habla');estado('Toca el micrófono y háblame');URL.revokeObjectURL(url);res()}; AUD.src=url; AUD.play().catch(()=>res()) }) }
+function soltarMic(){ try{ if(MIC){ MIC.getTracks().forEach(t=>t.stop()); MIC=null } }catch(_){} try{ if(rec&&$j('#jv')&&$j('#jv').classList.contains('oye')) rec.abort() }catch(_){} }
+function tocar(url,el,base,texto){ soltarMic(); return new Promise(res=>{ let raf=0; const paso=()=>{ if(AUD.duration&&isFinite(AUD.duration)) revelar(el,base||'',texto||'',AUD.currentTime/AUD.duration); raf=requestAnimationFrame(paso) }; const J=$j('#jv'); AUD.onplay=()=>{J&&J.classList.add('habla');estado('La Colmena está hablando…')}; AUD.onplaying=()=>{ cancelAnimationFrame(raf); paso() }; AUD.onended=AUD.onerror=()=>{ cancelAnimationFrame(raf); revelar(el,base||'',texto||'',1); J&&J.classList.remove('habla');estado('Toca el micrófono y háblame');URL.revokeObjectURL(url);res()}; AUD.volume=1; AUD.src=url; AUD.play().catch(()=>{ revelar(el,base||'',texto||'',1); res() }) }) }
 
 function hojaVoz(re){
   if(!re&&!(speechSynthesis.getVoices()||[]).length){ setTimeout(()=>hojaVoz(1),600) }
@@ -129,17 +134,18 @@ function hojaVoz(re){
   d.querySelector('#vok').onclick=()=>{ speechSynthesis.cancel(); d.classList.remove('on') };
   d.onclick=e=>{ if(e.target===d){ speechSynthesis.cancel(); d.classList.remove('on') } };
 }
-async function decir(t){
-  const c=CONFV(); const limpio=t.replace(/[•✅⚠️🔴🟡📸🎵🔔📝⏰]/g,'').trim(); if(!limpio) return;
+async function decir(t,el){
+  const c=CONFV(); const limpio=t.replace(/[•✅⚠️🔴🟡📸🎵🔔📝⏰]/g,'').trim(); if(!limpio){ if(el) el.textContent=t; return }
   if(c.ia && typeof sb!=='undefined'){
-    try{ const ps=trozos(limpio).map(x=>audioIA(x,c.vozIA)); for(const p of ps){ const u=await p; await tocar(u) } return }catch(e){ try{reportar('Voz IA: '+e.message,'voz')}catch(_){} }
+    try{ const tr=trozos(limpio); const ps=tr.map(x=>audioIA(x,c.vozIA)); ps.forEach(p=>p.catch(()=>{})); let base='';
+      for(let i=0;i<tr.length;i++){ const u=await ps[i]; await tocar(u,el,base,tr[i]); base+=(base?' ':'')+tr[i] } return }catch(e){ try{reportar('Voz IA: '+e.message,'voz')}catch(_){} }
   }
-  return decirAparato(limpio);
+  return decirAparato(limpio,el);
 }
-function decirAparato(t){ return new Promise(res=>{
+function decirAparato(t,el){ soltarMic(); return new Promise(res=>{ let tm=0;
   if(!window.speechSynthesis){res();return}
   speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/[•✅⚠️🔴🟡📸🎵]/g,'')); u.lang=vozTTS?.lang||'es-MX'; if(vozTTS) u.voice=vozTTS; u.rate=CONFV().rate; u.pitch=CONFV().pitch;
-  const J=$j('#jv'); u.onstart=()=>{J&&J.classList.add('habla');estado('La Colmena está hablando…')}; u.onend=u.onerror=()=>{J&&J.classList.remove('habla');estado('Toca el micrófono y háblame');res()};
+  const J=$j('#jv'); u.onstart=()=>{J&&J.classList.add('habla');estado('La Colmena está hablando…'); if(el){ const dur=Math.max(1.5,t.length/(14*(u.rate||1))), t0=performance.now(); const p=()=>{ revelar(el,'',t,(performance.now()-t0)/1000/dur); if((performance.now()-t0)/1000<dur) tm=requestAnimationFrame(p) }; p() } }; u.onboundary=ev=>{ if(el&&ev.charIndex) revelar(el,'',t,(ev.charIndex+(ev.charLength||0))/t.length) }; u.onend=u.onerror=()=>{ cancelAnimationFrame(tm); if(el) el.textContent=t; J&&J.classList.remove('habla');estado('Toca el micrófono y háblame');res()};
   speechSynthesis.speak(u);
 })}
 function audio(nombre){ return new Promise(res=>{ const a=new Audio(VOZ+nombre+'.mp3'); const J=$j('#jv'); a.onplay=()=>J&&J.classList.add('habla'); a.onended=a.onerror=()=>{J&&J.classList.remove('habla');res()}; a.play().catch(()=>res()); })}
@@ -150,7 +156,7 @@ async function micListo(){ // pide el micrófono una sola vez y lo deja abierto 
   try{ MIC=await navigator.mediaDevices.getUserMedia({audio:true}); MIC.getTracks().forEach(t=>t.enabled=false); try{localStorage.setItem('micOK','1')}catch(e){} return true }catch(e){ return false }
 }
 function escuchar(){
-  desbloquear(); micListo();
+  desbloquear();
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){ $j('#jvin').focus(); estado('Usa el micrófono del teclado para dictar'); return }
   if($j('#jv').classList.contains('oye')){ try{rec.stop()}catch(e){} return }
@@ -209,7 +215,7 @@ async function preguntar(q){
   burbuja('y',q); estado('Pensando…');
   // 1) Lo que la Colmena ya sabe se contesta al instante, sin esperar a la IA
   const rapido=responder(q);
-  if(rapido){ const t=rapido.join('\n\n'); HIST.push({de:'yo',t:q},{de:'colmena',t}); HIST=HIST.slice(-10); burbuja('j',t); await decir(t); return }
+  if(rapido){ const t=rapido.join('\n\n'); HIST.push({de:'yo',t:q},{de:'colmena',t}); HIST=HIST.slice(-10); await hablar(t); return }
   // 2) Lo demás va a Gemini, con indicador de que está pensando
   const L=$j('#jvlog'); const pz=document.createElement('div'); pz.className='b j'; pz.innerHTML='<span class="jvdots"><i></i><i></i><i></i></span>';
   if(cerebro&&L){ L.appendChild(pz); L.scrollTop=L.scrollHeight }
@@ -217,22 +223,20 @@ async function preguntar(q){
       const {data,error}=await sb.functions.invoke('colmena-chat',{body:{mensaje:q,contexto:contexto(),historial:HIST}});
       pz.remove();
       if(!error && data?.respuesta){ HIST.push({de:'yo',t:q},{de:'colmena',t:data.respuesta}); HIST=HIST.slice(-10);
-        burbuja('j',data.respuesta);
         if(data.agenda){ const ag=data.agenda; const {error:ea}=await sb.from('panel_agenda').insert({dia:ag.dia,hora:ag.hora,titulo:ag.titulo,tipo:ag.tipo,avisar_min:180,creado_por:'colmena'});
           if(ea){ burbuja('j','Ojo: no pude guardarlo en tu agenda ('+ea.message+').'); try{reportar('Colmena agenda: '+ea.message,'agenda')}catch(_){} } else { try{window.agendaCargar&&agendaCargar()}catch(_){} } }
         if(data.encargo){ const titulo=data.encargo.length>60?data.encargo.slice(0,57)+'…':data.encargo;
           await sb.from('panel_pedidos').insert({titulo,texto:'Colmena (dictado por Roberto): '+q+'\nEncargo: '+data.encargo,app_id:null});
           try{ const {data:pd}=await sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20); G().ped=pd||[] }catch(e){} }
-        await decir(data.respuesta); return }
+        await hablar(data.respuesta); return }
     }catch(e){ pz.remove() } }
   const r=null;
-  if(r){ const t=r.join('\n\n'); burbuja('j',t); await decir(t); return }
+  if(r){ const t=r.join('\n\n'); await hablar(t); return }
   // encargo → se lo pasa al equipo (tabla panel_pedidos)
   const titulo=q.length>60?q.slice(0,57)+'…':q;
   const {error}=await sb.from('panel_pedidos').insert({titulo,texto:'Colmena (dictado por Roberto): '+q,app_id:null});
-  if(error){ const t='No pude guardar el encargo: '+error.message+'. Revisa tu internet e inténtalo otra vez.'; burbuja('j',t); await decir(t); return }
-  burbuja('j','Entendido. Ya se lo pasé al equipo. Cuando le digas a Claude "revisa el panel", lo trabajamos.');
-  if(CONFV().grabada) await audio('entendido'); else await decir('Entendido. Ya se lo pasé al equipo.');
+  if(error){ const t='No pude guardar el encargo: '+error.message+'. Revisa tu internet e inténtalo otra vez.'; await hablar(t); return }
+  if(CONFV().grabada){ burbuja('j','Entendido. Ya se lo pasé al equipo.'); await audio('entendido') } else await hablar('Entendido. Ya se lo pasé al equipo.');
   try{ const {data}=await sb.from('panel_pedidos').select('*').order('creado',{ascending:false}).limit(20); G().ped=data||[] }catch(e){}
 }
 
@@ -248,7 +252,7 @@ function saludo(){
     $j('#jv').classList.add('on');
     burbuja('j',`${txt}, ${G().nombre||'Roberto'}. La Colmena está en línea.`);
     if(CONFV().grabada) await audio(cual); else await decir(`${txt}, ${G().nombre||'Roberto'}. La Colmena está en línea.`);
-    const av=(window.AVn&&AVn())||''; const ag=(window.rAgenda&&rAgenda())||''; const t=(av?av+'\n\n':'')+(ag?ag+'\n\n':'')+rApps()+'\n\n'+rHoy(); burbuja('j',t); await decir(t);
+    const av=(window.AVn&&AVn())||''; const ag=(window.rAgenda&&rAgenda())||''; const t=(av?av+'\n\n':'')+(ag?ag+'\n\n':'')+rApps()+'\n\n'+rHoy(); await hablar(t);
   };
 }
 
@@ -258,9 +262,9 @@ window.colmenaHablarFrases=async function(frases,cb){
   PARAR=false; const c=CONFV();
   if(c.ia && typeof sb!=='undefined'){
     try{ const ps=frases.map(f=>audioIA(f,c.vozIA)); ps.forEach(p=>p.catch(()=>{}));
-      for(let i=0;i<frases.length;i++){ if(PARAR) break; cb&&cb(i); let u=null; try{ u=await ps[i] }catch(e){} if(u) await tocar(u); else await decirAparato(frases[i]) } cb&&cb(-1); return }catch(e){ try{reportar('Briefing voz: '+e.message,'voz')}catch(_){} }
+      for(let i=0;i<frases.length;i++){ if(PARAR) break; let u=null; try{ u=await ps[i] }catch(e){} const el=cb&&cb(i); if(u) await tocar(u,el||null,'',frases[i]); else await decirAparato(frases[i],el||null) } cb&&cb(-1); return }catch(e){ try{reportar('Briefing voz: '+e.message,'voz')}catch(_){} }
   }
-  for(let i=0;i<frases.length;i++){ if(PARAR) break; cb&&cb(i); await decirAparato(frases[i]) } cb&&cb(-1);
+  for(let i=0;i<frases.length;i++){ if(PARAR) break; const el=cb&&cb(i); await decirAparato(frases[i],el||null) } cb&&cb(-1);
 };
 window.colmenaDesbloquear=()=>desbloquear();
 window.colmenaRApps=()=>rApps(); window.colmenaRHoy=()=>rHoy();
