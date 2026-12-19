@@ -43,7 +43,7 @@ window.secRedesCuerpo=function(){
    </div>`}).join('')}
   </div>`;
 };
-window.secRedes=function(){ return `<div class="sec"><h2>Tus redes · vistas en vivo</h2><span>se actualiza cada hora</span></div><div id="redes-box">${secRedesCuerpo()}</div>` };
+window.secRedes=function(){ return `<div class="sec"><h2>Tus redes · vistas en vivo</h2><span>se actualiza cada 3 horas</span></div><div id="redes-box">${secRedesCuerpo()}</div>` };
 window.rRedes=function(){
   const D=datos(); const p=[];
   for(const [k,[n]] of Object.entries(RED)){ const x=D[k];
