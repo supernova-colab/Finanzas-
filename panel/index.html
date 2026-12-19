@@ -335,6 +335,8 @@ textarea#pq2{width:100%;background:var(--c1);border:1px solid var(--bd);color:va
 
 .ligada{margin-top:10px;padding:10px 12px;border-radius:4px;background:rgba(255,106,26,.1);border:1px solid rgba(255,138,42,.35);color:#E9D3B8;font-size:12.5px;line-height:1.45;cursor:pointer}
 .ligada b{color:#FFD2A1}
+
+.revnow{width:100%;margin:0 0 16px!important}
 </style>
 </head>
 <body>
@@ -355,17 +357,17 @@ textarea#pq2{width:100%;background:var(--c1);border:1px solid var(--bd);color:va
   <button data-v="links"><i>🔗</i>Links</button>
   <button data-v="equipo"><i>🤖</i>Equipo</button>
 </nav>
-<link rel="stylesheet" href="hud.css?v=1797642720">
+<link rel="stylesheet" href="hud.css?v=1797642822">
 <script src="../super/vendor/supabase.js"></script>
-<script src="agenda.js?v=1797642720"></script>
-<script src="avisos.js?v=1797642720"></script>
-<script src="redes.js?v=1797642720"></script>
-<script src="hud.js?v=1797642720" defer></script>
-<script src="briefing.js?v=1797642720"></script>
-<script src="jarvis.js?v=1797642720"></script>
+<script src="agenda.js?v=1797642822"></script>
+<script src="avisos.js?v=1797642822"></script>
+<script src="redes.js?v=1797642822"></script>
+<script src="hud.js?v=1797642822" defer></script>
+<script src="briefing.js?v=1797642822"></script>
+<script src="jarvis.js?v=1797642822"></script>
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script>
-const APP_V='1797642720';
+const APP_V='1797642822';
 (async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
 if(v&&v!==APP_V&&sessionStorage.getItem('updp')!==v){sessionStorage.setItem('updp',v);location.replace(location.pathname+'?v='+v)}}catch(e){}})();
 
@@ -531,7 +533,20 @@ function secPend(){const L=S.pend||[];return `<div class="sec pendsec"><h2>⏳ A
    <div class="pb"><button class="ib" data-pnota="${a.id}">📝 Nota</button><button class="ib or" data-pmd="${a.id}">📨 Pedir a Claude</button><button class="ib" data-pok="${a.id}">✓ Ya está publicada</button><button class="ib" data-pdel="${a.id}">Quitar</button></div></div></div>`).join('')}
    <div class="app pnd add" id="padd"><div class="ico">＋</div><div><div class="nm">Agregar pendiente</div><small class="pn">Una app que estás haciendo y aún no sale</small></div></div></div>`}
 function fRec(d){const h=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});const t=new Date(d+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});return d<h?`Era el ${t} (ya pasó)`:d===h?'Hoy':`Te recuerdo el ${t}`}
+async function revisarAhora(){
+  const b=$('#revnow'); if(!b) return; b.disabled=true; b.textContent='Revisando tus apps…';
+  try{
+    const {error}=await sb.rpc('panel_revisar_apps',{p_paso:'lanzar'}); if(error) throw error;
+    await revisarVivo();
+    for(let i=0;i<6;i++){ await new Promise(r=>setTimeout(r,8000)); const {data}=await sb.rpc('panel_revisar_apps',{p_paso:'leer'}); if(data>0) break }
+    await cargar(); render();
+    try{ window.avisosCargar&&avisosCargar() }catch(_){}
+    const caidas=(S.apps||[]).filter(a=>S.live[a.id]&&!S.live[a.id].online).length;
+    const b2=$('#revnow'); if(b2){ b2.textContent=caidas?`🔴 ${caidas} ${caidas>1?'apps no abren':'app no abre'} · revisa los avisos`:'✅ Todas tus apps funcionan · revisado ahora'; b2.disabled=false }
+  }catch(e){ reportar('Revisar apps: '+(e.message||e),'vigilante'); const b2=$('#revnow'); if(b2){ b2.textContent='No pude revisar: '+(e.message||e); b2.disabled=false } }
+}
 function bindPend(){
+  if($('#revnow')) $('#revnow').onclick=revisarAhora;
   A.querySelectorAll('[data-pnota]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=S.pend.find(x=>x.id===b.dataset.pnota);
     $('#sb').innerHTML=`<button class="xbtn" id="xx">✕</button><h1 style="font-size:24px">Nota · <em>${esc(a.nombre)}</em></h1><p class="sub">Lo que tienes que hacer para terminarla. Se queda guardada y te sale en la tarjeta.</p><div class="lg" style="margin:0;padding:0;max-width:none;text-align:left"><textarea id="pnt" rows="6" style="width:100%;box-sizing:border-box;background:#070304;border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:14px;font:500 16px/1.45 Inter,system-ui;resize:vertical" placeholder="Ej. Falta el logo del cliente y conectar WhatsApp">${esc(a.nota||'')}</textarea><label style="display:block;margin-top:14px;color:var(--t2);font-size:14px">⏰ Recuérdame el día (te llega notificación a las 9 am)</label><input type="date" id="pnf" value="${a.recordar||''}" style="width:100%;box-sizing:border-box;margin-top:8px;background:#070304;border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:13px;font:500 16px Inter,system-ui"><button class="btn" id="pntok" style="margin-top:14px;width:100%">Guardar nota</button><p id="er" style="color:var(--bad);min-height:18px"></p></div>`;
     $('#sh').classList.add('on');$('#xx').onclick=cerrar;setTimeout(()=>{try{$('#pnt').focus()}catch(e){}},250);
@@ -725,6 +740,7 @@ function vInicio(){
   </div>
   ${typeof secRedes==='function'?secRedes():''}
   <div class="sec"><h2>Todas tus apps · 14 días</h2><span>velocidad · funcionando · clientes</span></div>
+  <button class="btn revnow" id="revnow">🔄 Revisar todas mis apps ahora</button>
   ${tresGraficas(null)}
   ${secApps(S.apps.filter(a=>a.publica),false,W()?9:3)}
   ${secApps(S.apps.filter(a=>!a.publica),true,W()?9:3)}
