@@ -9,6 +9,7 @@ La serie arranca el 2026-12-14 con el Día 1. El número de día = último de es
 | 3 | 2026-12-16 | Prepara la noche anterior lo que harás primero mañana | Vector plano noche → amanecer (GSAP: despertador, celular, papel en el buró, sol) | "El que madruga sin plan, nomás se desvela." (fórmula 22 Refrán al revés) |
 | 4 | 2026-12-17 | Un hábito pegado a otro que ya tienes ("después de… voy a…") | Cómic en viñetas (Bangers + Caveat, puntos de trama, onomatopeyas ¡CLIC! ¡CLONK! ¡HOY!, GSAP) | "Deja de buscar tiempo para tu hábito." (fórmula 2 Orden negativa) |
 | 5 | 2026-12-18 | Quita una distracción del celular hoy | Contador de avisos (GSAP: celular que vibra con notificaciones, barra de enfoque que baja, reloj de 8 h que cuenta 0→48, interruptor que se apaga) | "Nadie te dice que el celular no te distrae una vez." (fórmula 3 Nadie te dice) |
+| 6 | 2026-12-19 | Ahorra el 1% de lo que ganes hoy | Pixel art 8 bits (Jersey 10, alcancía pixel, rejilla de 100 monedas, misión de hoy, muro de ladrillos; GSAP; plantilla estilo-pixel-arte.html) | "No necesitas ganar más para empezar a ahorrar." (fórmula 20 Permiso) |
 
 ## Pruebas que no se publicaron (no cuentan)
 - 2026-12-12 · El 1% diario = 37 veces mejor · Tipografía cinética · "Si mejoras solo 1% cada día…"
