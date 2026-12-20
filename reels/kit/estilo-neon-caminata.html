@@ -1,0 +1,120 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:J;font-weight:700;src:url(node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2)}
+@font-face{font-family:J;font-weight:800;src:url(node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{background:#000;width:1080px;height:1920px;overflow:hidden;font-family:J,sans-serif;color:#F4F4F2}
+#st{position:relative;width:1080px;height:1920px;background:radial-gradient(900px 1100px at 50% 42%,#1c1830 0%,#0b0a12 55%,#000 100%);overflow:hidden}
+svg{position:absolute;inset:0}
+#vig{position:absolute;inset:0;background:radial-gradient(800px 1100px at 50% 45%,transparent 45%,rgba(0,0,0,.7) 100%);z-index:12;pointer-events:none}
+#grain{position:absolute;inset:0;background:url(grain0.png);opacity:.06;z-index:14;pointer-events:none;mix-blend-mode:screen}
+.pill{position:absolute;top:92px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:12px 28px 12px 14px;border-radius:40px;background:rgba(20,14,38,.85);box-shadow:0 0 0 2px rgba(185,163,255,.35);font:800 30px J;letter-spacing:.12em;color:#F4F4F2;z-index:20;white-space:nowrap}
+.pill img{width:52px;height:52px;border-radius:50%}
+.pill b{color:#B9A3FF}
+#cap{position:absolute;top:1420px;left:50px;right:50px;height:150px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;font:800 64px/1 J;letter-spacing:-.02em;z-index:20}
+#cap span{padding:10px 14px;border-radius:14px;color:rgba(244,244,242,.5)}
+#cap span.on{color:#fff}
+#cap span.hot{background:#8B5CF6;color:#fff}
+text{font-family:J}
+</style></head><body><div id="st"><svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div class="pill"><img src="logo.png">1% MEJOR · <b>DÍA 7</b></div>
+<div id="cap"></div><div id="vig"></div><div id="grain"></div></div>
+<script>
+const OFF=0.3,END=29.4;
+const WD=[{"t":"Si","s":0,"e":0.12},{"t":"después","s":0.16,"e":0.52},{"t":"de","s":0.56,"e":0.62},{"t":"comer","s":0.64,"e":0.96},{"t":"te","s":1.04,"e":1.1},{"t":"da","s":1.12,"e":1.28},{"t":"sueño,","s":1.36,"e":1.76},{"t":"prueba","s":2.08,"e":2.4},{"t":"estos","s":2.52,"e":2.8},{"t":"diez","s":2.88,"e":3.12},{"t":"minutos.","s":3.2,"e":3.84},{"t":"Caminar","s":4.32,"e":4.72},{"t":"un","s":4.76,"e":4.8},{"t":"rato","s":4.88,"e":5.12},{"t":"después","s":5.2,"e":5.52},{"t":"de","s":5.56,"e":5.6},{"t":"comer","s":5.68,"e":6.08},{"t":"ayuda","s":6.24,"e":6.56},{"t":"a","s":6.64,"e":6.72},{"t":"que","s":6.8,"e":6.84},{"t":"el","s":6.88,"e":6.96},{"t":"azúcar","s":7.04,"e":7.36},{"t":"en","s":7.44,"e":7.48},{"t":"la","s":7.52,"e":7.6},{"t":"sangre","s":7.68,"e":8.08},{"t":"no","s":8.24,"e":8.32},{"t":"suba","s":8.48,"e":8.72},{"t":"de","s":8.76,"e":8.8},{"t":"golpe.","s":8.88,"e":9.36},{"t":"Y","s":9.76,"e":9.84},{"t":"sin","s":9.92,"e":10},{"t":"ese","s":10.08,"e":10.24},{"t":"bajón,","s":10.28,"e":10.88},{"t":"la","s":10.96,"e":11.04},{"t":"tarde","s":11.2,"e":11.52},{"t":"te","s":11.6,"e":11.68},{"t":"rinde","s":11.76,"e":12.08},{"t":"más.","s":12.12,"e":12.72},{"t":"Ni","s":12.96,"e":13.04},{"t":"tenis","s":13.12,"e":13.36},{"t":"especiales","s":13.44,"e":13.92},{"t":"ocupas:","s":14.08,"e":14.8},{"t":"con","s":14.88,"e":14.96},{"t":"una","s":15.04,"e":15.12},{"t":"vuelta","s":15.2,"e":15.44},{"t":"a","s":15.48,"e":15.52},{"t":"la","s":15.56,"e":15.6},{"t":"cuadra","s":15.68,"e":16},{"t":"basta.","s":16.16,"e":16.72},{"t":"Reto","s":17.36,"e":17.6},{"t":"de","s":17.68,"e":17.76},{"t":"hoy:","s":17.8,"e":18.48},{"t":"después","s":18.56,"e":18.88},{"t":"de","s":18.92,"e":18.96},{"t":"comer,","s":19.04,"e":19.6},{"t":"camina","s":19.68,"e":20},{"t":"diez","s":20.16,"e":20.4},{"t":"minutos","s":20.48,"e":20.96},{"t":"antes","s":21.12,"e":21.44},{"t":"de","s":21.48,"e":21.52},{"t":"sentarte.","s":21.6,"e":22.24},{"t":"Mañana,","s":22.64,"e":23.36},{"t":"otro","s":23.48,"e":23.68},{"t":"1%.","s":23.76,"e":24.8},{"t":"Sígueme:","s":24.827,"e":25.6},{"t":"un","s":25.72,"e":25.84},{"t":"1%","s":26,"e":26.72},{"t":"cada","s":26.96,"e":27.2},{"t":"día.","s":27.28,"e":27.84}];
+const words=WD.map(w=>({t:w.t,s:w.s+OFF,e:w.e+OFF}));
+const chunks=[];let cur=[];
+words.forEach(w=>{cur.push(w);if(cur.length>=4||/[.,:?]$/.test(w.t)){chunks.push(cur);cur=[]}});if(cur.length)chunks.push(cur);
+const cap=document.getElementById('cap');
+function caption(t){
+  let c=chunks.find((ch,i)=>t>=ch[0].s-0.05&&t<(chunks[i+1]?chunks[i+1][0].s-0.05:END));
+  if(!c){cap.innerHTML='';return}
+  const key=c[0].s;
+  if(cap.dataset.k!=key){cap.dataset.k=key;cap.innerHTML=c.map(w=>`<span>${w.t.replace(/[.,:]$/,'')}</span>`).join('')}
+  [...cap.children].forEach((sp,i)=>{const w=c[i];sp.className=t>=w.s?(t<w.e+0.08?'hot':'on'):''});
+  const age=t-c[0].s;cap.style.transform=`translateY(${Math.max(0,1-age/0.18)*20}px)`;cap.style.opacity=Math.min(1,age/0.12+.2);
+}
+const T=(k,after=0)=>{const w=words.find(x=>x.s>=after&&x.t.toLowerCase().startsWith(k.toLowerCase()));if(!w)throw new Error('no '+k);return w.s};
+const W='#F4F4F2',PU='#B9A3FF',PD='#8B5CF6',RD='#ff6b88';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,
+eb=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+// key times (video time)
+const tPrueba=T('prueba'),tCaminar=T('caminar'),tAzucar=T('azúcar'),tNo=T('no',tAzucar),tGolpe=T('golpe'),tY=T('y',tGolpe),tBajon=T('bajón'),tTarde=T('tarde'),tRinde=T('rinde'),
+tNi=T('ni',tRinde),tTenis=T('tenis'),tVuelta=T('vuelta'),tCuadra=T('cuadra'),tBasta=T('basta'),tReto=T('reto'),tComer2=T('comer',tReto),tCamina=T('camina',tReto),tSentarte=T('sentarte'),
+tManana=T('mañana'),tOtro=T('otro',tManana),tSigue=T('sígueme'),tDia=T('día.',tSigue);
+const SC=[[0,tCaminar-.25],[tCaminar-.25,tY-.2],[tY-.2,tNi-.2],[tNi-.2,tReto-.25],[tReto-.25,tManana-.25],[tManana-.25,END+1]];
+function sa(t,i){const[a,b]=SC[i];const last=i==SC.length-1;const fin=i==0?1:eo(p(t,a,a+.4));const fo=last?1:1-eio(p(t,b-.2,b+.15));return Math.min(fin,fo)}
+const G=(s,f='gl')=>`<g filter="url(#${f})">${s}</g>`;
+function txt(s,x,y,size,al=1,o={}){return `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${size}" font-weight="${o.w||800}" letter-spacing="${o.ls||0}" fill="${o.f||W}" opacity="${al}" ${o.fl?'filter="url(#gl)"':''}>${s}</text>`}
+function circ(cx,cy,r,k,sw=6,col=W){const L=2*Math.PI*r;return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-k)}" transform="rotate(-90 ${cx} ${cy})"/>`}
+function logo(cx,cy,R,al){return `<g opacity="${al}"><clipPath id="lc${Math.round(cx)}${Math.round(cy)}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><image href="logo.png" x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}" clip-path="url(#lc${Math.round(cx)}${Math.round(cy)})"/></g>`}
+// neon stick walker. ph = walk phase (rad), walk = 0..1 amount, slump 0..1
+function walker(x,y,o={}){const s=o.s||1,ph=o.ph||0,wk=o.wk??1,sl=o.sl||0,al=o.al??1,col=o.col||W;
+ const bob=-Math.abs(Math.cos(ph))*10*wk;const hipY=-160,neck=-300+sl*30,lean=sl*16;
+ const leg=(ph2)=>{const a1=Math.sin(ph2)*28*wk*Math.PI/180;const kx=Math.sin(a1)*82,ky=Math.cos(a1)*82;const bend=Math.max(0,Math.sin(ph2+1.3))*38*wk*Math.PI/180;const a2=a1-bend;return `M0,${hipY} L${kx},${hipY+ky} L${kx+Math.sin(a2)*80},${hipY+ky+Math.cos(a2)*80}`};
+ const arm=(ph2)=>{const a=(-Math.sin(ph2)*30*wk+sl*10+(Math.cos(ph2)>0?12:-12)*(1-wk))*Math.PI/180;const ex=Math.sin(a)*62,ey=Math.cos(a)*62;const a2=a+(.5*wk+sl*.2);return `M${lean},${neck+20} L${lean+ex},${neck+20+ey} L${lean+ex+Math.sin(a2)*58},${neck+20+ey+Math.cos(a2)*58}`};
+ return `<g opacity="${al}" transform="translate(${x},${y+bob*s}) scale(${s})"><ellipse cx="0" cy="${-bob+6}" rx="70" ry="10" fill="#fff" opacity=".10"/>${G(`<path d="${leg(ph)} ${leg(ph+Math.PI)} M0,${hipY} L${lean},${neck} ${arm(ph)} ${arm(ph+Math.PI)}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${lean*1.6}" cy="${neck-46+sl*14}" r="38" fill="${col}"/>`)}</g>`}
+function plate(x,y,s,al){return `<g opacity="${al}" transform="translate(${x},${y}) scale(${s})">${G(`<ellipse cx="0" cy="0" rx="150" ry="44" fill="#0b0a12" stroke="${W}" stroke-width="5"/><ellipse cx="0" cy="-4" rx="96" ry="24" fill="none" stroke="${W}" stroke-width="3" opacity=".6"/><path d="M-200,-70 v90 M-215,-70 v40 q15,20 30,0 v-40" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round"/><path d="M200,-70 v90 M200,-70 q24,8 0,52" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`)}</g>`}
+function chair(x,y,s,al){return `<g opacity="${al}" transform="translate(${x},${y}) scale(${s})">${G(`<path d="M-30,-120 v120 M-30,-40 h70 v40 M40,-40 v0 M-30,-40 h70" fill="none" stroke="${W}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`)}</g>`}
+function shoe(x,y,s,al){return `<g opacity="${al}" transform="translate(${x},${y}) scale(${s})">${G(`<path d="M-150,40 L-150,-40 Q-150,-70 -120,-70 L-60,-70 Q-40,-20 10,-10 L110,10 Q160,20 160,45 L160,55 L-150,55 Z" fill="#0b0a12" stroke="${W}" stroke-width="6" stroke-linejoin="round"/><path d="M-150,40 H160" stroke="${W}" stroke-width="4"/><path d="M-50,-40 l20,22 M-30,-48 l20,22 M-10,-50 l20,22" stroke="${PU}" stroke-width="5" stroke-linecap="round"/>`)}</g>`}
+function bg(t,spd=0){let s='';for(let i=0;i<34;i++){const x0=(i*397)%1040+20,y=(i*733)%1300+300;const x=((x0-t*spd*(.5+i%3*.3))%1080+1080)%1080;s+=`<circle cx="${x}" cy="${y}" r="${1.2+i%3*.9}" fill="${W}" opacity="${.08+(i%4)*.04}"/>`}return s}
+const FY=1290;
+function ground(t,spd,al=1){let s=`<line x1="60" y1="${FY}" x2="1020" y2="${FY}" stroke="${W}" stroke-width="2.5" opacity="${.35*al}"/>`;for(let i=0;i<14;i++){const x=((i*90-t*spd)%1260+1260)%1260-90;s+=`<line x1="${x}" y1="${FY+22}" x2="${x+40}" y2="${FY+22}" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity="${.25*al}"/>`}return s}
+function draw(t){let s=`<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="gl2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+ const walking=t>=tCaminar-.3&&t<tReto-.25;s+=bg(t,walking?120:8);
+ let a;
+ // ---- S1 hook
+ if((a=sa(t,0))>0){const k1=eo(p(t,0,.35)),k2=eo(p(t,.25,.7));const wake=eio(p(t,tPrueba,tPrueba+.6));const ten=eb(p(t,T('diez')-.05,T('diez')+.45));
+  s+=`<g opacity="${a}">`+txt('¿SUEÑO',540,400+(1-k1)*60,150,k1,{ls:-2})+txt('DESPUÉS DE COMER?',540,520+(1-k2)*60,84,k2,{f:PU,ls:1})+`</g>`;
+  const zz=1-wake;let z='';for(let i=0;i<3;i++){const ph=((t*.8+i/3)%1);z+=txt('z',600+ph*90+i*8,980-ph*170,40+ph*40,zz*(1-ph)*eo(p(t,.4,.9)),{fl:1,f:PU})}
+  s+=`<g opacity="${a}">${plate(300,FY-40,.9,eo(p(t,.2,.7)))}${z}${walker(560,FY,{wk:0,sl:1-wake})}`;
+  s+=`<g opacity="${cl(ten)}" transform="translate(810,830) scale(${lerp(.4,1,ten)})">${G(circ(0,0,120,cl(ten),8,PU),'gl2')}${txt('10',0,26,104,1,{fl:1})}${txt('MIN',0,78,34,1,{ls:6,w:700,f:PU})}</g>${ground(t,0,a)}</g>`}
+ // ---- S2 caminar + curva
+ if((a=sa(t,1))>0){const ph=t*7.2;const gk=eo(p(t,tCaminar+.3,tAzucar));const sp=eio(p(t,tAzucar-.1,tAzucar+1));const flat=eio(p(t,tNo,tGolpe+.4));
+  const X0=150,X1=930,BY=900,TY=580;s+=`<g opacity="${a}">`;
+  s+=txt('CAMINA',540,410,120,eo(p(t,tCaminar-.2,tCaminar+.2)),{ls:2})+txt('DESPUÉS DE COMER',540,480,46,eo(p(t,tCaminar+.4,tCaminar+.8)),{ls:6,w:700,f:PU});
+  s+=`<g opacity="${gk}"><line x1="${X0}" y1="${BY+40}" x2="${X1}" y2="${BY+40}" stroke="${W}" stroke-width="3" opacity=".5"/><line x1="${X0}" y1="${TY}" x2="${X0}" y2="${BY+40}" stroke="${W}" stroke-width="3" opacity=".5"/>${txt('AZÚCAR EN LA SANGRE',X0+10,TY-20,26,.7,{a:'start',ls:4,w:700})}${txt('DESPUÉS DE COMER →',X1,BY+86,24,.6,{a:'end',ls:4,w:700})}</g>`;
+  // spike curve (sin caminar) and smooth (caminando)
+  const N=60;let d1='',d2='';for(let i=0;i<=N;i++){const u=i/N,x=lerp(X0,X1,u);const sp1=Math.exp(-Math.pow((u-.32)/.12,2))*290-Math.exp(-Math.pow((u-.62)/.1,2))*60;const sm=Math.exp(-Math.pow((u-.4)/.2,2))*130;
+   d1+=(i?'L':'M')+x.toFixed(1)+','+(BY-sp1).toFixed(1);d2+=(i?'L':'M')+x.toFixed(1)+','+(BY-lerp(sp1,sm,flat)).toFixed(1)}
+  const L=1600;s+=`<g opacity="${gk}"><path d="${d1}" fill="none" stroke="${W}" stroke-width="5" stroke-dasharray="${flat>0?'14 12':L}" stroke-dashoffset="${flat>0?0:L*(1-sp)}" opacity="${lerp(1,.35,flat)}"/>`;
+  if(flat>0)s+=G(`<path d="${d2}" fill="none" stroke="${PU}" stroke-width="9" stroke-linecap="round"/>`,'gl2')+txt('SIN CAMINAR',X0+250,TY+60,28,flat*.6,{ls:4,w:700})+txt('CAMINANDO',X0+600,BY-150,34,flat,{ls:4,f:PU,fl:1});
+  s+=`</g>${ground(t,240,a)}${walker(540,FY,{ph,s:.6})}</g>`}
+ // ---- S3 bajón → rinde
+ if((a=sa(t,2))>0){const dip=eio(p(t,tBajon-.1,tBajon+.5)),up=eo(p(t,tRinde-.2,tRinde+.7));const lvl=lerp(lerp(.7,.18,dip),.95,up);const ph=t*7.2;
+  const bx=170,by=720,bw=740,bh=150;const col=up>.3?PU:(dip>.5?RD:W);
+  s+=`<g opacity="${a}">`+txt('SIN ESE BAJÓN',540,440,96,eo(p(t,tY-.1,tY+.3)),{ls:1})+txt('LA TARDE TE RINDE MÁS',540,540,52,eo(p(t,tTarde-.1,tTarde+.3)),{f:PU,ls:3,w:700});
+  s+=G(`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="34" fill="#0b0a12" stroke="${W}" stroke-width="6"/><rect x="${bx+bw+8}" y="${by+45}" width="26" height="60" rx="8" fill="${W}"/>`);
+  s+=G(`<rect x="${bx+18}" y="${by+18}" width="${(bw-36)*lvl}" height="${bh-36}" rx="20" fill="${col}"/>`,'gl2');
+  s+=txt('ENERGÍA EN LA TARDE',540,by+bh+70,28,.75,{ls:6,w:700});
+  if(dip>0&&up<1)s+=txt('↓',bx+(bw-36)*lvl+70,by+105,80,dip*(1-up),{f:RD,fl:1});
+  if(up>0)s+=txt('↑',bx+(bw-36)*lvl-30,by-30,80,up*(1-p(t,tRinde+1.2,tRinde+1.6)),{f:PU,fl:1});
+  s+=`${ground(t,240,a)}${walker(540,FY,{ph,s:.8})}</g>`}
+ // ---- S4 tenis / cuadra
+ if((a=sa(t,3))>0){const sh=eo(p(t,tNi-.1,tNi+.3)),strike=eio(p(t,tTenis+.1,tTenis+.5)),shOut=eio(p(t,tVuelta-.5,tVuelta-.1));const bk=eo(p(t,tVuelta-.3,tVuelta+.3));const lap=eio(p(t,tVuelta,tBasta+.1));const ba=eb(p(t,tBasta,tBasta+.45));
+  s+=`<g opacity="${a}">`;
+  s+=`<g opacity="${sh*(1-shOut)}" transform="translate(0,${-shOut*80})">${txt('NI TENIS ESPECIALES',540,440,64,1,{ls:1})}${shoe(540,790,1.5,1)}<line x1="${300}" y1="${960}" x2="${lerp(300,780,strike)}" y2="${lerp(960,620,strike)}" stroke="${RD}" stroke-width="14" stroke-linecap="round" filter="url(#gl)" opacity="${strike>0?1:0}"/></g>`;
+  if(bk>0){const cx=540,cy=790,R=190;let houses='';for(let i=0;i<4;i++){const hx=cx-150+(i%2)*170,hy=cy-150+Math.floor(i/2)*170;houses+=`<rect x="${hx}" y="${hy}" width="130" height="130" rx="14" fill="none" stroke="${W}" stroke-width="3" opacity=".45"/>`}
+   // path around block
+   const per=8*R+0;const pos=(u)=>{u=((u%1)+1)%1;const seg=u*4,i=Math.floor(seg),f=seg-i;const pts=[[cx-R-40,cy-R-40],[cx+R+40,cy-R-40],[cx+R+40,cy+R+40],[cx-R-40,cy+R+40]];const A=pts[i],B=pts[(i+1)%4];return [lerp(A[0],B[0],f),lerp(A[1],B[1],f)]};
+   const Lp=4*(2*R+80);const [dx,dy]=pos(lap);
+   s+=`<g opacity="${bk}">${txt('UNA VUELTA A LA CUADRA',540,440,62,1,{ls:1})}<rect x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}" rx="24" fill="#0b0a12" stroke="${W}" stroke-width="5" opacity=".9"/>${houses}<rect x="${cx-R-40}" y="${cy-R-40}" width="${2*R+80}" height="${2*R+80}" rx="10" fill="none" stroke="${W}" stroke-width="3" stroke-dasharray="10 14" opacity=".35"/>`;
+   s+=G(`<rect x="${cx-R-40}" y="${cy-R-40}" width="${2*R+80}" height="${2*R+80}" fill="none" stroke="${PU}" stroke-width="8" stroke-dasharray="${Lp}" stroke-dashoffset="${Lp*(1-lap)}" stroke-linecap="round"/>`,'gl2')+G(`<circle cx="${dx}" cy="${dy}" r="16" fill="${W}"/>`,'gl2');
+   s+=`<g opacity="${cl(ba)}" transform="translate(${cx},${cy+20}) scale(${lerp(.5,1,ba)})">${txt('BASTA',0,30,110,1,{fl:1})}</g></g>`}
+  s+=`${ground(t,240,a)}${walker(540,FY,{ph:t*7.2,s:.6})}</g>`}
+ // ---- S5 reto
+ if((a=sa(t,4))>0){const tg=eb(p(t,tReto-.1,tReto+.35));const steps=[['COME',tComer2],['CAMINA 10 MIN',tCamina],['Y LUEGO SIÉNTATE',tSentarte]];
+  s+=`<g opacity="${a}"><g opacity="${cl(tg)}" transform="translate(540,410) scale(${lerp(.6,1,tg)})"><rect x="-230" y="-62" width="460" height="100" rx="50" fill="${PD}"/>${txt('RETO DE HOY',0,6,50,1,{ls:6})}</g>`;
+  steps.forEach(([n,tt],i)=>{const k=eo(p(t,tt-.15,tt+.3)),ck=eio(p(t,tt+.2,tt+.6));const y=560+i*170;const hot=i==1;
+   s+=`<g opacity="${k}" transform="translate(${(1-k)*60},0)">${G(`<rect x="150" y="${y}" width="780" height="140" rx="36" fill="#0b0a12" stroke="${hot?PU:W}" stroke-width="${hot?7:4}"/>`)}<circle cx="235" cy="${y+70}" r="36" fill="${ck>.5?PU:'none'}" stroke="${W}" stroke-width="4"/><path d="M${218},${y+70} l13,14 l24,-26" fill="none" stroke="#0b0a12" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="${60*(1-ck)}"/>${txt(n,305,y+90,hot?60:54,1,{a:'start',ls:1,f:hot?'#fff':W})}</g>`;
+   if(i<2)s+=`<path d="M540,${y+142} v26" stroke="${W}" stroke-width="4" stroke-dasharray="6 8" opacity="${eo(p(t,steps[i+1][1]-.3,steps[i+1][1]))*.6}"/>`});
+  const wk=eio(p(t,tCamina,tCamina+.3))*(1-eio(p(t,tSentarte-.1,tSentarte+.3)));
+  s+=`${ground(t,wk*200,a)}${walker(540,FY,{ph:t*7.2,s:.6,wk:Math.max(wk,.0)})}</g>`}
+ // ---- S6 cierre
+ if((a=sa(t,5))>0){const k=eo(p(t,tManana-.1,tManana+.3)),o1=eb(p(t,tOtro-.05,tOtro+.45));const sg=eo(p(t,tSigue-.1,tSigue+.4));const cnt=p(t,tOtro+.4,tOtro+1.1);
+  s+=`<g opacity="${a}">${txt('MAÑANA',540,430,60,k,{ls:14,w:700})}<g opacity="${cl(o1)}" transform="translate(540,620) scale(${lerp(.5,1,o1)})">${txt('OTRO',0,-10,96,1,{ls:4})}${txt('1%',0,190,230,1,{f:PU,fl:1})}</g>`;
+  const dn=cnt<.5?7:8;s+=`<g opacity="${eo(p(t,tOtro+.3,tOtro+.7))*(1-sg)}">${txt('DÍA',470,1010,56,1,{w:700,ls:6,a:'end'})}<g transform="translate(560,1012) translate(0,${cnt<.5?-cnt*40:(1-cnt)*40})">${txt(dn,0,0,110,1,{a:'start',f:dn==8?PU:W})}</g></g>`;
+  s+=`<g opacity="${sg}" transform="translate(0,${(1-sg)*40})">${G(logo(540,960,90,1),'gl')}<circle cx="540" cy="960" r="96" fill="none" stroke="${PU}" stroke-width="4" opacity=".7"/>${txt('@supernova.digitall',540,1120,48,1,{f:PU,w:700})}${txt('UN 1% CADA DÍA',540,1190,34,eo(p(t,T('un',tSigue),T('un',tSigue)+.4)),{ls:8,w:700})}</g>`;
+  s+=`${ground(t,0,a)}${walker(lerp(540,200,eio(p(t,tManana,tManana+.8))),FY,{ph:t*7.2,s:.72,wk:1-eio(p(t,tSigue,tSigue+.5))})}</g>`}
+ return s}
+function setT(t){document.getElementById('sv').innerHTML=draw(t);caption(t);document.getElementById('grain').style.backgroundImage='url(grain'+(Math.floor(t*12)%4)+'.png)'}
+window.setT=setT;setT(0);
+</script></body></html>
