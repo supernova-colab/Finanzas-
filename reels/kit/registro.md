@@ -11,6 +11,7 @@ La serie arranca el 2026-12-14 con el Día 1. El número de día = último de es
 | 5 | 2026-12-18 | Quita una distracción del celular hoy | Contador de avisos (GSAP: celular que vibra con notificaciones, barra de enfoque que baja, reloj de 8 h que cuenta 0→48, interruptor que se apaga) | "Nadie te dice que el celular no te distrae una vez." (fórmula 3 Nadie te dice) |
 | 6 | 2026-12-19 | Ahorra el 1% de lo que ganes hoy | Pixel art 8 bits (Jersey 10, alcancía pixel, rejilla de 100 monedas, misión de hoy, muro de ladrillos; GSAP; plantilla estilo-pixel-arte.html) | "No necesitas ganar más para empezar a ahorrar." (fórmula 20 Permiso) |
 | 7 | 2026-12-20 | Camina 10 minutos después de comer | Neón caminata (monigote de líneas neón que camina; curva de azúcar con y sin caminar, batería de energía, vuelta a la cuadra, reto en 3 pasos; plantilla estilo-neon-caminata.html) | "Si después de comer te da sueño, prueba estos diez minutos." (fórmula 10 Si te pasa esto) |
+| 8 | 2026-12-21 | Di "no" a una cosa que no suma | Papel recortado (Bricolage Grotesque + Caveat Brush, hojas con orilla de tijera y sombra, reloj, semana, 52 cuadritos que se vuelven 2 días, sello NO, chat; plantilla estilo-papel-recortado.html) | "La forma más rápida de ganar una hora es decir que no." (fórmula 26 El superlativo) |
 
 ## Pruebas que no se publicaron (no cuentan)
 - 2026-12-12 · El 1% diario = 37 veces mejor · Tipografía cinética · "Si mejoras solo 1% cada día…"
