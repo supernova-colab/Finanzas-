@@ -231,7 +231,6 @@ details.ls{border-bottom:1px solid var(--line);padding:14px 0}details.ls:last-ch
  .hdr{margin:4px 0 26px;gap:22px}.hdr h1{font-size:28px}.crumb{font-size:13px;margin-bottom:6px}.stl{margin-top:8px}
  .kpis{gap:14px}.kpi{padding:18px 16px;border-radius:20px}.kpi b{font-size:26px;margin:10px 0 8px}
  .qadd{gap:14px;margin:20px 0 10px}.qadd button{padding:18px}
- #tabs{display:none}
  #view{margin-top:26px}
  .card{padding:22px 20px;margin-bottom:20px;border-radius:22px}
  .card .sub{margin-bottom:18px;line-height:1.45}
@@ -302,6 +301,15 @@ details.ls{border-bottom:1px solid var(--line);padding:14px 0}details.ls:last-ch
 .fto{position:relative;display:block;width:100%;height:150px;border-radius:18px;border:1px dashed var(--line);background:var(--card);color:var(--mut);font:600 14px Inter,sans-serif;overflow:hidden;padding:0}
 .fto img{width:100%;height:100%;object-fit:cover;display:block}
 .tn{width:46px;height:46px;border-radius:14px;object-fit:cover;flex:none;display:grid;place-items:center;font-size:22px;background:var(--card2)}
+@media (max-width:899px){
+ .wrap{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+ #tabs{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(calc(100vw - 24px),640px);display:flex;gap:2px;margin:0;padding:7px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:26px;border:1px solid var(--line);background:rgba(15,12,23,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 16px 44px rgba(0,0,0,.6)}
+ #tabs::-webkit-scrollbar{display:none}
+ #tabs button{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 9px;border:0;border-radius:20px;background:none;color:#9C97A8;font:600 11px Inter,sans-serif;white-space:nowrap;scroll-snap-align:center;transition:background .2s,color .2s}
+ #tabs button.on{background:var(--p);color:#fff}
+ .toast{bottom:calc(108px + env(safe-area-inset-bottom))}
+ body:not([data-tab=resumen]):not([data-tab=movs]) .kpis,body:not([data-tab=resumen]):not([data-tab=movs]) .qadd{display:none}
+}
 </style>
 <script src="https://supernova-colab.github.io/Finanzas-/sn/stats.js" data-app="finanzas" defer></script>
 </head>
@@ -415,7 +423,7 @@ function pendTotal(k){return pagosDelMes(k).filter(p=>!p.paid).reduce((s,p)=>s+p
 const IC={resumen:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',movs:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',pagos:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',pres:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',ahorro:'<path d="M12 3v18M16.5 7.5C16.5 5.8 14.5 4.8 12 4.8S7.5 5.8 7.5 7.7c0 4.6 9 2.2 9 7.3 0 1.9-2 3.2-4.5 3.2S7.5 17 7.5 15"/>',deudas:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>',rep:'<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',aprende:'<path d="M4 6a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20V6M8 8h7"/>'};
 const TABS=[["resumen","Resumen","Tu dinero en vivo"],["movs","Movimientos","Movimientos"],["pagos","Por pagar","Por pagar"],["pres","Presupuesto","Presupuesto"],["ahorro","Metas","Mis metas"],["deudas","Deudas","Deudas"],["rep","Reporte","Reporte del mes"],["aprende","Aprende","Aprende a ahorrar"]];
 const svgI=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-function buildNav(){$("snav").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${svgI(k)}${l}</button>`).join("");$("tabs").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join("")}
+function buildNav(){$("snav").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${svgI(k)}${l}</button>`).join("");$("tabs").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${svgI(k)}<span>${({movs:"Movs.",pres:"Límites"})[k]||l}</span></button>`).join("")}
 const NEC=["Comida","Casa / Renta","Servicios","Transporte","Salud","Deudas","Negocio"];
 const ppct=()=>S.cfg.pp??10;
 function ahorroMes(k){return MV().filter(m=>m.t==="out"&&m.cat==="Ahorro"&&inMonth(m.f,k)).reduce((s,m)=>s+m.m,0)}
@@ -493,6 +501,7 @@ function render(){
   else if(sc0.avg>=70){st.className="stat g";st.textContent="● Vas bien · salud "+sc0.avg}
   else{st.className="stat y";st.textContent="● Vas justo · salud "+sc0.avg}
   document.querySelectorAll("#tabs button,#snav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  if(document.body.dataset.tab!==tab){document.body.dataset.tab=tab;const nb=$("tabs"),b=nb.querySelector(".on");if(b&&nb.scrollWidth>nb.clientWidth)nb.scrollTo({left:b.offsetLeft-(nb.clientWidth-b.offsetWidth)/2,behavior:"smooth"})}
   $("sMetas").innerHTML=S.metas.length?S.metas.map(m=>`<div class="sm" data-t="ahorro"><i></i><em>${esc(m.n)}</em><small>${Math.round(Math.min(100,m.ab/m.meta*100))}%</small></div>`).join(""):`<div class="sm" data-t="ahorro" style="color:var(--mut)">＋ Crea tu primera meta</div>`;
   $("view").innerHTML=({resumen:vResumen,movs:vMovs,pagos:vPagos,ahorro:vAhorro,deudas:vDeudas,pres:vPres,rep:vRep,aprende:vAprende})[tab](k);
   updBell();
@@ -1042,7 +1051,7 @@ $("view").addEventListener("click",e=>{
 });
 $("view").addEventListener("input",e=>{if(e.target.id==="calc"){$("cres").innerHTML=calcRes(parseFloat(e.target.value.replace(/[^0-9.]/g,""))||0)}});
 $("view").addEventListener("click",e=>{const h=e.target.closest("[data-hk]");if(!h)return;const [y,m]=h.dataset.hk.split("-");cur=new Date(+y,+m-1,1);window.scrollTo({top:0,behavior:"smooth"});render()});
-$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;render()};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;render();window.scrollTo({top:0})};
 $("view").onclick=e=>{
   const t=e.target.closest("[data-mov],[data-pay],[data-pago],[data-new],[data-abono],[data-meta],[data-abd],[data-deuda]");if(!t)return;
   const k=mk(cur);
