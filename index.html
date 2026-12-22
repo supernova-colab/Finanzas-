@@ -278,6 +278,27 @@ details.ls{border-bottom:1px solid var(--line);padding:14px 0}details.ls:last-ch
 .rp p{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}
 .rp .cats{margin-top:12px}
 #rb+.rp{margin-top:0}
+.mth{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;margin:4px 0 18px}
+.mth h3{margin:0 0 6px;font-size:18px}.mth .sub{margin:0;color:var(--mut);font-size:13px;line-height:1.45}.mth .btn{white-space:nowrap}
+.mts{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:20px;margin-bottom:28px}
+.mt{border-radius:26px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.mt .cv{position:relative;display:block;width:100%;height:190px;border:0;padding:0;overflow:hidden;background:linear-gradient(140deg,color-mix(in srgb,var(--c) 34%,#15101f),#120e1b)}
+.mt .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.mt .cv em{position:absolute;inset:0 0 18px;display:grid;place-items:center;font-style:normal;font-size:68px}
+.mt .cv u{position:absolute;right:14px;bottom:14px;text-decoration:none;font:600 12px Inter,sans-serif;color:#fff;background:rgba(10,8,16,.66);border-radius:99px;padding:8px 13px}
+.mt .in{padding:22px 20px 20px}
+.mt .tp{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.mt .tp b{font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.mt .tp strong{font-size:32px;letter-spacing:-.03em;color:var(--c)}
+.mt .cbb{height:12px;margin:16px 0 20px}
+.mt .nm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.mt .nm small{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
+.mt .nm b{font-size:15px}
+.mt .nt{font-size:13px;line-height:1.5;color:#d8d4e0;margin-bottom:18px}
+.mt .ac{display:grid;grid-template-columns:1fr auto;gap:10px}
+.fto{position:relative;display:block;width:100%;height:150px;border-radius:18px;border:1px dashed var(--line);background:var(--card);color:var(--mut);font:600 14px Inter,sans-serif;overflow:hidden;padding:0}
+.fto img{width:100%;height:100%;object-fit:cover;display:block}
+.tn{width:46px;height:46px;border-radius:14px;object-fit:cover;flex:none;display:grid;place-items:center;font-size:22px;background:var(--card2)}
 </style>
 <script src="https://supernova-colab.github.io/Finanzas-/sn/stats.js" data-app="finanzas" defer></script>
 </head>
@@ -337,6 +358,7 @@ function lsSet(){try{localStorage.setItem("misFinanzas",JSON.stringify(S))}catch
 function save(){if(!skipRemember)remember();lsSet();$("saveSt").textContent="Guardado ✓"}
 function init(){
   const local=lsGet(); if(local) S=Object.assign(S,local); ensure();
+  {const ids=[...S.metas,...S.deudas].map(o=>o.id);Object.keys(FOTOS).forEach(id=>{if(!ids.includes(id))guardaFoto(id)})}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   let bk="nunca";try{bk=localStorage.getItem("mfBk")||"nunca"}catch(e){}
   $("saveSt").textContent=local?"Guardado ✓":"Listo para empezar";
@@ -349,7 +371,7 @@ function init(){
 function sheetBackup(){
   const data=JSON.stringify(S);
   openSheet(`<h2>Respaldo</h2>
-  <div class="sub" style="color:var(--mut);font-size:13px;margin-bottom:14px">Guarda tu respaldo en Notas o en Archivos. Si cambias de celular o se borra la app, lo pegas aquí y recuperas todo.<br><b style="color:var(--pl)">Último respaldo: ${(()=>{try{return localStorage.getItem("mfBk")||"nunca"}catch(e){return "nunca"}})()}</b></div>
+  <div class="sub" style="color:var(--mut);font-size:13px;margin-bottom:14px">Guarda tu respaldo en Notas o en Archivos. Si cambias de celular o se borra la app, lo pegas aquí y recuperas todo. Si tienes fotos en tus metas, usa «Descargar archivo»: el texto copiado no las lleva.<br><b style="color:var(--pl)">Último respaldo: ${(()=>{try{return localStorage.getItem("mfBk")||"nunca"}catch(e){return "nunca"}})()}</b></div>
   <div class="row2" style="margin-bottom:18px"><button class="btn p" id="cp" style="margin:0">Copiar respaldo</button><button class="btn" id="dl">Descargar archivo</button></div>
   <label>Restaurar: pega aquí tu respaldo</label><textarea id="ta" placeholder='{"movs":[...'></textarea>
   <div class="row2" style="margin-top:10px"><button class="btn" id="rs">Restaurar</button><label class="btn" style="text-align:center;margin:0;color:var(--tx);font-size:14px">Abrir archivo<input type="file" id="fi" accept=".json,application/json,text/plain" style="display:none"></label></div>
@@ -360,8 +382,8 @@ function sheetBackup(){
   <button class="btn danger" id="wipe" style="margin-top:22px;width:100%">Empezar de cero</button>`);
   const mark=()=>{const d=new Date();const t=d.getDate()+" "+MESES[d.getMonth()].slice(0,3);try{localStorage.setItem("mfBk",t);localStorage.setItem("mfBkD",JSON.stringify(Date.now()))}catch(e){};save()};
   $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(data);mark();toast("Respaldo copiado. Pégalo en Notas")}catch(e){$("ta").value=data;$("ta").select();toast("Cópialo del cuadro de abajo")}};
-  $("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="respaldo-finanzas-"+today()+".json";document.body.appendChild(a);a.click();a.remove();mark();toast("Respaldo descargado")};
-  const restore=txt=>{try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.movs))throw 0;S={movs:[],pagos:[],metas:[],deudas:[],...o};done("Datos restaurados ✓")}catch(e){toast("Ese respaldo no es válido")}};
+  $("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,fotos:FOTOS})],{type:"application/json"}));a.download="respaldo-finanzas-"+today()+".json";document.body.appendChild(a);a.click();a.remove();mark();toast("Respaldo descargado")};
+  const restore=txt=>{try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.movs))throw 0;const ft=o.fotos;delete o.fotos;S={movs:[],pagos:[],metas:[],deudas:[],...o};if(ft)Object.entries(ft).forEach(([id,d])=>fotoOk(d)&&guardaFoto(id,d));done("Datos restaurados ✓")}catch(e){toast("Ese respaldo no es válido")}};
   $("rs").onclick=()=>restore($("ta").value.trim());
   $("wipe").onclick=()=>sheetWipe();$("chName").onclick=()=>sheetName();$("chPlan").onclick=sheetPlan;
   $("bizT").onclick=()=>{S.cfg.biz=!S.cfg.biz;if(!S.cfg.biz)scope="all";$("bizT").classList.toggle("on",S.cfg.biz);save();render();toast(S.cfg.biz?"Negocio y personal separados":"Ya no se separan")};
@@ -372,7 +394,7 @@ function sheetWipe(){
   openSheet(`<h2>¿Empezar de cero?</h2><div class="sub" style="color:var(--mut);font-size:14px;margin-bottom:16px">Se borran todos tus movimientos, pagos, ahorros y deudas. Antes se descarga un respaldo por si te arrepientes. También puedes tocar ↶ para deshacer.</div>
   <button class="btn danger" id="wYes" style="width:100%">Sí, borrar todo y empezar de cero</button><button class="btn" id="wNo" style="width:100%;margin-top:10px">No, conservar mis datos</button>`);
   $("wNo").onclick=()=>{try{localStorage.setItem("mfV2","1")}catch(e){};closeSheet()};
-  $("wYes").onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="respaldo-antes-de-borrar-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  $("wYes").onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,fotos:FOTOS})],{type:"application/json"}));a.download="respaldo-antes-de-borrar-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}catch(e){}
     try{localStorage.setItem("mfV2","1")}catch(e){};S={movs:[],pagos:[],metas:[],deudas:[],cfg:{name:S.cfg&&S.cfg.name}};cur=new Date();cur.setDate(1);tab="resumen";done("Listo, empezamos de cero ✓")};
 }
 /* ---------- cálculos ---------- */
@@ -388,7 +410,7 @@ function pendTotal(k){return pagosDelMes(k).filter(p=>!p.paid).reduce((s,p)=>s+p
 
 /* ---------- render ---------- */
 const IC={resumen:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',movs:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',pagos:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',pres:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',ahorro:'<path d="M12 3v18M16.5 7.5C16.5 5.8 14.5 4.8 12 4.8S7.5 5.8 7.5 7.7c0 4.6 9 2.2 9 7.3 0 1.9-2 3.2-4.5 3.2S7.5 17 7.5 15"/>',deudas:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>',rep:'<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',aprende:'<path d="M4 6a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20V6M8 8h7"/>'};
-const TABS=[["resumen","Resumen","Tu dinero en vivo"],["movs","Movimientos","Movimientos"],["pagos","Por pagar","Por pagar"],["pres","Presupuesto","Presupuesto"],["ahorro","Ahorro","Ahorro"],["deudas","Deudas","Deudas"],["rep","Reporte","Reporte del mes"],["aprende","Aprende","Aprende a ahorrar"]];
+const TABS=[["resumen","Resumen","Tu dinero en vivo"],["movs","Movimientos","Movimientos"],["pagos","Por pagar","Por pagar"],["pres","Presupuesto","Presupuesto"],["ahorro","Metas","Mis metas"],["deudas","Deudas","Deudas"],["rep","Reporte","Reporte del mes"],["aprende","Aprende","Aprende a ahorrar"]];
 const svgI=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 function buildNav(){$("snav").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${svgI(k)}${l}</button>`).join("");$("tabs").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join("")}
 const NEC=["Comida","Casa / Renta","Servicios","Transporte","Salud","Deudas","Negocio"];
@@ -676,7 +698,8 @@ function vResumen(k){
   h+=vPano(k);
   const pend=pagosDelMes(k).filter(p=>!p.paid).slice(0,4);
   h+=`<div class="card"><h3>Próximos pagos</h3><div class="sub">Lo que falta pagar este mes</div>${pend.length?`<div class="list">${pend.map(pagoRow).join("")}</div>`:`<div class="empty">Nada pendiente 🎉</div>`}</div>`;
-  if(S.metas.length) h+=`<div class="card"><h3>Metas de ahorro</h3><div class="sub">Tu avance</div>${S.metas.map(m=>`<div class="goal"><div class="top"><b>${esc(m.n)}</b><span>${money(m.ab)} de ${money(m.meta)}</span></div><div class="bar"><i style="width:${Math.min(100,m.ab/m.meta*100)}%"></i></div></div>`).join("")}</div>`;
+  const lst=(tit,sub,go,os,va,tot,c,ic)=>os.length?`<div class="card" data-go="${go}"><h3>${tit}</h3><div class="sub">${sub}</div>${os.map(o=>`<div class="goal" style="display:flex;gap:14px;align-items:center">${mini(o,ic)}<div style="flex:1;min-width:0"><div class="top"><b>${esc(o.n)}</b><span style="color:${c};font-weight:700">${pctDe(o[va],o[tot])}%</span></div><div class="bar" style="--bc:${c}"><i style="width:${pctDe(o[va],o[tot])}%"></i></div></div></div>`).join("")}</div>`:"";
+  h+=lst("Mis metas","Toca para verlas","ahorro",S.metas,"ab","meta","#34D399","🎯")+lst("Mis deudas","Lo que ya llevas pagado","deudas",S.deudas.filter(d=>d.tipo==="debo"&&d.total>d.pag),"pag","total","#FBBF24","💳");
   h+=vHist();return h;
 }
 function vPulso(k){
@@ -808,14 +831,40 @@ function vPagos(k){
   ${ps.length?`<div class="bar" style="margin:0 0 6px;--bc:var(--pend)"><i style="width:${pag+pend?pag/(pag+pend)*100:0}%"></i></div><div class="sub">${money(pag)} pagado · ${money(pend)} pendiente</div><div class="list">${ps.map(pagoRow).join("")}</div>`:`<div class="empty">No tienes pagos este mes.</div>`}
   <button class="btn ghost" style="width:100%;margin-top:12px" data-new="pago">+ Agregar pago</button></div>`;
 }
+/* Fotos de metas y deudas: van aparte de S para que guardar y deshacer sigan ligeros */
+let FOTOS=(()=>{try{return JSON.parse(localStorage.getItem("mfFotos")||"{}")||{}}catch(e){return {}}})();
+function guardaFoto(id,d){const n={...FOTOS};if(d)n[id]=d;else delete n[id];try{localStorage.setItem("mfFotos",JSON.stringify(n));FOTOS=n;return true}catch(e){toast("Ya no cabe otra foto. Quita alguna que no uses");return false}}
+const fotoOk=d=>typeof d==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(d);
+function pideFoto(cb){const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.display="none";document.body.appendChild(i);
+  i.onchange=()=>{const f=i.files[0];i.remove();if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL("image/jpeg",.72))};
+    im.onerror=()=>{URL.revokeObjectURL(u);toast("No pude abrir esa foto. Prueba con otra")};im.src=u};
+  i.click()}
+const EMO=[[/moto/i,"🏍️"],[/carro|coche|auto|camioneta/i,"🚗"],[/tel[eé]|celu|iphone|cel\b/i,"📱"],[/casa|depa|terreno|renta|hipoteca/i,"🏠"],[/viaje|playa|vacacion/i,"✈️"],[/invert|inversi|cetes/i,"📈"],[/emergencia|fondo/i,"🛟"],[/compu|laptop|ipad|mac/i,"💻"],[/tarjeta|banco/i,"💳"],[/negocio|local/i,"💼"],[/boda|anillo/i,"💍"],[/escuela|curso|carrera/i,"🎓"]];
+const emo=(n,d)=>(EMO.find(e=>e[0].test(n||""))||[0,d])[1];
+const pctDe=(a,b)=>b>0?Math.max(0,Math.min(100,Math.floor(a/b*100))):0;
+const mini=(o,d)=>fotoOk(FOTOS[o.id])?`<img class="tn" src="${FOTOS[o.id]}" alt="">`:`<span class="tn">${emo(o.n,d)}</span>`;
+function tarjeta(o,q){const f=fotoOk(FOTOS[o.id])?FOTOS[o.id]:"",p=pctDe(q.va,q.tot);
+  return `<div class="mt" style="--c:${q.c}"><button class="cv" data-foto="${o.id}" aria-label="${f?"Cambiar":"Agregar"} foto de ${esc(o.n)}">${f?`<img src="${f}" alt="">`:`<em>${emo(o.n,q.ic)}</em>`}<u>📷 ${f?"Cambiar":"Agregar foto"}</u></button>
+  <div class="in"><div class="tp"><b>${esc(o.n)}</b><strong>${p}%</strong></div><div class="cbb"><i style="width:${p}%;background:${q.c}"></i></div>
+  <div class="nm"><div><small>${q.l[0]}</small><b>${money(q.va)}</b></div><div><small>Te falta</small><b>${money(Math.max(0,q.tot-q.va))}</b></div><div><small>${q.l[1]}</small><b>${money(q.tot)}</b></div></div>
+  ${q.nota?`<div class="nt">${q.nota}</div>`:""}<div class="ac"><button class="btn p" data-${q.ab}="${o.id}">${q.bt}</button><button class="btn ghost" data-${q.ed}="${o.id}">Editar</button></div></div></div>`}
+const fotoCampo=o=>`<div class="f"><label>Foto (opcional)</label><button type="button" class="fto" id="fto">${fotoOk(FOTOS[o.id])?`<img src="${FOTOS[o.id]}" alt="">`:"📷 Elegir una foto"}</button><button type="button" class="lnk" id="ftoX" style="margin-top:10px;${fotoOk(FOTOS[o.id])?"":"display:none"}">Quitar foto</button></div>`;
+/* Devuelve una función que guarda la foto elegida cuando ya hay id */
+function bindFoto(){let n;$("fto").onclick=()=>pideFoto(d=>{n=d;if(!$("fto"))return;$("fto").innerHTML=`<img src="${d}" alt="">`;$("ftoX").style.display=""});
+  $("ftoX").onclick=()=>{n=null;$("fto").textContent="📷 Elegir una foto";$("ftoX").style.display="none"};
+  return id=>n===undefined||guardaFoto(id,n)}
 function vAhorro(){
-  return `<div class="card"><h3>Ahorro</h3><div class="sub">Tus metas y cuánto llevas</div>
-  ${S.metas.length?S.metas.map(m=>`<div class="goal"><div class="top"><b>${esc(m.n)}</b><span>${Math.round(Math.min(100,m.ab/m.meta*100))}%</span></div><div class="sub" style="margin:4px 0 0">${money(m.ab)} de ${money(m.meta)} · faltan ${money(Math.max(0,m.meta-m.ab))}</div><div class="bar"><i style="width:${Math.min(100,m.ab/m.meta*100)}%"></i></div><div class="act"><button class="btn sm p" data-abono="${m.id}">+ Abonar</button><button class="btn sm ghost" data-meta="${m.id}">Editar</button></div></div>`).join(""):`<div class="empty">Crea tu primera meta: un viaje, un equipo nuevo, un fondo de emergencia…</div>`}
-  <button class="btn ghost" style="width:100%;margin-top:12px" data-new="meta">+ Nueva meta</button></div>`;
+  return `<div class="mth"><div><h3>Mis metas</h3><div class="sub">Lo que quieres lograr y cuánto llevas</div></div><button class="btn p" data-new="meta">+ Nueva</button></div>
+  ${S.metas.length?`<div class="mts">${S.metas.map(m=>tarjeta(m,{va:m.ab,tot:m.meta,c:"#34D399",ic:"🎯",l:["Llevas","Meta"],ab:"abono",ed:"meta",bt:"+ Abonar",nota:m.ab>=m.meta?"🏆 ¡Lo lograste! Ya tienes lo que necesitabas.":""})).join("")}</div>`:`<div class="card"><div class="empty">¿Una moto, un teléfono, un viaje, invertir? Crea tu primera meta y ponle foto para verla cada vez que entres.</div></div>`}`;
 }
 function vDeudas(){
-  const sec=(tipo,tit,sub)=>{const ds=S.deudas.filter(d=>d.tipo===tipo);return `<div class="card"><h3>${tit}</h3><div class="sub">${sub}</div>${ds.length?ds.map(d=>`<div class="goal"><div class="top"><b>${esc(d.n)}</b><span>Falta ${money(Math.max(0,d.total-d.pag))}</span></div><div class="sub" style="margin:4px 0 0">${money(d.pag)} de ${money(d.total)}${(()=>{const lp=S.pagos.find(x=>x.did===d.id);return lp?` · mensualidad ${money(lp.m)} (${Math.ceil(Math.max(0,d.total-d.pag)/lp.m)} pagos más)`:""})()}</div><div class="bar" style="--bc:${tipo==="debo"?"var(--debo)":"var(--cobro)"}"><i style="width:${Math.min(100,d.pag/d.total*100)}%"></i></div><div class="act"><button class="btn sm p" data-abd="${d.id}">${tipo==="debo"?"+ Abonar":"+ Me pagaron"}</button><button class="btn sm ghost" data-deuda="${d.id}">Editar</button></div></div>`).join(""):`<div class="empty">Nada por aquí.</div>`}<button class="btn ghost" style="width:100%;margin-top:12px" data-new="${tipo}">+ Agregar</button></div>`};
-  return sec("debo","Lo que debo","Dinero que <b style=\"color:#fff\">pediste prestado</b> y vas pagando en partes: tarjeta de crédito, préstamos, compras a meses. Si le pones mensualidad, aparece sola en Por pagar.")+sec("medeben","Me deben","Clientes o personas que te deben dinero");
+  const sec=(tipo,tit,sub)=>{const yo=tipo==="debo",ds=S.deudas.filter(d=>d.tipo===tipo);
+    return `<div class="mth"><div><h3>${tit}</h3><div class="sub">${sub}</div></div><button class="btn p" data-new="${tipo}">+ Agregar</button></div>
+    ${ds.length?`<div class="mts">${ds.map(d=>{const lp=S.pagos.find(x=>x.did===d.id),f=Math.max(0,d.total-d.pag),n=lp&&lp.m?Math.ceil(f/lp.m):0;
+      return tarjeta(d,{va:d.pag,tot:d.total,c:yo?"#FBBF24":"#38BDF8",ic:yo?"💳":"🤝",l:[yo?"Ya pagaste":"Te pagaron","Total"],ab:"abd",ed:"deuda",bt:yo?"+ Abonar":"+ Me pagaron",
+        nota:!f?(yo?"🎉 ¡Liquidada! Ya no debes nada aquí.":"✓ Ya te pagaron todo."):lp?`Mensualidad de ${money(lp.m)} · ${n===1?"te falta 1 pago":`te faltan ${n} pagos`}`:""})}).join("")}</div>`:`<div class="card"><div class="empty">Nada por aquí.</div></div>`}`};
+  return sec("debo","Lo que debo","Casa, moto, teléfono, tarjeta o préstamos que pagas en partes")+sec("medeben","Me deben","Clientes o personas que te deben dinero");
 }
 
 /* ---------- notificaciones ---------- */
@@ -875,7 +924,7 @@ const selCat=()=>{const b=$("sheet").querySelector("[data-cat].on");return b?b.d
 const num=id=>parseFloat(String($(id).value).replace(/[^0-9.]/g,""))||0;
 
 function sheetAdd(start){
-  openSheet(`<h2>Agregar</h2><div class="seg" id="seg"><button data-k="in" class="on">Ingreso</button><button data-k="out">Egreso</button><button data-k="pago">Por pagar</button><button data-k="meta">Ahorro</button><button data-k="debo">Deuda</button></div><div id="frm"></div>`);
+  openSheet(`<h2>Agregar</h2><div class="seg" id="seg"><button data-k="in" class="on">Ingreso</button><button data-k="out">Egreso</button><button data-k="pago">Por pagar</button><button data-k="meta">Meta</button><button data-k="debo">Deuda</button></div><div id="frm"></div>`);
   const seg=$("seg");seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");form(b.dataset.k)});
   form(start||"in");
   if(start){seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.k===start))}
@@ -919,28 +968,31 @@ function form(k,obj){
   }
   if(k==="meta"){
     const m=obj||{};
-    f.innerHTML=`<div class="f"><label>Nombre de la meta</label><input id="fc" placeholder="Ej. fondo de emergencia" value="${esc(m.n||"")}"></div>
-    <div class="row2"><div class="f"><label>Meta</label><input id="fm" inputmode="decimal" placeholder="$0" value="${m.meta||""}"></div><div class="f"><label>Ya tengo</label><input id="fa" inputmode="decimal" placeholder="$0" value="${obj?m.ab:""}"></div></div>
+    f.innerHTML=`${fotoCampo(m)}<div class="f"><label>¿Qué quieres lograr?</label><input id="fc" placeholder="Ej. moto, teléfono, viaje" value="${esc(m.n||"")}"></div>
+    <div class="row2"><div class="f"><label>¿Cuánto cuesta?</label><input id="fm" inputmode="decimal" placeholder="$0" value="${m.meta||""}"></div><div class="f"><label>Ya tengo</label><input id="fa" inputmode="decimal" placeholder="$0" value="${obj?m.ab:""}"></div></div>
     ${obj?"":cj("Empieza por un fondo de emergencia de 3 meses de gastos. Aunque sea poquito, lo que cuenta es hacerlo cada vez que te paguen.")}
     <button class="btn p" id="ok">${obj?"Guardar cambios":"Crear meta"}</button>${obj?`<button class="btn del" id="del" style="width:100%;margin-top:10px">Borrar meta</button>`:""}`;
-    $("ok").onclick=()=>{const v=num("fm"),c=$("fc").value.trim();if(!c||!v)return toast("Escribe el nombre y la meta");
-      if(obj)Object.assign(obj,{n:c,meta:v,ab:num("fa")});else S.metas.push({id:uid(),n:c,meta:v,ab:num("fa")});done(obj?"Cambios guardados":"Meta creada")};
+    const pf=bindFoto();
+    $("ok").onclick=()=>{const v=num("fm"),c=$("fc").value.trim();if(!c||!v)return toast("Escribe qué quieres y cuánto cuesta");const id=obj?obj.id:uid();if(!pf(id))return;
+      if(obj)Object.assign(obj,{n:c,meta:v,ab:num("fa")});else S.metas.push({id,n:c,meta:v,ab:num("fa")});done(obj?"Cambios guardados":"Meta creada")};
     if(obj)$("del").onclick=()=>{S.metas=S.metas.filter(x=>x!==obj);done("Meta borrada")};
   }
   if(k==="debo"||k==="medeben"){
     const d=obj||{tipo:k};
     f.innerHTML=(obj?"":`<div class="seg" id="seg2"><button data-k="debo" class="${d.tipo==="debo"?"on":""}">Yo debo</button><button data-k="medeben" class="${d.tipo==="medeben"?"on":""}">Me deben</button></div>`)+`
-    <div class="f"><label>${d.tipo==="debo"?"¿A quién o qué?":"¿Quién te debe?"}</label><input id="fc" placeholder="${d.tipo==="debo"?"Ej. tarjeta, préstamo":"Ej. cliente"}" value="${esc(d.n||"")}"></div>
+    ${fotoCampo(d)}<div class="f"><label>${d.tipo==="debo"?"¿Qué estás pagando?":"¿Quién te debe?"}</label><input id="fc" placeholder="${d.tipo==="debo"?"Ej. moto, casa, teléfono, tarjeta":"Ej. cliente"}" value="${esc(d.n||"")}"></div>
     <div class="row2"><div class="f"><label>Total</label><input id="fm" inputmode="decimal" placeholder="$0" value="${d.total||""}"></div><div class="f"><label>Ya ${d.tipo==="debo"?"pagué":"me pagaron"}</label><input id="fa" inputmode="decimal" placeholder="$0" value="${obj?d.pag:""}"></div></div>
     ${d.tipo==="debo"?(()=>{const lp=obj&&S.pagos.find(x=>x.did===obj.id);return `<div class="f"><div class="tog">Tiene mensualidad fija<button type="button" class="sw ${lp?"on":""}" id="mens"></button></div></div><div class="row2" id="mensF" style="display:${lp?"grid":"none"}"><div class="f"><label>Mensualidad</label><input id="mm" inputmode="decimal" placeholder="$0" value="${lp?lp.m:""}"></div><div class="f"><label>Siguiente pago</label><input id="mf" type="date" value="${lp?lp.f:defDate()}"></div></div>`})():""}
     ${obj?"":cj(d.tipo==="debo"?"Ponle mensualidad y cada vez que te entre dinero te sugiero cuánto abonar. Evita sacar otra deuda para pagar esta.":"Acuerda una fecha y anótala. Cuando te paguen, aparta una parte antes de gastarlo.")}
     <button class="btn p" id="ok">${obj?"Guardar cambios":"Agregar"}</button>${obj?`<button class="btn del" id="del" style="width:100%;margin-top:10px">Borrar</button>`:""}`;
     if(!obj){$("seg2").querySelectorAll("button").forEach(b=>b.onclick=()=>form(b.dataset.k))}
+    const pf=bindFoto();
     if($("mens"))$("mens").onclick=e=>{e.target.classList.toggle("on");$("mensF").style.display=e.target.classList.contains("on")?"grid":"none"};
     $("ok").onclick=()=>{const v=num("fm"),c=$("fc").value.trim();if(!c||!v)return toast("Escribe el nombre y el total");
-      let dd=obj;if(obj)Object.assign(obj,{n:c,total:v,pag:num("fa")});else{dd={id:uid(),tipo:d.tipo,n:c,total:v,pag:num("fa")};S.deudas.push(dd)}
+      if($("mens")&&$("mens").classList.contains("on")&&!num("mm"))return toast("Escribe la mensualidad");
+      const id=obj?obj.id:uid();if(!pf(id))return;let dd=obj;if(obj)Object.assign(obj,{n:c,total:v,pag:num("fa")});else{dd={id,tipo:d.tipo,n:c,total:v,pag:num("fa")};S.deudas.push(dd)}
       if($("mens")){const on=$("mens").classList.contains("on");let lp=S.pagos.find(x=>x.did===dd.id);
-        if(on){const mm=num("mm");if(!mm)return toast("Escribe la mensualidad");const data={c:"Mensualidad: "+c,m:mm,f:$("mf").value||today(),rep:true,cat:"Deudas",did:dd.id};if(lp)Object.assign(lp,data);else S.pagos.push({id:uid(),paid:{},...data})}
+        if(on){const mm=num("mm");const data={c:"Mensualidad: "+c,m:mm,f:$("mf").value||today(),rep:true,cat:"Deudas",did:dd.id};if(lp)Object.assign(lp,data);else S.pagos.push({id:uid(),paid:{},...data})}
         else if(lp)S.pagos=S.pagos.filter(x=>x!==lp)}
       done(obj?"Cambios guardados":"Agregado")};
     if(obj)$("del").onclick=()=>{S.deudas=S.deudas.filter(x=>x!==obj);S.pagos=S.pagos.filter(x=>x.did!==obj.id);done("Borrado")};
@@ -972,6 +1024,7 @@ $("view").addEventListener("click",e=>{
   const tr=e.target.closest("[data-tr]");if(tr){const t=S.trans.find(x=>x.id===tr.dataset.tr);return openSheet(`<h2>Paso de dinero</h2><div class="ex" style="margin-bottom:16px">${money(t.m)} el ${fdate(t.f)}</div><button class="btn del" id="trd" style="width:100%">Borrar</button>`),$("trd").onclick=()=>{S.trans=S.trans.filter(x=>x!==t);done("Borrado")}}
   if(e.target.closest("[data-plan-open]"))return sheetPlan();
   if(e.target.closest("[data-tip]")){tipI=((tipI||0)+1)%TIPS.length;return render()}
+  const fo=e.target.closest("[data-foto]");if(fo){const id=fo.dataset.foto;return pideFoto(d=>{if(guardaFoto(id,d)){render();toast("Foto guardada ✓")}})}
   if(e.target.closest("[data-gana]"))return sheetGana();
   const pa=e.target.closest("[data-pp]");if(pa)return sheetPP(+pa.dataset.pp);
   const inf=e.target.closest("[data-info]");if(inf){const [t,b]=INFO[inf.dataset.info];return openSheet(`<h2>${t}</h2><div class="ex">${b}</div><button class="btn p" onclick="closeSheet()" style="margin-top:20px">Entendido</button>`)}
