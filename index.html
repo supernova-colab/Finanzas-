@@ -258,6 +258,9 @@ details.ls{border-bottom:1px solid var(--line);padding:14px 0}details.ls:last-ch
 .pl{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:16px;margin-bottom:12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:500 14px Inter,sans-serif}
 .pl.on{border-color:var(--p);background:rgba(139,92,246,.16)}
 .pl>span{font-size:24px}
+.pl>div{flex:1}
+.pl .ck{width:26px;height:26px;border-radius:9px;border:1.5px solid var(--line);display:grid;place-items:center;font:700 14px Inter,sans-serif;color:transparent;flex:none}
+.pl.on .ck{background:var(--p);border-color:var(--p);color:#fff}
 .pl b{display:block;font-size:15px;margin-bottom:4px}
 .pl small{display:block;font-size:13px;line-height:1.45;color:var(--mut)}
 .sgb{display:flex;gap:4px;height:12px;margin:4px 0 18px}
@@ -377,7 +380,7 @@ function sheetBackup(){
   <div class="row2" style="margin-top:10px"><button class="btn" id="rs">Restaurar</button><label class="btn" style="text-align:center;margin:0;color:var(--tx);font-size:14px">Abrir archivo<input type="file" id="fi" accept=".json,application/json,text/plain" style="display:none"></label></div>
   <div class="f" style="margin-top:22px"><div class="tog">Separar negocio y personal<button type="button" class="sw ${S.cfg.biz?"on":""}" id="bizT"></button></div><div class="sub" style="color:var(--mut);font-size:12px;margin-top:6px">Opcional. Al activarlo, cada movimiento te pregunta si es de tu negocio o personal, y arriba puedes ver cada uno por separado.</div></div>
   <div class="f" style="margin-top:14px"><div class="tog">Recordarme apartar al recibir un ingreso<button type="button" class="sw ${S.cfg.ppAsk!==false?"on":""}" id="ppT"></button></div></div>
-  <button class="btn ghost" id="chPlan" style="width:100%;margin-top:14px">🎯 Cambiar mi plan${plan()?" ("+plan().n+")":""}</button>
+  <button class="btn ghost" id="chPlan" style="width:100%;margin-top:14px">🎯 Cambiar mi plan</button>
   <button class="btn ghost" id="chName" style="width:100%;margin-top:14px">👤 Cambiar mi nombre${S.cfg.name?" ("+esc(S.cfg.name)+")":""}</button>
   <button class="btn danger" id="wipe" style="margin-top:22px;width:100%">Empezar de cero</button>`);
   const mark=()=>{const d=new Date();const t=d.getDate()+" "+MESES[d.getMonth()].slice(0,3);try{localStorage.setItem("mfBk",t);localStorage.setItem("mfBkD",JSON.stringify(Date.now()))}catch(e){};save()};
@@ -555,13 +558,16 @@ function vAprende(k){
 function calcRes(v){return [["En 6 meses",6],["En 1 año",12],["En 3 años",36],["En 5 años",60]].map(([l,n])=>`<div><small>${l}</small><b>${money(v*n)}</b></div>`).join("")}
 /* Planes: pp = % ahorro, d = % deudas, g = % gustos; lo demás es para lo necesario */
 const PLANES={
-ahorrar:{ic:"🐷",n:"Guardar más",t:"Apartas el 20% de lo que te entra, antes de gastar.",pp:20,d:5,g:25},
+ahorrar:{ic:"🐷",n:"Guardar más",t:"Apartas una buena parte de lo que te entra, antes de gastar.",pp:20,d:5,g:25},
 deudas:{ic:"💳",n:"Salir de deudas",t:"Ahorras un poco y lo fuerte se va a bajar lo que debes.",pp:5,d:25,g:20},
 invertir:{ic:"📈",n:"Aprender a invertir",t:"Primero tu fondo de emergencia y luego a hacer crecer tu dinero, paso a paso.",pp:15,d:10,g:25}};
-const plan=()=>PLANES[S.cfg.plan];
+/* Se pueden elegir varios: S.cfg.plan guarda "ahorrar+invertir" (o "no") */
+const MEZCLA={"ahorrar+deudas":{pp:15,d:20,g:20},"ahorrar+invertir":{pp:20,d:5,g:20},"deudas+invertir":{pp:10,d:20,g:20},"ahorrar+deudas+invertir":{pp:15,d:20,g:15}};
+const misPlanes=()=>String(S.cfg.plan||"").split("+").filter(k=>PLANES[k]);
+const plan=()=>{const l=misPlanes();return l.length<2?PLANES[l[0]]:{ic:l.map(k=>PLANES[k].ic).join(""),n:l.map((k,i)=>i?PLANES[k].n.toLowerCase():PLANES[k].n).join(" + "),...MEZCLA[l.join("+")]}};
 const SEG={nec:["🏠","Lo necesario","casa, comida, servicios, transporte","#A78BFA"],gus:["🎉","Tus gustos","salidas, compras, antojos","#F472B6"],aho:["🐷","Tu ahorro","se aparta primero, el día que te pagan","#34D399"],deu:["💳","Tus deudas","tarjetas y préstamos","#FBBF24"]};
 const debeAlgo=()=>S.deudas.some(d=>d.tipo==="debo"&&d.total>d.pag);
-function porc(pp=ppct()){const P=plan()||{d:10,g:30};const deu=debeAlgo()||S.cfg.plan==="deudas"?P.d:0;return {aho:pp,deu,gus:P.g,nec:100-pp-deu-P.g}}
+function porc(pp=ppct()){const P=plan()||{d:10,g:30};const deu=debeAlgo()||misPlanes().includes("deudas")?P.d:0;return {aho:pp,deu,gus:P.g,nec:100-pp-deu-P.g}}
 const segBar=o=>`<div class="sgb">${Object.entries(o).filter(([,v])=>v>0).map(([k,v])=>`<i style="flex:${v};background:${SEG[k][3]}"></i>`).join("")}</div>`;
 /* real = lo gastado por segmento (opcional) */
 function segs(base,pp,real){const P=porc(pp);return segBar(P)+`<div class="sg">${Object.entries(P).filter(([,v])=>v).map(([k,v])=>{const [ic,n,t,c]=SEG[k],m=base*v/100;const x=real?real[k]:0,bien=k==="aho"||k==="deu";
@@ -592,12 +598,17 @@ function vPlan(k){
   return h+segs(base,ppct(),R)+(i&&f>0?`<button class="btn p" data-pp="${f}">Apartar ${money(f)} para mi ahorro</button>`:"")+`</div>`;
 }
 function sheetPlan(){
-  const c=S.cfg.plan;const card=(k,ic,n,t)=>`<button type="button" class="pl ${c===k?"on":""}" data-plan="${k}"><span>${ic}</span><div><b>${n}</b><small>${t}</small></div></button>`;
-  openSheet(`<h2>¿Qué quieres lograr?</h2><div class="ex" style="margin-bottom:18px">Elige uno y la app te aconseja según tu plan. Lo puedes cambiar cuando quieras.</div>
-  ${Object.entries(PLANES).map(([k,p])=>card(k,p.ic,p.n,p.t)).join("")}${card("no","📝","Solo anotar mis gastos","Sin consejos ni sugerencias. No pasa nada.")}`);
+  const sel=new Set(misPlanes());const card=(k,ic,n,t)=>`<button type="button" class="pl" data-plan="${k}"><span>${ic}</span><div><b>${n}</b><small>${t}</small></div><i class="ck">✓</i></button>`;
+  openSheet(`<h2>¿Qué quieres lograr?</h2><div class="ex" style="margin-bottom:18px">Elige uno, dos o los tres. Lo puedes cambiar cuando quieras.</div>
+  ${Object.entries(PLANES).map(([k,p])=>card(k,p.ic,p.n,p.t)).join("")}
+  <button class="btn p" id="ok"></button><button class="btn" id="no" style="width:100%;margin-top:10px">📝 Solo quiero anotar mis gastos</button>`);
   $("sheet").scrollTop=0;
-  $("sheet").querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{const k=b.dataset.plan;S.cfg.plan=k;S.cfg.ppAsk=k!=="no";if(PLANES[k])S.cfg.pp=PLANES[k].pp;
-    if(k!=="no"){save();render();return sheetGana()}done("Listo, solo anotas. Sin presión 👌")});
+  const pinta=()=>{$("sheet").querySelectorAll("[data-plan]").forEach(b=>{const on=sel.has(b.dataset.plan);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+    $("ok").textContent=sel.size>1?`Continuar con ${sel.size} planes`:"Continuar";$("ok").style.opacity=sel.size?1:.45};
+  $("sheet").querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{const k=b.dataset.plan;sel.has(k)?sel.delete(k):sel.add(k);pinta()});pinta();
+  $("ok").onclick=()=>{if(!sel.size)return toast("Elige al menos uno");const n=Object.keys(PLANES).filter(k=>sel.has(k)).join("+");
+    if(n!==S.cfg.plan){S.cfg.plan=n;S.cfg.pp=plan().pp}S.cfg.ppAsk=true;save();render();sheetGana()};
+  $("no").onclick=()=>{S.cfg.plan="no";S.cfg.ppAsk=false;done("Listo, solo anotas. Sin presión 👌")};
 }
 const INV=[
 ["1. Primero, tu colchón","Junta tu fondo de emergencia antes de invertir. Así, si pasa algo, no tienes que sacar tu inversión a la mala."],
@@ -631,7 +642,7 @@ function bindCj(k){if(!$("cjT"))return;$("sheet").querySelectorAll("[data-cat]")
 function sheetReparto(v){
   const ms=S.metas,ds=S.deudas.filter(d=>d.tipo==="debo"&&d.total>d.pag).sort((x,y)=>(x.total-x.pag)-(y.total-y.pag));
   const falta=d=>Math.max(0,d.total-d.pag),pend=pendTotal(mk(cur)),P=porc(),R={a:Math.round(v*P.aho/100),d:ds.length?Math.round(Math.min(falta(ds[0]),v*P.deu/100)):0};
-  const inv=S.cfg.plan==="invertir",fon=ms.find(m=>/emergencia/i.test(m.n)),mi=ms.find(m=>/invertir/i.test(m.n));
+  const inv=misPlanes().includes("invertir"),fon=ms.find(m=>/emergencia/i.test(m.n)),mi=ms.find(m=>/invertir/i.test(m.n));
   const op=ms.map(m=>[m.id,esc(m.n)]);if(!ms.length||(inv&&!fon))op.push(["+f","Fondo de emergencia"]);if(inv&&!mi)op.push(["+i","Para invertir"]);
   const fonOk=fon&&fon.ab>=fon.meta,sel=!inv?op[0][0]:fonOk?(mi?mi.id:"+i"):(fon?fon.id:"+f");
   const row=(sg,val,tip,extra)=>`<div class="rp" style="--c:${SEG[sg][3]}"><div class="rh"><span>${SEG[sg][0]}</span><b>${SEG[sg][1]}</b>${val}</div><p>${tip}</p>${extra||""}</div>`;
