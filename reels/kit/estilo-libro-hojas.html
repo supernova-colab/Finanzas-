@@ -1,0 +1,120 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:F;font-weight:900;src:url(node_modules/@fontsource/fraunces/files/fraunces-latin-900-normal.woff2)}
+@font-face{font-family:F;font-weight:700;src:url(node_modules/@fontsource/fraunces/files/fraunces-latin-700-normal.woff2)}
+@font-face{font-family:F;font-weight:700;font-style:italic;src:url(node_modules/@fontsource/fraunces/files/fraunces-latin-700-italic.woff2)}
+@font-face{font-family:I;font-weight:800;src:url(node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:I;font-weight:600;src:url(node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:C;src:url(node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{background:#110b20;width:1080px;height:1920px;overflow:hidden;font-family:I,sans-serif;color:#F3EBDD}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden}
+svg{position:absolute;inset:0}text{font-family:F}
+#grain{position:absolute;inset:0;background:url(grain0.png);opacity:.09;z-index:14;pointer-events:none;mix-blend-mode:overlay}
+#vig{position:absolute;inset:0;background:radial-gradient(820px 1150px at 50% 44%,transparent 52%,rgba(5,2,12,.62) 100%);z-index:12}
+.pill{position:absolute;top:92px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:12px 28px 12px 14px;border-radius:40px;background:#1b1430;box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 2px rgba(185,163,255,.35);font:800 30px I;letter-spacing:.1em;z-index:20;white-space:nowrap}
+.pill img{width:52px;height:52px;border-radius:50%}.pill b{color:#B9A3FF}
+#cap{position:absolute;top:1420px;left:50px;right:50px;height:150px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;font:800 64px/1 I;letter-spacing:-.02em;z-index:20}
+#cap span{padding:10px 16px 14px;border-radius:14px;color:rgba(243,235,221,.5);text-shadow:0 3px 8px rgba(0,0,0,.5)}
+#cap span.on{color:#fff}
+#cap span.hot{background:#8B5CF6;color:#fff;text-shadow:none}
+</style></head><body><div id="st"><svg id="bg" width="1080" height="1920"></svg><svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div class="pill"><img src="logo.png">1% MEJOR · <b>DÍA N</b></div><div id="cap"></div><div id="vig"></div><div id="grain"></div></div>
+<script>
+const OFF=0.3,END=26.6,WD=[{"t":"Deja","s":0,"e":0.32},{"t":"de","s":0.4,"e":0.48},{"t":"proponerte","s":0.56,"e":1.04},{"t":"leer","s":1.12,"e":1.28},{"t":"un","s":1.36,"e":1.44},{"t":"libro.","s":1.56,"e":1.92},{"t":"Lee","s":2.32,"e":2.56},{"t":"una","s":2.8,"e":2.96},{"t":"página.","s":3.12,"e":3.68},{"t":"Una","s":4.16,"e":4.24},{"t":"página","s":4.4,"e":4.72},{"t":"te","s":4.8,"e":4.88},{"t":"toma","s":4.96,"e":5.2},{"t":"un","s":5.36,"e":5.44},{"t":"par","s":5.52,"e":5.6},{"t":"de","s":5.68,"e":5.76},{"t":"minutos.","s":5.84,"e":6.4},{"t":"Al","s":6.8,"e":6.88},{"t":"año","s":6.96,"e":7.2},{"t":"son","s":7.36,"e":7.52},{"t":"trescientas","s":7.6,"e":8.32},{"t":"sesenta","s":8.4,"e":8.72},{"t":"y","s":8.76,"e":8.8},{"t":"cinco","s":8.88,"e":9.12},{"t":"páginas:","s":9.2,"e":10.08},{"t":"un","s":10.12,"e":10.16},{"t":"libro","s":10.24,"e":10.4},{"t":"completo,","s":10.48,"e":11.36},{"t":"y","s":11.4,"e":11.44},{"t":"todavía","s":11.6,"e":12.08},{"t":"te","s":12.16,"e":12.24},{"t":"sobran.","s":12.32,"e":13.12},{"t":"Reto","s":13.44,"e":13.68},{"t":"de","s":13.76,"e":13.84},{"t":"hoy:","s":13.88,"e":14.56},{"t":"deja","s":14.64,"e":14.8},{"t":"un","s":14.88,"e":14.96},{"t":"libro","s":15.04,"e":15.2},{"t":"junto","s":15.28,"e":15.52},{"t":"a","s":15.6,"e":15.64},{"t":"tu","s":15.68,"e":15.76},{"t":"cama","s":15.84,"e":16.08},{"t":"y","s":16.32,"e":16.4},{"t":"lee","s":16.52,"e":16.64},{"t":"una","s":16.88,"e":17.04},{"t":"página","s":17.2,"e":17.6},{"t":"antes","s":17.76,"e":17.92},{"t":"de","s":17.96,"e":18},{"t":"dormir.","s":18.08,"e":18.68},{"t":"Solo","s":18.88,"e":19.12},{"t":"una.","s":19.2,"e":19.52},{"t":"Mañana,","s":19.92,"e":20.64},{"t":"otro","s":20.76,"e":20.96},{"t":"1%.","s":21.04,"e":22.16},{"t":"Sígueme:","s":22.187,"e":22.96},{"t":"un","s":23.04,"e":23.12},{"t":"1%","s":23.36,"e":24.16},{"t":"cada","s":24.4,"e":24.64},{"t":"día.","s":24.72,"e":25.28}]
+;
+const words=WD.map(w=>({t:w.t.replace(/"/g,''),s:w.s+OFF,e:w.e+OFF}));
+const chunks=[];let cur=[];words.forEach(w=>{cur.push(w);if(cur.length>=4||/[.,:?]$/.test(w.t)){chunks.push(cur);cur=[]}});if(cur.length)chunks.push(cur);
+const cap=document.getElementById('cap');
+function caption(t){let c=chunks.find((ch,i)=>t>=ch[0].s-.05&&t<(chunks[i+1]?chunks[i+1][0].s-.05:END));if(!c){cap.innerHTML='';cap.dataset.k='';return}
+ const key=''+c[0].s;if(cap.dataset.k!=key){cap.dataset.k=key;cap.innerHTML=c.map(w=>`<span>${w.t.replace(/[.,:]$/,'')}</span>`).join('')}
+ [...cap.children].forEach((sp,i)=>{const w=c[i];sp.className=t>=w.s?(t<w.e+.08?'hot':'on'):''});const age=t-c[0].s;cap.style.transform=`translateY(${Math.max(0,1-age/.18)*20}px)`}
+const T=(k,after=0)=>{const w=words.find(x=>x.s>=after&&x.t.toLowerCase().replace(/[.,:]$/,'')==k);if(!w)throw new Error('no '+k);return w.s};
+const CR='#F3EBDD',PG='#FBF5E9',PG2='#E9DFCB',PU='#8B5CF6',PL='#B9A3FF',IN='#1b1430',DK='#2a1d4d',GO='#F6C66B';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,
+eb=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+const rnd=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const at=(x,y,s,{r=0,k=1,al=1,f=1}={})=>al<=0||k<=0?'':`<g transform="translate(${x},${y}) rotate(${r}) scale(${k})" opacity="${al}" ${f?'filter="url(#sh)"':''}>${s}</g>`;
+const tx=(s,x,y,z,f=CR,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${z}" font-weight="${o.w||900}" letter-spacing="${o.ls||0}" fill="${f}" style="${o.c?'font-family:C;':''}${o.i?'font-style:italic;':''}${o.n?'font-family:I;':''}" opacity="${o.al??1}">${s}</text>`;
+// renglones de texto en una página (centrada en 0,0)
+function lines(w,h,seed,n=9,al=.28){let s='';const lh=(h-90)/n;for(let i=0;i<n;i++){const ww=(w-80)*(i==n-1?.55:.78+.22*rnd(seed+i));s+=`<rect x="${-w/2+40}" y="${-h/2+48+i*lh}" width="${ww}" height="${Math.max(8,lh*.32)}" rx="${lh*.16}" fill="${IN}" opacity="${al}"/>`}return s}
+function page(w,h,seed,{fill=PG,n=9,num=''}={}){return `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="10" fill="${fill}"/>`+lines(w,h,seed,n)+(num?tx(num,w/2-34,h/2-22,30,IN,{w:700,i:1,a:'end',al:.6}):'')}
+// libro cerrado de frente
+function cover(w,h,title,{sub=''}={}){const s=`<rect x="${-w/2+16}" y="${-h/2+14}" width="${w}" height="${h}" rx="18" fill="${PG2}"/>`+[0,1,2,3].map(i=>`<line x1="${w/2+2}" x2="${w/2+2}" y1="${-h/2+30+i*4}" y2="${h/2-10}" stroke="${IN}" opacity=".12" stroke-width="2" transform="translate(${4+i*3},0)"/>`).join('')+
+ `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="18" fill="${PU}"/><rect x="${-w/2}" y="${-h/2}" width="46" height="${h}" rx="14" fill="#6d3fe0"/><rect x="${-w/2+80}" y="${-h/2+60}" width="${w-130}" height="${h-120}" rx="10" fill="none" stroke="${PL}" stroke-width="4" opacity=".7"/>`;
+ return s+title.map((l,i)=>tx(l,23,-h/2+190+i*h*.16,h*.13,'#fff',{ls:-1})).join('')+(sub?tx(sub,23,h/2-110,h*.055,PL,{n:1,w:800,ls:6}):'')}
+// libro abierto: dos páginas + hoja que da vuelta (fl 0..1)
+function openBook(PW,PH,fl,seed){let s=`<path d="M${-PW-24},${-PH/2+8} L${-PW-24},${PH/2+30} Q${-PW/2},${PH/2+14} 0,${PH/2+38} Q${PW/2},${PH/2+14} ${PW+24},${PH/2+30} L${PW+24},${-PH/2+8} Z" fill="${PU}"/>`;
+ s+=`<path d="M${-PW},${-PH/2} Q${-PW/2},${-PH/2-16} 0,${-PH/2+6} L0,${PH/2+14} Q${-PW/2},${PH/2-4} ${-PW},${PH/2+10} Z" fill="${PG}"/><path d="M0,${-PH/2+6} Q${PW/2},${-PH/2-16} ${PW},${-PH/2} L${PW},${PH/2+10} Q${PW/2},${PH/2-4} 0,${PH/2+14} Z" fill="${PG}"/>`;
+ s+=`<g transform="translate(${-PW/2},0)">${lines(PW,PH,seed,10,.22)}</g><g transform="translate(${PW/2},0)">${lines(PW,PH,seed+5,10,.22)}</g><rect x="-14" y="${-PH/2}" width="28" height="${PH+14}" fill="url(#gut)"/>`;
+ if(fl>0&&fl<1){const a=fl*Math.PI,px=PW*Math.cos(a),lift=Math.sin(a)*46,sh=Math.abs(Math.cos(a));
+  s+=`<path d="M0,${-PH/2+6} Q${px/2},${-PH/2-16-lift} ${px},${-PH/2-lift*.6} L${px},${PH/2+10-lift*.3} Q${px/2},${PH/2-4-lift*.5} 0,${PH/2+14} Z" fill="${fl<.5?PG:PG2}" opacity="1"/><path d="M0,${-PH/2+6} L${px},${-PH/2-lift*.6} L${px},${PH/2+10-lift*.3} L0,${PH/2+14}Z" fill="${IN}" opacity="${(1-sh)*.18}"/>`}
+ return s}
+function ring(R,k,lbl){const a=k*359.9*Math.PI/180;let s=`<circle r="${R+22}" fill="${DK}"/><circle r="${R}" fill="none" stroke="${IN}" stroke-width="26"/>`;
+ if(k>0)s+=`<path d="M0,${-R} A${R},${R} 0 ${k>.5?1:0} 1 ${Math.sin(a)*R},${-Math.cos(a)*R}" fill="none" stroke="${PL}" stroke-width="26" stroke-linecap="round"/>`;
+ for(let i=0;i<12;i++)s+=`<rect x="-3" y="${-R+24}" width="6" height="${i%3?12:24}" rx="3" fill="${CR}" opacity=".5" transform="rotate(${i*30})"/>`;return s+lbl}
+const tLib=T('libro'),tLee=T('lee'),tPag=T('página'),tUna2=T('una',tPag+.1),tMin=T('minutos'),tPar=T('par'),tAl=T('al'),tTres=T('trescientas'),tPags=T('páginas',tTres),tLib2=T('libro',tPags),tComp=T('completo'),tSob=T('sobran'),tReto=T('reto'),tDeja2=T('deja',tReto),tLib3=T('libro',tReto),tCama=T('cama'),tLee2=T('lee',tCama),tPag3=T('página',tLee2),tDorm=T('dormir'),tSolo=T('solo'),tUna4=T('una',tSolo),tMan=T('mañana'),tOtro=T('otro'),tUno=T('1%',tOtro),tSig=T('sígueme'),tFin=T('un',tSig);
+const SC=[[0,tUna2-.2],[tUna2-.2,tAl-.2],[tAl-.2,tReto-.2],[tReto-.2,tMan-.2],[tMan-.2,END+1]];
+// cambio de escena: como dar vuelta a la hoja (la escena sale a la izquierda, la nueva entra de la derecha)
+function scene(t,i,fn){const[a,b]=SC[i];if(t<a-.02||t>b+.4)return'';const inn=i==0?1:eo(p(t,a,a+.45)),out=i==SC.length-1?0:eio(p(t,b-.05,b+.35));if(out>=1)return'';
+ const x=(1-inn)*1200-out*1300,sk=(1-inn)*-8+out*8;return `<g transform="translate(${x},0) skewY(${sk*.3})" opacity="${cl(1-out*1.3)*cl(inn*1.6)}">${fn()}</g>`}
+const MC=document.createElement('canvas').getContext('2d');function title(s,y,k,{z=96,fill=CR,box=0}={}){if(k<=0)return'';MC.font=`900 ${z}px F`;const w=MC.measureText(s).width+z*.8;return `<g transform="translate(540,${y+(1-k)*-40})" opacity="${cl(k*2)}">${box?`<rect x="${-w/2}" y="${-z*.82}" width="${w}" height="${z*1.18}" rx="20" fill="${PU}"/>`:''}${tx(s,0,z*.02,z,fill,{ls:-1})}</g>`}
+function draw(t){let s=`<defs><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#04010a" flood-opacity=".6"/></filter><linearGradient id="gut" x1="0" x2="1"><stop offset="0" stop-color="${IN}" stop-opacity="0"/><stop offset=".5" stop-color="${IN}" stop-opacity=".22"/><stop offset="1" stop-color="${IN}" stop-opacity="0"/></linearGradient><radialGradient id="lamp"><stop offset="0" stop-color="${GO}" stop-opacity=".55"/><stop offset="1" stop-color="${GO}" stop-opacity="0"/></radialGradient></defs>`;
+ // 0 · gancho: el libro entero pesa; una página flota
+ s+=scene(t,0,()=>{let o='';const swap=p(t,tLee-.15,tLee+.2);
+  o+=title('¿UN LIBRO ENTERO?',360,1-swap>0?eo(p(t,-.3,.15))*(1-swap):0,{z:84});
+  o+=title('SOLO 1 PÁGINA',360,eo(p(t,tLee-.05,tLee+.3)),{z:96,box:1,fill:'#fff'});
+  const drop=eb(p(t,-.35,.35)),heavy=t>tLib?Math.sin((t-tLib)*34)*10*Math.exp(-(t-tLib)*5):0,go=eio(p(t,tLee-.1,tLee+.45));
+  if(go<1)o+=at(540+heavy+go*-120,lerp(-300,860,drop)+go*700,cover(470,640,['EL LIBRO','ENTERO'],{sub:'300 PÁGINAS'}),{r:-3+heavy*.3-go*25,al:1-go*.6});
+  const pg=eo(p(t,tLee+.05,tPag+.2)),fl=Math.sin(t*3.1)*4;
+  if(pg>0)o+=at(lerp(560,540,pg),lerp(900,860,pg)+Math.sin(t*2.4)*10,page(470,620,3,{num:'1'})+`<text x="-170" y="-190" font-size="150" font-weight="900" fill="${PU}" style="font-family:F">1</text>`,{k:lerp(.3,1,pg),r:lerp(40,-4,pg)+fl,al:cl(pg*2)});
+  return o});
+ // 1 · un par de minutos
+ s+=scene(t,1,()=>{let o=title('UN PAR DE MINUTOS',360,1,{z:78});
+  o+=at(330,880+Math.sin(t*2.4)*8,page(400,540,3,{num:'1'})+`<text x="-148" y="-160" font-size="128" font-weight="900" fill="${PU}" style="font-family:F">1</text>`,{r:-4});
+  const k=eio(p(t,tPar-.15,tMin+.45)),mm=k>.98?'2':(k>.5?'1':'0');
+  o+=at(790,880,ring(150,k,tx(Math.min(2,k*2).toFixed(1).replace('.0',''),0,26,104,CR)+tx('min',0,86,40,PL,{n:1,w:800})),{k:eb(p(t,tUna2-.05,tUna2+.35))});
+  const d=eo(p(t,tMin+.2,tMin+.55));if(d>0)o+=at(560,1230,tx('menos que un video corto',0,0,64,PL,{c:1}),{al:d,f:0});
+  return o});
+ // 2 · 365 páginas = un libro completo, y sobran
+ s+=scene(t,2,()=>{let o='';const n=Math.max(1,Math.round(lerp(1,365,eio(p(t,tTres-.05,tPags+.15))))),bk=eio(p(t,tLib2-.2,tComp+.15));
+  o+=title('EN UN AÑO',330,1-bk,{z:76,fill:PL});o+=title('UN LIBRO COMPLETO',330,eo(p(t,tLib2,tComp+.1)),{z:76,box:1,fill:'#fff'});
+  const pop=t>tPags?1+.1*Math.exp(-(t-tPags)*7):1;
+  o+=`<g opacity="${cl(1-bk*1.4)}" transform="translate(540,640) scale(${pop})">${tx(n,0,0,250,CR,{ls:-6})}${tx('PÁGINAS',0,82,54,PL,{n:1,w:800,ls:12})}</g>`;
+  // la pila de hojas crece (1 renglón = varias hojas)
+  const hgt=lerp(10,300,eio(p(t,tTres-.05,tPags+.15)));let st='';const nn=Math.round(hgt/8);
+  for(let i=0;i<nn;i++){const y=-i*8,j=(rnd(i)-.5)*14*(1-bk);st+=`<rect x="${-230+j}" y="${y-7}" width="460" height="7" rx="2" fill="${i%2?PG:PG2}"/>`}
+  const cw=bk;// la cubierta envuelve la pila
+  o+=at(540,1200-lerp(0,120,bk),`<g transform="scale(${lerp(1,.92,bk)})">${st}${cw>0?`<rect x="-246" y="${-hgt-22}" width="492" height="${hgt+30}" rx="14" fill="${PU}" opacity="${cw}"/><rect x="-246" y="${-hgt-22}" width="${492}" height="30" rx="12" fill="#6d3fe0" opacity="${cw}"/>`+tx('1 LIBRO',0,-hgt/2+20,84,'#fff',{al:cl(cw*1.5-.5)}):''}</g>`);
+  // y te sobran
+  const sb=p(t,tSob-.15,tSob+.6);if(sb>0)[0,1,2].forEach(i=>{const e=eo(cl(sb*1.4-i*.18));o+=at(540+(i-1)*250*e,lerp(1000,760+(i%2)*40,e),page(150,200,40+i,{n:5}),{r:(i-1)*18*e,al:cl(e*3),k:lerp(.4,1,e)})});
+  const sl=eo(p(t,tSob+.1,tSob+.5));if(sl>0)o+=at(540,1290,tx('y te sobran',0,0,72,GO,{c:1}),{al:sl,f:0});
+  return o});
+ // 3 · reto: libro junto a la cama, una página antes de dormir
+ s+=scene(t,3,()=>{let o=title('RETO DE HOY',340,1,{z:88,box:1,fill:'#fff'});const zm=eio(p(t,tLee2-.25,tLee2+.35));
+  const room=()=>{let r='';// ventana con luna
+   r+=`<g transform="translate(250,640)"><rect x="-130" y="-150" width="260" height="300" rx="16" fill="#1a1236" stroke="${DK}" stroke-width="14"/><line x1="0" x2="0" y1="-150" y2="150" stroke="${DK}" stroke-width="10"/><line x1="-130" x2="130" y1="0" y2="0" stroke="${DK}" stroke-width="10"/><circle cx="58" cy="-72" r="40" fill="${CR}"/><circle cx="76" cy="-84" r="36" fill="#1a1236"/></g>`;
+   // cama
+   const ck=t>tCama?Math.exp(-(t-tCama)*5):0;
+   r+=`<g transform="translate(330,1050)"><rect x="-280" y="-40" width="560" height="150" rx="26" fill="${DK}"/><rect x="-300" y="-190" width="44" height="320" rx="18" fill="#3a2a66"/><rect x="-250" y="-90" width="170" height="70" rx="30" fill="${CR}"/><path d="M-70,-60 L270,-60 Q285,-60 285,-40 L285,40 L-70,40Z" fill="${PU}" opacity="${.85+ck*.15}"/><rect x="-280" y="100" width="22" height="60" fill="#3a2a66"/><rect x="258" y="100" width="22" height="60" fill="#3a2a66"/></g>`;
+   // buró + lámpara
+   r+=`<g transform="translate(820,1080)"><ellipse cx="0" cy="-330" rx="260" ry="260" fill="url(#lamp)" opacity="${.5+.5*p(t,tDorm-.3,tDorm+.2)}"/><rect x="-130" y="-60" width="260" height="190" rx="14" fill="#3a2a66"/><rect x="-110" y="20" width="220" height="10" rx="5" fill="${IN}" opacity=".4"/><rect x="-6" y="-210" width="12" height="150" fill="${CR}" opacity=".7"/><path d="M-70,-200 L70,-200 L44,-290 L-44,-290Z" fill="${GO}"/></g>`;
+   const bd=eb(p(t,tLib3-.1,tLib3+.35));if(bd>0)r+=at(760,lerp(700,1005,bd),`<rect x="-80" y="-18" width="160" height="40" rx="8" fill="${PG2}"/><rect x="-86" y="-26" width="172" height="32" rx="8" fill="${PU}"/>`,{r:lerp(-25,0,bd)});
+   return r};
+  if(zm<1)o+=`<g transform="translate(${760*zm},${1000*zm}) scale(${1+zm*2.2}) translate(${-760*zm},${-1000*zm})" opacity="${1-zm}">${room()}</g>`;
+  if(zm>0){const fl=eio(p(t,tPag3-.25,tPag3+.5));o+=`<g opacity="${zm}">`+at(540,860,`<ellipse cx="0" cy="-80" rx="620" ry="460" fill="url(#lamp)" opacity=".55"/>`+openBook(360,520,fl,61),{k:lerp(.6,1,zm),f:1})+`</g>`;
+   const ct=p(t,tPag3+.1,tPag3+.5);if(ct>0)o+=at(540,1220,tx('1 página · antes de dormir',0,0,58,GO,{c:1}),{al:eo(ct),f:0});
+   const so=p(t,tSolo-.08,tSolo+.2);if(so>0)o+=at(820,560,`<circle r="128" fill="${PU}"/><circle r="112" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 9"/>`+tx('SOLO',0,-12,52,'#fff',{n:1,w:800,ls:4})+tx('UNA',0,52,62,'#fff'),{k:lerp(2,1,eo(so)),al:cl(so*3),r:-12})}
+  return o});
+ // 4 · cierre
+ s+=scene(t,4,()=>{const sg=eio(p(t,tSig-.15,tSig+.35));let o=title('MAÑANA, OTRO',340,1,{z:86});
+  const u=p(t,tUno-.1,tUno+.15);if(u>0)o+=at(540,640,`<rect x="-260" y="-150" width="520" height="300" rx="34" fill="${PU}"/>`+tx('1%',0,95,260,'#fff',{ls:-8}),{k:lerp(1.6,1,eo(u)),al:cl(u*3),r:-2});
+  if(sg<1){const c=eio(p(t,tUno+.2,tUno+.7));o+=`<g transform="translate(0,${sg*700})">`+at(540,1080,page(330,300,90,{n:0})+`<rect x="-165" y="-150" width="330" height="70" rx="10" fill="${PL}"/>`+tx('DÍA',0,-100,46,IN,{n:1,w:800,ls:6})+`<g transform="translate(0,${-c*0}) scale(1,${Math.max(.04,Math.abs(1-2*c))})">${tx(c<.5?9:10,0,98,190,c<.5?IN:PU)}</g>`,{r:-2})+`</g>`}
+  if(sg>0){o+=`<g transform="translate(0,${(1-sg)*700})">`+at(540,1020,`<circle r="122" fill="${CR}"/><clipPath id="lc"><circle r="106"/></clipPath><image href="logo.png" x="-106" y="-106" width="212" height="212" clip-path="url(#lc)"/>`)+tx('@supernova.digitall',540,1230,60,CR,{n:1,w:800})+`</g>`;
+   const f=eo(p(t,tFin-.1,tFin+.3));o+=tx('un 1% cada día',540,1315,62,PL,{c:1,al:f})}return o});
+ return s}
+// fondo: estantes con lomos de libros muy tenues
+document.getElementById('bg').innerHTML=(()=>{let s=`<rect width="1080" height="1920" fill="#120c22"/><radialGradient id="gl" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#2a1d4d" stop-opacity=".9"/><stop offset="1" stop-color="#120c22" stop-opacity="0"/></radialGradient>`;
+ s+=`<g id="shelf" opacity=".22">`;[[230,0],[1700,7]].forEach(([y,sd])=>{let x=-20,i=0;while(x<1100){const w=26+rnd(sd+i)*38,h=110+rnd(sd+i+50)*80;s+=`<rect x="${x}" y="${y-h}" width="${w}" height="${h}" rx="5" fill="${i%4==1?'#4b3590':'#2c2052'}"/>`;x+=w+5;i++}s+=`<rect x="-20" y="${y}" width="1120" height="14" fill="#2c2052"/>`});
+ s+=`</g><rect width="1080" height="1920" fill="url(#gl)"/>`;return s})();
+window.setT=t=>{document.getElementById('sv').innerHTML=draw(t);caption(t);const q=Math.floor(t*12);document.getElementById('shelf').setAttribute('transform',`translate(${Math.sin(t*.3)*14},0)`);document.getElementById('grain').style.backgroundImage='url(grain'+(q%4)+'.png)'};
+setT(0);document.fonts.load('900 60px F').then(()=>document.fonts.load('800 60px I')).then(()=>document.fonts.load('60px C')).then(()=>setT(0));
+</script></body></html>
