@@ -246,6 +246,16 @@ details.ls{border-bottom:1px solid var(--line);padding:14px 0}details.ls:last-ch
  .log{font-size:12px}.lg{grid-template-columns:48px 80px 1fr;padding:10px 0}
  .r5{gap:22px}.it{padding:14px 4px}
  .tipline{margin-top:18px;padding-top:16px}
+.cj{margin:2px 0 18px;padding:12px 14px;border-radius:14px;background:rgba(139,92,246,.10);font-size:13px;line-height:1.5;color:#d8d4e0}
+.rp{padding:16px 0;border-bottom:1px solid var(--line)}
+.rp .rh{display:flex;align-items:center;gap:12px}
+.rp .rh>span{font-size:20px}
+.rp .rh b{flex:1;font-size:15px}
+.rp .rh input{width:112px;padding:10px 12px;text-align:right;font-weight:700}
+.rp .rh strong{font-size:17px}
+.rp p{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}
+.rp .cats{margin-top:12px}
+.rp:last-of-type{border:0;margin-bottom:12px}
  .scope{margin:18px 0 0}
 }
 .bell{position:relative;flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center}
@@ -524,6 +534,56 @@ function vAprende(k){
   <div class="card w6"><h3>Lecciones rápidas</h3><div class="sub">Lo básico para que tu dinero rinda. Toca una para leerla.</div>${TIPS.map(([t,b])=>`<details class="ls"><summary>${t}</summary><p>${b}</p></details>`).join("")}</div>`;
 }
 function calcRes(v){return [["En 6 meses",6],["En 1 año",12],["En 3 años",36],["En 5 años",60]].map(([l,n])=>`<div><small>${l}</small><b>${money(v*n)}</b></div>`).join("")}
+const CONS={in:{
+"Clientes":"Antes de sentirlo tuyo, quita lo que te costó hacer el trabajo. De lo que queda, págate primero.",
+"Ventas":"No todo es ganancia: separa lo que necesitas para volver a surtir y aparta tu ahorro de lo demás.",
+"Sueldo":"Págate primero: aparta tu ahorro hoy mismo, antes de gastar. Lo que esperas que sobre, casi nunca sobra.",
+"Cobros":"Este dinero ya no contabas con tenerlo: buen momento para bajar una deuda o subir tu ahorro.",
+"Otros":"¿Dinero extra? Prueba mitad para tu ahorro o tus deudas y mitad para ti."},
+out:{
+"Comida":"Con lista y sin hambre se gasta menos. Llevar comida unos días a la semana se nota a fin de mes.",
+"Casa / Renta":"Procura que no pase de un tercio de lo que ganas. Apártalo en cuanto te paguen.",
+"Servicios":"Paga antes de la fecha para no dar recargos. Y revisa qué suscripciones ya no usas.",
+"Transporte":"Junta tus vueltas en un solo viaje y aparta un poco para el mantenimiento.",
+"Negocio":"Antes de comprar: ¿esto te ayuda a vender más o puede esperar?",
+"Personal":"Si no lo tenías planeado, espera 48 horas. Muchas veces ya no lo vas a querer.",
+"Salud":"En salud no se recorta. Para esto sirve tu fondo de emergencia.",
+"Diversión":"Disfrútalo sin culpa, pero que salga de tus gustos (máximo 30%) y no de tu ahorro.",
+"Deudas":"Paga siempre más del mínimo. Lo extra, a la deuda que te cobre más intereses.",
+"Ahorro":"¡Bien! Guárdalo en otra cuenta: lo que no ves, no te lo gastas.",
+"Otros":"Ponle nombre en Concepto. Lo que no se sabe en qué se fue, es lo que más se escapa."}};
+const cj=t=>`<div class="cj">💡 <span id="cjT">${t}</span></div>`;
+function bindCj(k){$("sheet").querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{$("cjT").textContent=CONS[k][b.dataset.cat]||""}))}
+/* Reparte un ingreso: ahorro y abono a deuda se registran; pagos y día a día son solo guía. */
+function reparto(v,pend,debe){
+  const a=Math.round(v*ppct()/100),d=Math.round(Math.min(debe,v*.1)),p=Math.round(Math.min(pend,v*.5));
+  return {a,d,p,q:Math.round(v)-a-d-p};
+}
+function sheetReparto(v){
+  const ms=S.metas,ds=S.deudas.filter(d=>d.tipo==="debo"&&d.total>d.pag).sort((x,y)=>(x.total-x.pag)-(y.total-y.pag));
+  const falta=d=>Math.max(0,d.total-d.pag),pend=pendTotal(mk(cur)),R=reparto(v,pend,ds.length?falta(ds[0]):0);
+  const row=(ic,t,val,tip,extra)=>`<div class="rp"><div class="rh"><span>${ic}</span><b>${t}</b>${val}</div><p>${tip}</p>${extra||""}</div>`;
+  const inp=(id,n,l)=>`<input id="${id}" inputmode="decimal" aria-label="${l}" value="${n}">`;
+  openSheet(`<h2>Te entraron ${money(v)}</h2><div class="ex">Así te conviene repartirlo. Cambia los montos como quieras.</div>
+  ${row("🐷","Págate primero",inp("ra",R.a,"Monto para ahorro"),`Tu ${ppct()}%, antes de gastar en otra cosa.`,ms.length>1?chips("rm",ms.map(m=>[m.id,esc(m.n)]),ms[0].id):ms.length?`<p>Va a tu meta: ${esc(ms[0].n)}</p>`:"<p>Se crea tu primera meta: Fondo de emergencia</p>")}
+  ${ds.length?row("💳","Baja tus deudas",inp("rd",R.d,"Monto para deuda"),ds.length>1?"Empieza por la que te cobre más intereses. Si ninguna cobra, por la más chica.":"Abonar un poco extra hace que termines antes.",ds.length>1?chips("rq",ds.map(d=>[d.id,esc(d.n)+" · "+money(falta(d))]),ds[0].id):`<p>${esc(ds[0].n)} · te falta ${money(falta(ds[0]))}</p>`):""}
+  ${pend?row("📅","Guarda para tus pagos",`<strong>${money(R.p)}</strong>`,`Este mes te falta pagar ${money(pend)}. Deja esto sin tocar.`):""}
+  ${row("🛒","Para tu día a día",`<strong id="rr"></strong>`,`<span id="rg"></span>`)}
+  <button class="btn p" id="ok">Apartar ahora</button><button class="btn" id="no" style="width:100%;margin-top:10px">Ahora no</button>`);
+  $("sheet").scrollTop=0;$("toast").classList.remove("on");$("toast").style.pointerEvents="none";
+  if($("rm"))bindChips("rm");if($("rq"))bindChips("rq");
+  const val=id=>$(id)?num(id):0;
+  const calc=()=>{const q=v-val("ra")-val("rd")-R.p;$("rr").textContent=money(q);$("rr").style.color=q<0?"var(--debo)":"";
+    $("rg").textContent=q<0?"Estás apartando más de lo que alcanza. Baja un poco los montos.":`De aquí, máximo ${money(Math.min(q,v*.3))} para gustos.`};
+  $("ra").oninput=calc;if($("rd"))$("rd").oninput=calc;calc();
+  $("no").onclick=closeSheet;
+  $("ok").onclick=()=>{const x=val("ra"),y=val("rd");if(!x&&!y)return toast("Escribe cuánto apartar");if(x+y>v)return toast("Es más de lo que te entró");
+    const d=y&&(ds.find(q=>q.id===selChip("rq"))||ds[0]);if(d&&y>falta(d))return toast(`A ${d.n} solo le debes ${money(falta(d))}`);
+    if(x){let m=ms.find(q=>q.id===selChip("rm"))||ms[0];if(!m){const avg=avgGasto();m={id:uid(),n:"Fondo de emergencia",meta:Math.round(avg?avg*3:x*10),ab:0};S.metas.push(m)}
+      m.ab+=x;S.movs.push({id:uid(),t:"out",m:x,c:"Ahorro: "+m.n,cat:"Ahorro",f:defDate(),cta:defCta()})}
+    if(d){d.pag+=y;S.movs.push({id:uid(),t:"out",m:y,c:"Abono: "+d.n,cat:"Deudas",f:defDate(),cta:defCta()})}
+    done(x&&d?"Apartado y abonado ✓ Bien hecho":x?"Apartado ✓ Bien hecho":"Abonado ✓ Una deuda menos pesada")};
+}
 function sheetPP(v,intro){
   const ms=S.metas;const avg=avgGasto();
   openSheet(`<h2>💜 Págate primero</h2><div class="ex" style="margin-bottom:16px">${intro||""}Aparta <b>${money(v)}</b> antes de gastarlo. Lo que no ves, no te lo gastas.</div>
@@ -777,11 +837,12 @@ function form(k,obj){
     f.innerHTML=`<div class="f"><label>Monto</label><input id="fm" class="money" inputmode="decimal" placeholder="$0" value="${m.m||""}"></div>
     <div class="f"><label>Concepto</label><input id="fc" placeholder="${k==="in"?"Ej. pago de cliente":"Ej. súper, gasolina…"}" value="${esc(m.c||"")}"></div>
     <div class="f"><label>Categoría</label>${catsHtml(list,m.cat||(k==="in"?"Clientes":"Comida"))}</div>
+    ${obj?"":cj(CONS[k][k==="in"?"Clientes":"Comida"])}
     <div class="f"><label>${k==="in"?"¿Dónde entró?":"¿Con qué pagaste?"}</label>${chips("ct",ctaItems(),m.cta&&ctaOf(m.cta)?m.cta:defCta())}</div>
     <div class="f"><label>Fecha</label><input id="ff" type="date" value="${m.f||defDate()}"></div>
     ${S.cfg.biz?`<div class="f"><label>¿De quién es?</label><div class="seg" id="bz"><button type="button" data-b="0" class="${m.biz?"":"on"}">Personal</button><button type="button" data-b="1" class="${m.biz?"on":""}">Negocio</button></div></div>`:""}
     <button class="btn p" id="ok">${obj?"Guardar cambios":"Agregar "+(k==="in"?"ingreso":"egreso")}</button>${obj?`<button class="btn del" id="del" style="width:100%;margin-top:10px">Borrar</button>`:""}`;
-    bindCats();bindChips("ct");
+    bindCats();bindChips("ct");if(!obj)bindCj(k);
     if($("bz"))$("bz").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("bz").querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
     const isBiz=()=>!!($("bz")&&$("bz").querySelector(".on").dataset.b==="1");
     $("ok").onclick=()=>{const v=num("fm");if(!v)return toast("Escribe el monto");const cta=selChip("ct");S.cfg.lastCta=cta;
@@ -789,7 +850,7 @@ function form(k,obj){
       else S.movs.push({id:uid(),t:k,m:v,c:$("fc").value.trim(),cat:selCat(),f:$("ff").value||today(),biz:isBiz(),cta});
       let msg=obj?"Cambios guardados":(k==="in"?"Ingreso agregado":"Egreso agregado");
       if(!obj&&k==="out"){const mi=monthTotals(mk(cur)).i;const cat=selCat();if(GUSTOS.includes(cat)&&mi&&v>=mi*.05)msg=`Anotado. Eso es el ${Math.round(v/mi*100)}% de lo que ganaste este mes. ¿Lo necesitabas o lo querías? 🤔`;else if(v<=150&&cat!=="Ahorro"){const n=MV().filter(m=>m.t==="out"&&inMonth(m.f,mk(cur))&&m.m<=150).length+1;if(n>=5)msg=`Anotado. Ya van ${n} gastos hormiga este mes 🐜`}}
-      done(msg);if(!obj&&k==="in"&&ppct()>0&&S.cfg.ppAsk!==false)setTimeout(()=>sheetPP(v*ppct()/100,`Te entraron <b>${money(v)}</b>. `),450)};
+      done(msg);if(!obj&&k==="in"&&ppct()>0&&S.cfg.ppAsk!==false)setTimeout(()=>sheetReparto(v),450)};
     if(obj)$("del").onclick=()=>{S.movs=S.movs.filter(x=>x!==obj);done("Borrado")};
   }
   if(k==="pago"){
@@ -798,6 +859,7 @@ function form(k,obj){
     <div class="row2"><div class="f"><label>Monto</label><input id="fm" inputmode="decimal" placeholder="$0" value="${p.m||""}"></div><div class="f"><label>Fecha límite</label><input id="ff" type="date" value="${p.f||defDate()}"></div></div>
     <div class="f"><label>Categoría</label>${catsHtml(CAT_OUT,p.cat||"Servicios")}</div>
     <div class="f"><div class="tog">Se repite cada mes<button type="button" class="sw ${p.rep?"on":""}" id="rep"></button></div></div>
+    ${obj?"":cj("Si es fijo, márcalo como mensual. Así, cuando te paguen, la app te dice cuánto guardar para esto.")}
     <button class="btn p" id="ok">${obj?"Guardar cambios":"Agregar pago"}</button>${obj?`<button class="btn del" id="del" style="width:100%;margin-top:10px">Borrar pago</button>`:""}`;
     bindCats();$("rep").onclick=e=>e.target.classList.toggle("on");
     $("ok").onclick=()=>{const v=num("fm");const c=$("fc").value.trim();if(!c||!v)return toast("Escribe qué es y el monto");
@@ -809,6 +871,7 @@ function form(k,obj){
     const m=obj||{};
     f.innerHTML=`<div class="f"><label>Nombre de la meta</label><input id="fc" placeholder="Ej. fondo de emergencia" value="${esc(m.n||"")}"></div>
     <div class="row2"><div class="f"><label>Meta</label><input id="fm" inputmode="decimal" placeholder="$0" value="${m.meta||""}"></div><div class="f"><label>Ya tengo</label><input id="fa" inputmode="decimal" placeholder="$0" value="${obj?m.ab:""}"></div></div>
+    ${obj?"":cj("Empieza por un fondo de emergencia de 3 meses de gastos. Aunque sea poquito, lo que cuenta es hacerlo cada vez que te paguen.")}
     <button class="btn p" id="ok">${obj?"Guardar cambios":"Crear meta"}</button>${obj?`<button class="btn del" id="del" style="width:100%;margin-top:10px">Borrar meta</button>`:""}`;
     $("ok").onclick=()=>{const v=num("fm"),c=$("fc").value.trim();if(!c||!v)return toast("Escribe el nombre y la meta");
       if(obj)Object.assign(obj,{n:c,meta:v,ab:num("fa")});else S.metas.push({id:uid(),n:c,meta:v,ab:num("fa")});done(obj?"Cambios guardados":"Meta creada")};
@@ -820,6 +883,7 @@ function form(k,obj){
     <div class="f"><label>${d.tipo==="debo"?"¿A quién o qué?":"¿Quién te debe?"}</label><input id="fc" placeholder="${d.tipo==="debo"?"Ej. tarjeta, préstamo":"Ej. cliente"}" value="${esc(d.n||"")}"></div>
     <div class="row2"><div class="f"><label>Total</label><input id="fm" inputmode="decimal" placeholder="$0" value="${d.total||""}"></div><div class="f"><label>Ya ${d.tipo==="debo"?"pagué":"me pagaron"}</label><input id="fa" inputmode="decimal" placeholder="$0" value="${obj?d.pag:""}"></div></div>
     ${d.tipo==="debo"?(()=>{const lp=obj&&S.pagos.find(x=>x.did===obj.id);return `<div class="f"><div class="tog">Tiene mensualidad fija<button type="button" class="sw ${lp?"on":""}" id="mens"></button></div></div><div class="row2" id="mensF" style="display:${lp?"grid":"none"}"><div class="f"><label>Mensualidad</label><input id="mm" inputmode="decimal" placeholder="$0" value="${lp?lp.m:""}"></div><div class="f"><label>Siguiente pago</label><input id="mf" type="date" value="${lp?lp.f:defDate()}"></div></div>`})():""}
+    ${obj?"":cj(d.tipo==="debo"?"Ponle mensualidad y cada vez que te entre dinero te sugiero cuánto abonar. Evita sacar otra deuda para pagar esta.":"Acuerda una fecha y anótala. Cuando te paguen, aparta una parte antes de gastarlo.")}
     <button class="btn p" id="ok">${obj?"Guardar cambios":"Agregar"}</button>${obj?`<button class="btn del" id="del" style="width:100%;margin-top:10px">Borrar</button>`:""}`;
     if(!obj){$("seg2").querySelectorAll("button").forEach(b=>b.onclick=()=>form(b.dataset.k))}
     if($("mens"))$("mens").onclick=e=>{e.target.classList.toggle("on");$("mensF").style.display=e.target.classList.contains("on")?"grid":"none"};
