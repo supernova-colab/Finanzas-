@@ -1,4 +1,4 @@
-/* ===== Redes · vistas en vivo de Instagram, TikTok y Facebook (se actualizan cada hora) ===== */
+/* ===== Redes · vistas en vivo de Instagram, TikTok y Facebook (se actualizan 10 am y 8 pm) ===== */
 (function(){
 const RED={instagram:['Instagram','#FF5DA2','IG'],tiktok:['TikTok','#38E1FF','TT'],facebook:['Facebook','#5B8CFF','FB']};
 const fmt=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(1)+' M':n>=1e4?Math.round(n/1e3)+' mil':n>=1e3?(n/1e3).toFixed(1)+' mil':String(n);
@@ -43,7 +43,7 @@ window.secRedesCuerpo=function(){
    </div>`}).join('')}
   </div>`;
 };
-window.secRedes=function(){ return `<div class="sec"><h2>Tus redes · vistas en vivo</h2><span>se actualiza cada hora</span></div><div id="redes-box">${secRedesCuerpo()}</div>` };
+window.secRedes=function(){ return `<div class="sec"><h2>Tus redes · vistas en vivo</h2><span>se actualiza 10 am y 8 pm</span></div><div id="redes-box">${secRedesCuerpo()}</div>` };
 window.rRedes=function(){
   const D=datos(); const p=[];
   for(const [k,[n]] of Object.entries(RED)){ const x=D[k];
