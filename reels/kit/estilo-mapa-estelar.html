@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2)}
+@font-face{font-family:O;font-weight:800;src:url(node_modules/@fontsource/outfit/files/outfit-latin-800-normal.woff2)}
+@font-face{font-family:O;font-weight:600;src:url(node_modules/@fontsource/outfit/files/outfit-latin-600-normal.woff2)}
+@font-face{font-family:C;src:url(node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{background:#0c0820;width:1080px;height:1920px;overflow:hidden;font-family:O,sans-serif;color:#F4F0FF}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden}
+svg{position:absolute;inset:0}
+#grain{position:absolute;inset:0;opacity:.08;z-index:14;pointer-events:none;mix-blend-mode:overlay}
+#vig{position:absolute;inset:0;background:radial-gradient(820px 1150px at 50% 44%,transparent 55%,rgba(4,2,14,.6) 100%);z-index:12}
+.pill{position:absolute;top:92px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:12px 28px 12px 14px;border-radius:40px;background:#191136;box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 2px rgba(185,163,255,.35);font:800 30px O;letter-spacing:.1em;z-index:20;white-space:nowrap}
+.pill img{width:52px;height:52px;border-radius:50%}.pill b{color:#B9A3FF}
+#cap{position:absolute;top:1420px;left:50px;right:50px;height:150px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;font:800 64px/1 O;letter-spacing:-.01em;z-index:20}
+#cap span{padding:10px 16px 14px;border-radius:14px;color:rgba(244,240,255,.5);text-shadow:0 3px 8px rgba(0,0,0,.5)}
+#cap span.on{color:#fff}#cap span.hot{background:#8B5CF6;color:#fff;text-shadow:none}
+</style></head><body><div id="st"><svg id="bg" width="1080" height="1920"></svg><svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div class="pill"><img src="logo.png">1% MEJOR · <b>DÍA N</b></div><div id="cap"></div><div id="vig"></div><div id="grain"></div></div>
+<script>
+const OFF=0.25,END=28.4,WD=[{"t": "Deja", "s": 0.0, "e": 0.381}, {"t": "de", "s": 0.457, "e": 0.533}, {"t": "pelearte", "s": 0.61, "e": 1.067}, {"t": "con", "s": 1.143, "e": 1.219}, {"t": "la", "s": 1.257, "e": 1.295}, {"t": "alarma.", "s": 1.448, "e": 1.905}, {"t": "Acuéstate", "s": 2.21, "e": 2.743}, {"t": "quince", "s": 2.895, "e": 3.2}, {"t": "minutos", "s": 3.276, "e": 3.657}, {"t": "antes.", "s": 3.733, "e": 4.381}, {"t": "En", "s": 4.571, "e": 4.648}, {"t": "una", "s": 4.724, "e": 4.8}, {"t": "noche", "s": 4.876, "e": 5.257}, {"t": "casi", "s": 5.333, "e": 5.638}, {"t": "ni", "s": 5.676, "e": 5.714}, {"t": "se", "s": 5.79, "e": 5.867}, {"t": "nota.", "s": 5.943, "e": 6.324}, {"t": "En", "s": 6.705, "e": 6.857}, {"t": "un", "s": 6.895, "e": 6.933}, {"t": "año", "s": 7.01, "e": 7.314}, {"t": "son", "s": 7.467, "e": 7.619}, {"t": "noventa", "s": 7.695, "e": 8.152}, {"t": "y", "s": 8.229, "e": 8.305}, {"t": "una", "s": 8.381, "e": 8.533}, {"t": "horas:", "s": 8.61, "e": 9.371}, {"t": "casi", "s": 9.448, "e": 9.752}, {"t": "cuatro", "s": 9.905, "e": 10.286}, {"t": "días", "s": 10.362, "e": 10.59}, {"t": "completos", "s": 10.667, "e": 11.276}, {"t": "de", "s": 11.314, "e": 11.352}, {"t": "sueño.", "s": 11.429, "e": 11.886}, {"t": "Reto", "s": 12.419, "e": 12.648}, {"t": "de", "s": 12.724, "e": 12.8}, {"t": "hoy:", "s": 12.876, "e": 13.181}, {"t": "pon", "s": 13.562, "e": 13.714}, {"t": "una", "s": 13.79, "e": 13.867}, {"t": "alarma,", "s": 13.943, "e": 14.552}, {"t": "pero", "s": 14.629, "e": 14.781}, {"t": "para", "s": 14.857, "e": 15.01}, {"t": "irte", "s": 15.086, "e": 15.352}, {"t": "a", "s": 15.39, "e": 15.416}, {"t": "dormir.", "s": 15.441, "e": 15.924}, {"t": "Quince", "s": 16.305, "e": 16.61}, {"t": "minutos", "s": 16.686, "e": 17.143}, {"t": "antes", "s": 17.295, "e": 17.6}, {"t": "de", "s": 17.676, "e": 17.752}, {"t": "tu", "s": 17.829, "e": 17.905}, {"t": "hora.", "s": 18.057, "e": 18.4}, {"t": "Cuando", "s": 18.59, "e": 18.819}, {"t": "suene,", "s": 18.895, "e": 19.581}, {"t": "deja", "s": 19.657, "e": 19.81}, {"t": "el", "s": 19.886, "e": 19.924}, {"t": "celular", "s": 19.962, "e": 20.343}, {"t": "lejos", "s": 20.495, "e": 20.8}, {"t": "de", "s": 20.876, "e": 20.914}, {"t": "la", "s": 20.952, "e": 21.029}, {"t": "cama.", "s": 21.105, "e": 21.486}, {"t": "Mañana,", "s": 21.867, "e": 22.629}, {"t": "otro", "s": 22.743, "e": 22.933}, {"t": "1%.", "s": 23.01, "e": 24.152}, {"t": "Sígueme:", "s": 24.19, "e": 24.99}, {"t": "un", "s": 25.067, "e": 25.143}, {"t": "1%", "s": 25.371, "e": 26.133}, {"t": "cada", "s": 26.362, "e": 26.59}, {"t": "día.", "s": 26.667, "e": 27.2}];
+const words=WD.map(w=>({t:w.t,s:w.s+OFF,e:w.e+OFF}));
+const chunks=[];let cur=[];words.forEach(w=>{cur.push(w);if(cur.length>=4||/[.,:?]$/.test(w.t)){chunks.push(cur);cur=[]}});if(cur.length)chunks.push(cur);
+const cap=document.getElementById('cap');
+function caption(t){let c=chunks.find((ch,i)=>t>=ch[0].s-.05&&t<(chunks[i+1]?chunks[i+1][0].s-.05:END-.35));if(!c){cap.innerHTML='';cap.dataset.k='';return}
+ const key=''+c[0].s;if(cap.dataset.k!=key){cap.dataset.k=key;cap.innerHTML=c.map(w=>`<span>${w.t.replace(/[.,:]$/,'')}</span>`).join('')}
+ [...cap.children].forEach((sp,i)=>{const w=c[i];sp.className=t>=w.s?(t<w.e+.08?'hot':'on'):''});cap.style.transform=`translateY(${Math.max(0,1-(t-c[0].s)/.18)*20}px)`}
+const T=(k,after=0)=>{const w=words.find(x=>x.s>=after&&x.t.toLowerCase().replace(/[.,:]$/,'')==k);if(!w)throw new Error('no '+k);return w.s};
+const W='#F4F0FF',PU='#8B5CF6',PL='#B9A3FF',GO='#FFD98A',NV='#150e33',MID='#2b1f5c';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,lerp=(a,b,k)=>a+(b-a)*k,
+eb=x=>{x=cl(x);const c=1.5;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const rnd=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const g=(x,y,s,{r=0,k=1,al=1}={})=>al<=0||k<=0?'':`<g transform="translate(${x},${y}) rotate(${r}) scale(${k})" opacity="${al}">${s}</g>`;
+const tx=(s,x,y,z,f=W,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${z}" font-weight="${o.w||(o.f=='O'?800:400)}" letter-spacing="${o.ls||0}" fill="${f}" style="font-family:${o.f||'M'}" opacity="${o.al??1}">${s}</text>`;
+const pol=(r,a)=>[Math.sin(a*Math.PI/180)*r,-Math.cos(a*Math.PI/180)*r];
+// estrella de mapa celeste: halo + brillo de 4 puntas
+const star=(x,y,r,f=W,k=1,tw=1)=>k<=0?'':`<g transform="translate(${x},${y}) scale(${k})"><circle r="${r*4}" fill="url(#${f==GO?'hg':'hp'})" opacity="${.75*tw}"/><path d="M0,${-r*2.3} Q${r*.28},${-r*.28} ${r*2.3},0 Q${r*.28},${r*.28} 0,${r*2.3} Q${-r*.28},${r*.28} ${-r*2.3},0 Q${-r*.28},${-r*.28} 0,${-r*2.3}Z" fill="${f}"/><circle r="${r*.75}" fill="${f}"/></g>`;
+// constelación: puntos y uniones que se dibujan de 0 a 1
+function cons(P,E,k,t,{f=PL,s=W,r=7,w=4}={}){let o='';E.forEach(([a,b],i)=>{const q=eo(cl(k*1.5-i/E.length*.5));if(q>0){const A=P[a],B=P[b];o+=`<line x1="${A[0]}" y1="${A[1]}" x2="${lerp(A[0],B[0],q)}" y2="${lerp(A[1],B[1],q)}" stroke="${f}" stroke-width="${w}" stroke-linecap="round" opacity=".8"/>`}});
+ P.forEach((q,i)=>o+=star(q[0],q[1],q[2]||r,q[3]||s,eb(cl(k*1.7-i/P.length*.6)),.75+.25*Math.sin(t*4+i*1.9)));return o}
+const MC=document.createElement('canvas').getContext('2d');
+function title(s,k,{z=88,y=350,fill=W,box=0}={}){if(k<=0)return'';MC.font=`${z}px M`;MC.letterSpacing='2px';const w=MC.measureText(s).width+z*.9;return g(540,y+(1-k)*-30,(box?`<rect x="${-w/2}" y="${-z*.95}" width="${w}" height="${z*1.35}" rx="${z*.675}" fill="${PU}"/>`:'')+tx(s,0,-z*.03,z,box?'#fff':fill,{ls:2}),{al:cl(k*2)})}
+const tDe=T('deja'),tAla=T('alarma'),tAc=T('acuéstate'),tQ=T('quince'),tAn=T('antes'),tEn=T('en'),tNo=T('noche'),tNt=T('nota'),tE2=T('en',tNt),tAño=T('año'),tNov=T('noventa'),tHo=T('horas'),tCa=T('casi',tHo),tCu=T('cuatro'),tCo=T('completos'),tSu=T('sueño'),tRe=T('reto'),tPon=T('pon'),tA2=T('alarma',tPon),tIr=T('irte'),tDo=T('dormir'),tQ2=T('quince',tDo),tAn2=T('antes',tQ2),tH2=T('hora',tQ2),tCdo=T('cuando'),tSue=T('suene'),tCel=T('celular'),tLe=T('lejos'),tCam=T('cama'),tMa=T('mañana'),tOt=T('otro'),tUn=T('1%',tOt),tSi=T('sígueme'),tU2=T('1%',tSi);
+const SC=[[0,tEn-.15],[tEn-.15,tCa-.12],[tCa-.12,tRe-.25],[tRe-.25,tCdo-.12],[tCdo-.12,tMa-.2],[tMa-.2,END+2]];
+// cambio de escena: el cielo gira y se acerca
+function scene(t,i,fn){const[a,b]=SC[i];if(t<a||t>b+.3)return'';const n=i?eo(p(t,a,a+.45)):1,u=i==SC.length-1?0:eio(p(t,b-.05,b+.28));if(u>=1)return'';
+ const k=lerp(.86,1,n)*(1+u*.22),r=(1-n)*-7+u*7;return `<g transform="translate(540,850) rotate(${r}) scale(${k}) translate(-540,-850)" opacity="${cl(n*1.6)*(1-u)}">${fn()}</g>`}
+function clock(R,hm,t,{wedge=0,k=1}={}){let s=`<circle r="${R}" fill="${NV}" opacity=".72"/>`;const P=[];for(let i=0;i<12;i++){const q=pol(R,i*30);P.push([q[0],q[1],i%3?5:9])}
+ if(wedge>0){const a=pol(R-26,360-90*wedge),b=pol(R-26,0);s+=`<path d="M0,0 L${a} A${R-26},${R-26} 0 0 1 ${b} Z" fill="${GO}" opacity=".28"/><path d="M${a} A${R-26},${R-26} 0 0 1 ${b}" fill="none" stroke="${GO}" stroke-width="12" stroke-linecap="round"/>`}
+ s+=cons(P,P.map((_,i)=>[i,(i+1)%12]),k,t);const h=pol(R*.5,hm*30),m=pol(R*.74,(hm%1)*360);
+ s+=`<line x2="${h[0]}" y2="${h[1]}" stroke="${W}" stroke-width="13" stroke-linecap="round"/><line x2="${m[0]}" y2="${m[1]}" stroke="${GO}" stroke-width="8" stroke-linecap="round"/>`+star(h[0],h[1],8)+star(m[0],m[1],9,GO)+star(0,0,11);return s}
+function moon(r,f=GO){return `<path d="M${r*.35},${-r*.94} A${r},${r} 0 1 0 ${r*.94},${r*.35} A${r*.78},${r*.78} 0 0 1 ${r*.35},${-r*.94}Z" fill="${f}"/>`}
+function phone(h,on,shake,t,lbl=1){return g(0,0,`<rect x="-185" y="-330" width="370" height="660" rx="58" fill="${NV}" stroke="${PL}" stroke-width="5"/><rect x="-60" y="-306" width="120" height="26" rx="13" fill="${MID}"/>`+g(0,-170,moon(50))+tx(h,0,8,118,W,{f:'O',w:600,ls:-2})+(lbl?tx('HORA DE DORMIR',0,68,32,PL,{f:'O',ls:3}):'')
+ +`<rect x="-80" y="130" width="160" height="84" rx="42" fill="${on>.5?PU:MID}"/><circle cx="${lerp(-38,38,on)}" cy="172" r="33" fill="#fff"/>`+[[-185,-270],[185,-270],[-185,270],[185,270],[0,330]].map((q,i)=>star(q[0],q[1],8,W,1,.7+.3*Math.sin(t*4+i))).join(''),{r:shake})}
+const waves=(t,k,R)=>k<=0?'':[0,1].map(i=>{const q=((t*1.8+i*.5)%1);return[-1,1].map(d=>{const a=pol(R+q*70,d*60),b=pol(R+q*70,d*105);return `<path d="M${a} A${R+q*70},${R+q*70} 0 0 ${d>0?1:0} ${b}" fill="none" stroke="${GO}" stroke-width="7" stroke-linecap="round" opacity="${(1-q)*k}"/>`}).join('')}).join('');
+const TK=Array.from({length:365},(_,i)=>{const a=(i+.5)/365*360;return [pol(318,a),pol(372,a)]});
+function draw(t){let s=`<defs><radialGradient id="hp"><stop offset="0" stop-color="${PL}" stop-opacity=".6"/><stop offset="1" stop-color="${PL}" stop-opacity="0"/></radialGradient><radialGradient id="hg"><stop offset="0" stop-color="${GO}" stop-opacity=".6"/><stop offset="1" stop-color="${GO}" stop-opacity="0"/></radialGradient><radialGradient id="mn" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#FFF3D1"/><stop offset="1" stop-color="#EDBE66"/></radialGradient></defs>`;
+ // 0 · gancho: reloj con alarma → se calma y regresa 15 minutos
+ s+=scene(t,0,()=>{const cm=eio(p(t,tAc-.1,tAc+.35)),bk=eio(p(t,tQ-.05,tAn+.1)),ring=1-cm;let o='';
+  o+=title('NO PELEES',1-p(t,tAc-.1,tAc+.1),{z:100,y:308})+title('CON LA ALARMA',1-p(t,tAc-.1,tAc+.1),{z:100,y:420,fill:GO})+title('15 MINUTOS ANTES',eo(p(t,tQ-.1,tQ+.2)),{z:84,box:1});
+  const hm=lerp(lerp(7,11,cm),10.75,bk),sh=Math.sin(t*46)*4*ring;
+  const bells=[[-190,-262],[-100,-318],[-62,-250],[190,-262],[100,-318],[62,-250],[-170,205],[-215,292],[170,205],[215,292]];
+  o+=g(540,870,(ring>0?waves(t,ring,310):'')+cons(bells,[[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[6,7],[8,9]],1,t,{f:PL})+clock(248,hm,t,{wedge:bk}),{r:sh,k:lerp(1.12,1.04,eo(p(t,0,.4)))});
+  o+=tx(cm<.5?'7:00 a. m.':bk>.5?'10:45 p. m.':'11:00 p. m.',540,1300,76,bk>.5?GO:W,{f:'O',w:600});return o});
+ // 1 · rueda del año: 1 noche no se nota, 365 suman 91 horas
+ s+=scene(t,1,()=>{const y=eio(p(t,tAño-.1,tHo+.1)),n=Math.max(1,Math.round(y*365)),yr=p(t,tE2,tE2+.25);let o=title('UNA NOCHE',1-yr,{z:92})+title('UN AÑO',eo(yr),{z:92});
+  let off='',on='';TK.forEach(([a,b],i)=>{const d=`M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}`;i<n?on+=d:off+=d});
+  let w=`<circle r="300" fill="${NV}" opacity=".6"/><circle r="296" fill="none" stroke="${PL}" stroke-width="2" opacity=".5"/><circle r="392" fill="none" stroke="${PL}" stroke-width="2" opacity=".5"/><path d="${off}" stroke="${PL}" stroke-width="3" opacity=".28"/><path d="${on}" stroke="${GO}" stroke-width="4"/>`;
+  'EFMAMJJASOND'.split('').forEach((m,i)=>{const q=pol(262,i*30+15);w+=tx(m,q[0],q[1]+11,30,PL,{f:'O',w:600,al:.85})});
+  const h=pol(345,n/365*360);w+=star(h[0],h[1],15,GO,1+.25*Math.sin(t*6));
+  if(yr<1)w+=g(0,0,tx('15',0,40,190,W)+tx('MINUTOS',0,108,42,PL,{f:'O',ls:6}),{al:1-yr});
+  if(yr>0)w+=g(0,0,tx(Math.round(y*91),0,46,240,W)+tx('HORAS',0,122,48,PL,{f:'O',ls:10}),{al:yr,k:t>tHo?1+.08*Math.exp(-(t-tHo)*6):1});
+  o+=g(540,840,w);const nn=eo(p(t,T('casi')-.05,T('casi')+.3))*(1-yr);o+=tx('casi ni se nota',540,1330,74,GO,{f:'C',al:nn});o+=tx('15 minutos × 365 noches',540,1325,66,GO,{f:'C',al:eo(p(t,tNov,tNov+.4))});return o});
+ // 2 · casi cuatro días completos: 24+24+24+19 h
+ s+=scene(t,2,()=>{let o=title('CASI 4 DÍAS',eo(p(t,tCa-.1,tCa+.2)),{z:100});
+  [[310,650],[770,650],[310,1050],[770,1050]].forEach(([x,y],i)=>{const mx=i==3?19.25/24:1,k=eio(p(t,tCu-.1+i*.3,tCu+.4+i*.32))*mx,R=150,e=pol(R,Math.min(359.9,k*360)),c=eb(p(t,tCa-.1+i*.07,tCa+.3+i*.07));
+   o+=g(x,y,`<circle r="${R}" fill="${NV}" opacity=".85"/><circle r="${R}" fill="none" stroke="${MID}" stroke-width="22"/>`+(k>0?`<path d="M0,${-R} A${R},${R} 0 ${k>.5?1:0} 1 ${e}" fill="none" stroke="${i==3?PL:GO}" stroke-width="22" stroke-linecap="round"/>`:'')+g(0,-52,moon(32,i==3?PL:GO))+tx(Math.round(k*24)+' h',0,58,80,W,{f:'O',w:600})+(k>=mx-.01?star(e[0],e[1],11,i==3?W:GO):''),{k:c})});
+  o+=tx('de puro sueño',540,1325,76,GO,{f:'C',al:eo(p(t,tSu-.1,tSu+.25))});return o});
+ // 3 · reto: alarma para irte a dormir
+ s+=scene(t,3,()=>{let o=title('RETO DE HOY',1,{z:92,box:1});const on=eio(p(t,tA2,tA2+.3)),l=eio(p(t,tQ2-.2,tQ2+.35)),rg=p(t,tIr,tIr+.1)*(1-p(t,tDo+.2,tDo+.4));
+  o+=g(lerp(540,300,l),835,phone('10:45',on,0,t),{k:lerp(1.12,.98,l)});
+  if(l>0){const y=k=>lerp(1080,620,k),k=eio(p(t,tQ2,tAn2+.25));// línea de 15 min
+   o+=`<g opacity="${l}"><line x1="640" x2="640" y1="620" y2="1080" stroke="${PL}" stroke-width="4" stroke-dasharray="4 16" stroke-linecap="round"/><line x1="640" x2="640" y1="1080" y2="${y(k)}" stroke="${GO}" stroke-width="10" stroke-linecap="round"/>`+star(640,1080,14)+star(640,y(k),18,GO)+tx('11:00',690,1074,72,W,{f:'O',w:600,a:'start'})+tx('tu hora',692,1130,54,PL,{f:'C',a:'start'})+tx('10:45',690,634,88,GO,{f:'O',a:'start',al:p(k,.8,1)})+tx('tu alarma',692,692,54,PL,{f:'C',a:'start',al:p(k,.8,1)})+tx('15 min antes',690,868,62,W,{f:'C',a:'start',al:p(k,.35,.7)})+`</g>`}
+  return o});
+ // 4 · suena → celular lejos de la cama
+ s+=scene(t,4,()=>{const mv=eio(p(t,tCel-.15,tLe+.35)),b=eo(p(t,tCdo,tCdo+.4));let o=title('CELULAR LEJOS',eo(p(t,tLe-.15,tLe+.15)),{z:88})+title('CUANDO SUENE',1-p(t,tLe-.2,tLe-.05),{z:88});
+  const B=[[-300,-190,9],[-300,130,9],[300,130,9],[300,-20,9],[-60,-20,7],[-245,-20,6],[-215,-88,6],[-90,-88,6],[-300,60,5],[300,60,5],[-300,-20,6]];
+  o+=g(400,1130,`<path d="M-300,-20 L300,-20 L300,60 L-300,60Z" fill="${PU}" opacity=".32"/><path d="M-245,-20 L-215,-88 L-90,-88 L-60,-20Z" fill="${W}" opacity=".3"/>`+cons(B,[[0,10],[10,8],[8,1],[10,5],[9,2],[3,9],[4,3],[5,4],[5,6],[6,7],[7,4],[8,9]],b,t),{k:1.02});
+  const x=lerp(400,855,mv),y=lerp(760,650,mv)-Math.sin(mv*Math.PI)*60,sh=t>tSue-.05&&mv<.05?Math.sin(t*50)*4:0;
+  if(mv>0.1){const pts=[];const P0=[470,990],P1=[800,850];for(let i=1;i<9;i++){const q=i/9;if(q<mv)pts.push(`<circle cx="${lerp(P0[0],P1[0],q)}" cy="${lerp(P0[1],P1[1],q)-Math.sin(q*Math.PI)*70}" r="7" fill="${GO}"/>`)}o+=pts.join('')}
+  o+=g(x,y,waves(t,t>tSue-.05?1-mv:0,250)+phone('10:45',1,sh,t,0),{k:lerp(.68,.52,mv)});
+  o+=g(300,690,moon(105),{al:p(mv,.4,1),r:-8});
+  o+=tx('tú, a dormir',400,1335,70,GO,{f:'C',al:eo(p(t,tCam-.1,tCam+.25))});return o});
+ // 5 · cierre
+ s+=scene(t,5,()=>{const f=eio(p(t,tSi-.15,tSi+.35));let o=title('MAÑANA, OTRO',1,{z:92});const u=p(t,tUn-.12,tUn+.18);
+  o+=g(540,lerp(820,690,f),`<circle r="330" fill="url(#hg)" opacity=".55"/><circle r="235" fill="${NV}" stroke="${PL}" stroke-width="3"/><clipPath id="mc"><circle r="235"/></clipPath><g clip-path="url(#mc)"><circle cx="${lerp(-300,0,eio(p(t,tMa,tUn)))}" r="236" fill="url(#mn)"/></g>`+(u>0?g(0,0,tx('1%',0,82,240,'#3b2470'),{k:lerp(1.5,1,eo(u)),al:cl(u*3)}):''),{k:lerp(1.12,.86,f)});
+  if(f>0)o+=g(540,1055+(1-f)*300,`<circle r="100" fill="${W}"/><clipPath id="lc"><circle r="92"/></clipPath><image href="logo.png" x="-92" y="-92" width="184" height="184" clip-path="url(#lc)"/>`+tx('@supernova.digitall',0,182,60,W,{f:'O'})+tx('un 1% cada día',0,268,68,GO,{f:'C',al:eo(p(t,tU2-.3,tU2+.1))}),{al:f});return o});
+ return s}
+document.getElementById('bg').innerHTML=(()=>{let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0720"/><stop offset=".6" stop-color="#1a1145"/><stop offset="1" stop-color="#2d1a5e"/></linearGradient><radialGradient id="nb"><stop offset="0" stop-color="#6d3fe0" stop-opacity=".42"/><stop offset="1" stop-color="#6d3fe0" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#sk)"/><ellipse cx="540" cy="850" rx="900" ry="420" fill="url(#nb)" transform="rotate(-32 540 850)"/><g id="sky">`;
+ for(let i=0;i<620;i++){const a=rnd(i)*360,r=Math.sqrt(rnd(i+900))*1200,q=pol(r,a),z=.8+Math.pow(rnd(i+1800),4)*3.4;s+=`<circle cx="${(540+q[0]).toFixed(1)}" cy="${(850+q[1]).toFixed(1)}" r="${z.toFixed(2)}" fill="${i%9?'#fff':PL}" opacity="${(.25+.6*rnd(i+77)).toFixed(2)}"/>`}
+ s+=`<g fill="none" stroke="${PL}" opacity=".13" stroke-width="2">`+[470,640,810,1000].map((r,i)=>`<circle cx="540" cy="850" r="${r}" ${i%2?'stroke-dasharray="3 12"':''}/>`).join('');for(let i=0;i<12;i++){const a=pol(470,i*30),b=pol(1100,i*30);s+=`<line x1="${540+a[0]}" y1="${850+a[1]}" x2="${540+b[0]}" y2="${850+b[1]}"/>`}
+ s+=`</g></g><path d="M0,1790 Q180,1690 360,1760 T720,1740 T1080,1720 L1080,1920 L0,1920Z" fill="#120a2c"/><path d="M0,1850 Q260,1770 520,1830 T1080,1800 L1080,1920 L0,1920Z" fill="#0b0620"/>`;return s})();
+window.setT=t=>{document.getElementById('sv').innerHTML=draw(t);caption(t);document.getElementById('sky').setAttribute('transform',`rotate(${t*.9} 540 850)`);document.getElementById('grain').style.backgroundImage='url(grain'+(Math.floor(t*12)%4)+'.png)'};
+Promise.all(['60px M','800 60px O','600 60px O','60px C'].map(f=>document.fonts.load(f))).then(()=>setT(0));
+</script></body></html>
