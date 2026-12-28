@@ -16,7 +16,8 @@ function datos(){
     const total=posts.reduce((s,p)=>s+(p.vistas||0),0);
     const act=posts.reduce((m,p)=>p.actualizado>m?p.actualizado:m,'');
     const seg=[...filas].reverse().find(x=>x.seguidores)?.seguidores??null;
-    out[k]={serie,u7:sum(serie.slice(7)),p7:sum(serie.slice(0,7)),seg,posts,total,act,top:posts[0]||null,nuevo:posts.slice().sort((a,b)=>(b.publicado||'').localeCompare(a.publicado||''))[0]||null,
+    const lim=iso(new Date(hoy-7*864e5)), conS=filas.filter(x=>x.seguidores), ant=([...conS].reverse().find(x=>x.dia<=lim)||conS[0])?.seguidores; const sube=seg!=null&&ant!=null?seg-ant:0;
+    out[k]={serie,u7:sum(serie.slice(7)),p7:sum(serie.slice(0,7)),seg,sube,posts,total,act,top:posts[0]||null,nuevo:posts.slice().sort((a,b)=>(b.publicado||'').localeCompare(a.publicado||''))[0]||null,
       hoy:por[iso(hoy)]?.vistas??null,ayer:por[iso(new Date(hoy-864e5))]?.vistas??null};
   }
   return out;
@@ -32,9 +33,9 @@ window.secRedesCuerpo=function(){
   const D=datos(); const tot=Object.values(D).reduce((s,x)=>s+x.total,0), hoyT=Object.values(D).reduce((s,x)=>s+(x.hoy||0),0);
   const act=Object.values(D).map(x=>x.act).sort().pop();
   return `<div class="redes">
-   <div class="kpi rtot"><small class="lb">Vistas de todos tus videos</small><b>${fmt(tot)}</b><small class="g">▲ ${fmt(hoyT)} hoy</small><div class="rp" style="margin-top:10px">● en vivo · ${act?'actualizado '+hace(act):'esperando la primera lectura'}</div></div>
+   <div class="kpi rtot"><small class="lb">Vistas de todos tus videos</small><b>${fmt(tot)}</b><small class="g">▲ ${fmt(hoyT)} hoy</small><div class="rp" style="margin-top:10px">● ${act?'actualizado '+hace(act):'esperando la primera lectura'}</div></div>
    ${Object.entries(RED).map(([k,[n,c,ab]])=>{const x=D[k];return `<div class="kpi rd" style="--rc:${c}">
-     <div class="rh"><span class="rb">${ab}</span><span class="rn">${n}</span><span class="rf">${x.seg!=null?fmt(x.seg)+' seguidores':''}</span></div>
+     <div class="rh"><span class="rb">${ab}</span><span class="rn">${n}</span><span class="rf">${x.seg!=null?fmt(x.seg)+' seguidores'+(x.sube>0?` <span class="g">▲ ${x.sube} en 7 días</span>`:''):''}</span></div>
      <b>${fmt(x.total)}</b><small class="lb">vistas · ${x.posts.length} videos</small><small class="g">▲ ${fmt(x.hoy||0)} hoy${x.ayer!=null?` · ayer ${fmt(x.ayer)}`:''}</small>
      ${spark(x.serie,c)}
      ${x.top?`<a class="rtop" href="${e(x.top.url||'#')}" target="_blank" rel="noopener">🏆 ${e(x.top.titulo||'Tu mejor video')}<span>${fmt(x.top.vistas)}</span></a>`:''}
@@ -43,11 +44,11 @@ window.secRedesCuerpo=function(){
    </div>`}).join('')}
   </div>`;
 };
-window.secRedes=function(){ return `<div class="sec"><h2>Tus redes · vistas en vivo</h2><span>se actualiza 10 am y 8 pm</span></div><div id="redes-box">${secRedesCuerpo()}</div>` };
+window.secRedes=function(){ return `<div class="sec"><h2>Tus redes</h2><span>se actualiza 10 am y 8 pm</span></div><div id="redes-box">${secRedesCuerpo()}</div>` };
 window.rRedes=function(){
   const D=datos(); const p=[];
   for(const [k,[n]] of Object.entries(RED)){ const x=D[k];
-    let t=`${n}: ${x.total} vistas en ${x.posts.length} videos, ${x.hoy||0} hoy`; if(x.seg!=null) t+=`, ${x.seg} seguidores`; if(x.top) t+=`; el que más jala es "${x.top.titulo}" con ${x.top.vistas}`;
+    let t=`${n}: ${x.total} vistas en ${x.posts.length} videos, ${x.hoy||0} hoy`; if(x.seg!=null) t+=`, ${x.seg} seguidores${x.sube>0?` (${x.sube} más en 7 días)`:''}`; if(x.top) t+=`; el que más jala es "${x.top.titulo}" con ${x.top.vistas}`;
     p.push(t) }
   return p.join('. ')+'.';
 };
