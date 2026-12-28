@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:U;src:url(node_modules/@fontsource/unbounded/files/unbounded-latin-800-normal.woff2)}
+@font-face{font-family:I;font-weight:700;src:url(node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-700-normal.woff2)}
+@font-face{font-family:C;src:url(node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{background:#0d0826;width:1080px;height:1920px;overflow:hidden;font-family:I,sans-serif;color:#F4F0FF}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden}
+svg{position:absolute;inset:0}
+#grain{position:absolute;inset:0;opacity:.07;z-index:14;pointer-events:none;mix-blend-mode:overlay}
+#vig{position:absolute;inset:0;background:radial-gradient(860px 1200px at 50% 45%,transparent 58%,rgba(5,2,18,.55) 100%);z-index:12}
+.pill{position:absolute;top:92px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:12px 28px 12px 14px;border-radius:40px;background:#191136;box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 2px rgba(185,163,255,.35);font:700 30px I;letter-spacing:.1em;z-index:20;white-space:nowrap}
+.pill img{width:52px;height:52px;border-radius:50%}.pill b{color:#B9A3FF}
+#cap{position:absolute;top:1420px;left:50px;right:50px;height:150px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;font:700 66px/1 I;letter-spacing:-.015em;z-index:20}
+#cap span{padding:10px 16px 14px;border-radius:18px;color:rgba(244,240,255,.6);text-shadow:0 3px 10px rgba(8,3,30,.75)}
+#cap span.on{color:#fff}#cap span.hot{background:#8B5CF6;color:#fff;text-shadow:none}
+</style></head><body><div id="st"><svg id="bg" width="1080" height="1920"></svg><svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div class="pill"><img src="logo.png">1% MEJOR · <b>DÍA N</b></div><div id="cap"></div><div id="vig"></div><div id="grain"></div></div>
+<script>
+const OFF=0.25,END=26.6,WD=[{"t": "Nadie", "s": 0.0, "e": 0.32}, {"t": "te", "s": 0.4, "e": 0.48}, {"t": "dice", "s": 0.64, "e": 0.8}, {"t": "que", "s": 0.88, "e": 0.92}, {"t": "amaneces", "s": 0.96, "e": 1.52}, {"t": "con", "s": 1.68, "e": 1.84}, {"t": "ocho", "s": 1.92, "e": 2.16}, {"t": "horas", "s": 2.24, "e": 2.48}, {"t": "sin", "s": 2.56, "e": 2.64}, {"t": "tomar", "s": 2.72, "e": 2.96}, {"t": "agua.", "s": 3.04, "e": 3.6}, {"t": "Dormido", "s": 3.84, "e": 4.32}, {"t": "también", "s": 4.36, "e": 4.8}, {"t": "la", "s": 4.88, "e": 4.96}, {"t": "pierdes:", "s": 5.04, "e": 5.84}, {"t": "al", "s": 5.92, "e": 6.0}, {"t": "respirar", "s": 6.12, "e": 6.64}, {"t": "y", "s": 6.88, "e": 6.92}, {"t": "al", "s": 6.96, "e": 7.04}, {"t": "sudar.", "s": 7.12, "e": 7.6}, {"t": "Un", "s": 8.08, "e": 8.24}, {"t": "vaso", "s": 8.36, "e": 8.56}, {"t": "diario,", "s": 8.64, "e": 9.2}, {"t": "en", "s": 9.28, "e": 9.36}, {"t": "un", "s": 9.44, "e": 9.52}, {"t": "año,", "s": 9.6, "e": 10.0}, {"t": "son", "s": 10.08, "e": 10.24}, {"t": "cuatro", "s": 10.4, "e": 10.72}, {"t": "garrafones", "s": 10.8, "e": 11.36}, {"t": "y", "s": 11.44, "e": 11.52}, {"t": "medio.", "s": 11.6, "e": 12.0}, {"t": "Reto", "s": 12.64, "e": 12.88}, {"t": "de", "s": 12.96, "e": 13.04}, {"t": "hoy:", "s": 13.08, "e": 13.76}, {"t": "deja", "s": 13.84, "e": 14.08}, {"t": "un", "s": 14.12, "e": 14.16}, {"t": "vaso", "s": 14.24, "e": 14.48}, {"t": "lleno", "s": 14.56, "e": 14.8}, {"t": "junto", "s": 14.88, "e": 15.12}, {"t": "a", "s": 15.16, "e": 15.2}, {"t": "tu", "s": 15.28, "e": 15.36}, {"t": "cama.", "s": 15.4, "e": 15.76}, {"t": "Al", "s": 16.08, "e": 16.16}, {"t": "abrir", "s": 16.24, "e": 16.4}, {"t": "los", "s": 16.48, "e": 16.64}, {"t": "ojos,", "s": 16.72, "e": 17.28}, {"t": "primero", "s": 17.4, "e": 17.6}, {"t": "el", "s": 17.64, "e": 17.68}, {"t": "vaso.", "s": 17.76, "e": 18.16}, {"t": "Luego", "s": 18.56, "e": 18.8}, {"t": "la", "s": 18.88, "e": 18.96}, {"t": "pantalla.", "s": 19.04, "e": 19.6}, {"t": "Mañana,", "s": 20.0, "e": 20.72}, {"t": "otro", "s": 20.84, "e": 21.04}, {"t": "1%.", "s": 21.12, "e": 22.32}, {"t": "Sígueme:", "s": 22.347, "e": 23.12}, {"t": "un", "s": 23.2, "e": 23.28}, {"t": "1%", "s": 23.52, "e": 24.32}, {"t": "cada", "s": 24.56, "e": 24.8}, {"t": "día.", "s": 24.88, "e": 25.44}];
+const words=WD.map(w=>({t:w.t,s:w.s+OFF,e:w.e+OFF}));
+const chunks=[];let cur=[];words.forEach(w=>{cur.push(w);if(cur.length>=4||/[.,:?]$/.test(w.t)){chunks.push(cur);cur=[]}});if(cur.length)chunks.push(cur);
+const cap=document.getElementById('cap');
+function caption(t){let c=chunks.find((ch,i)=>t>=ch[0].s-.05&&t<(chunks[i+1]?chunks[i+1][0].s-.05:END-.35));if(!c){cap.innerHTML='';cap.dataset.k='';return}
+ const key=''+c[0].s;if(cap.dataset.k!=key){cap.dataset.k=key;cap.innerHTML=c.map(w=>`<span>${w.t.replace(/[.,:]$/,'')}</span>`).join('')}
+ [...cap.children].forEach((sp,i)=>{const w=c[i];sp.className=t>=w.s?(t<w.e+.08?'hot':'on'):''});cap.style.transform=`translateY(${Math.max(0,1-(t-c[0].s)/.18)*20}px)`}
+const T=(k,after=0)=>{const w=words.find(x=>x.s>=after&&x.t.toLowerCase().replace(/[.,:]$/,'')==k);if(!w)throw new Error('no '+k);return w.s};
+const W='#F4F0FF',PU='#8B5CF6',PL='#B9A3FF',AQ='#8FE6FF',NV='#170f38',MID='#33246c';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,lerp=(a,b,k)=>a+(b-a)*k,
+eb=x=>{x=cl(x);const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const rnd=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const g=(x,y,s,{r=0,k=1,al=1}={})=>al<=0||k<=0?'':`<g transform="translate(${x},${y}) rotate(${r}) scale(${k})" opacity="${al}">${s}</g>`;
+const tx=(s,x,y,z,f=W,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${z}" font-weight="${o.f=='I'?700:400}" letter-spacing="${o.ls||0}" fill="${f}" style="font-family:${o.f||'U'}" opacity="${o.al??1}">${s}</text>`;
+const title=(s,k,{z=78,y=360,fill=W,box=0}={})=>{if(k<=0)return'';MC.font=`${z}px U`;const w=MC.measureText(s).width+z*1.1;return g(540,y+(1-k)*34,(box?`<rect x="${-w/2}" y="${-z*1.08}" width="${w}" height="${z*1.5}" rx="${z*.75}" fill="${PU}"/>`:'')+tx(s,0,0,z,fill),{al:cl(k*1.6)})};
+const MC=document.createElement('canvas').getContext('2d');
+let uid=0;
+// superficie que se mueve: camino de una ola entre x0 y x1
+const wave=(x0,x1,y,a,t,f=.012,n=24)=>{let d='';for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n);d+=`${i?'L':''}${x.toFixed(1)},${(y+Math.sin(x*f+t*3)*a+Math.sin(x*f*1.9-t*2.1)*a*.5).toFixed(1)} `}return d};
+// vaso de vidrio: base en (0,0), alto H, boca w1, fondo w2, nivel 0..1
+function glass(H,w1,w2,lv,t,{a=6,bub=1}={}){const id='v'+(uid++),a1=w1/2,a2=w2/2,r=26,sh=`M${-a1},${-H} L${-a2},${-r} Q${-a2+2},0 ${-a2+r},0 L${a2-r},0 Q${a2-2},0 ${a2},${-r} L${a1},${-H}Z`;
+ const base=24,y=-base-lv*(H-base-H*.07),hw=lerp(a2,a1,-y/H)-13;
+ let s=`<ellipse cx="0" cy="8" rx="${a2*1.35}" ry="20" fill="#05020f" opacity=".45"/><path d="${sh}" fill="#fff" opacity=".07"/>`;
+ if(lv>.005){s+=`<clipPath id="${id}"><path d="M${-a1+13},${-H} L${-a2+13},${-base-8} Q${-a2+15},${-base+4} ${-a2+30},${-base+4} L${a2-30},${-base+4} Q${a2-15},${-base+4} ${a2-13},${-base-8} L${a1-13},${-H}Z"/></clipPath><g clip-path="url(#${id})"><path d="M${wave(-a1,a1,y-6,a*.7,t+1.7,.016)}L${a1},0 L${-a1},0Z" fill="${AQ}" opacity=".5"/><path d="M${wave(-a1,a1,y,a,t,.014)}L${a1},0 L${-a1},0Z" fill="url(#wt)"/>`;
+  if(bub)for(let i=0;i<9;i++){const q=(t*(.22+rnd(i)*.25)+rnd(i+30))%1,by=lerp(-base,y+8,q);s+=`<circle cx="${(rnd(i+9)-.5)*hw*1.6+Math.sin(t*3+i)*5}" cy="${by}" r="${3+rnd(i+4)*7}" fill="none" stroke="#fff" stroke-width="2.5" opacity="${.65*(1-q*.5)}"/>`}
+  s+=`<path d="M${-a1*.62},${-H} L${-a2*.62},0 L${-a2*.38},0 L${-a1*.45},${-H}Z" fill="#fff" opacity=".13"/></g>`}
+ s+=`<path d="${sh}" fill="none" stroke="#E9E2FF" stroke-width="7" stroke-linejoin="round" opacity=".9"/><path d="M${-a1+30},${-H+34} L${-a2+26},${-70}" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M${a1-26},${-H+40} L${a1-32},${-H*.62}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35"/>`;return s}
+// garrafón de 20 L, base en (0,0), 210x330
+function jug(lv,t){const id='j'+(uid++),sh='M-34,-330 L34,-330 L34,-292 Q100,-268 104,-216 L104,-150 Q96,-140 104,-130 L104,-26 Q104,0 78,0 L-78,0 Q-104,0 -104,-26 L-104,-130 Q-96,-140 -104,-150 L-104,-216 Q-100,-268 -34,-292Z',y=-lv*262;
+ let s=`<ellipse cy="6" rx="112" ry="14" fill="#05020f" opacity=".4"/><path d="${sh}" fill="#fff" opacity=".07"/><clipPath id="${id}"><path d="${sh}"/></clipPath>`;
+ if(lv>0)s+=`<g clip-path="url(#${id})"><path d="M${wave(-110,110,y-6,5,t+2,.03)}L110,0 L-110,0Z" fill="${AQ}" opacity=".5"/><path d="M${wave(-110,110,y,6,t,.026)}L110,0 L-110,0Z" fill="url(#wt)"/><rect x="-78" y="-300" width="26" height="300" fill="#fff" opacity=".16"/></g>`;
+ return s+`<path d="${sh}" fill="none" stroke="#E9E2FF" stroke-width="6" stroke-linejoin="round" opacity=".9"/><path d="M-100,-140 H100 M-100,-76 H100" stroke="#E9E2FF" stroke-width="4" opacity=".3"/><rect x="-42" y="-352" width="84" height="34" rx="10" fill="${PU}"/>`}
+const drop=(r,f='url(#wt)',hl=1)=>`<path d="M0,${-r*1.55} C${r*.35},${-r*.95} ${r},${-r*.4} ${r},${r*.15} A${r},${r} 0 0 1 ${-r},${r*.15} C${-r},${-r*.4} ${-r*.35},${-r*.95} 0,${-r*1.55}Z" fill="${f}"/>`+(!hl?'':`<path d="M${-r*.58},${r*.1} A${r*.6},${r*.6} 0 0 0 ${-r*.15},${r*.66}" fill="none" stroke="#fff" stroke-width="${r*.13}" stroke-linecap="round" opacity=".75"/>`);
+const moon=(r,f=W)=>`<path d="M${r*.35},${-r*.94} A${r},${r} 0 1 0 ${r*.94},${r*.35} A${r*.78},${r*.78} 0 0 1 ${r*.35},${-r*.94}Z" fill="${f}"/>`;
+const label=(s,x,y,k,z=60)=>{if(k<=0)return'';MC.font=`700 ${z}px I`;const w=MC.measureText(s).width+56;return g(x,y,`<rect x="${-w/2}" y="${-z*.86}" width="${w}" height="${z*1.36}" rx="${z*.68}" fill="${NV}" stroke="${PL}" stroke-width="3"/>`+tx(s,0,z*.17,z,W,{f:'I'}),{k:eb(k)})};
+const tAm=T('amaneces'),tOc=T('ocho'),tAg=T('agua'),tDo=T('dormido'),tPi=T('pierdes'),tRes=T('respirar'),tSud=T('sudar'),tUn=T('un',tSud),tVd=T('vaso'),tAn=T('año'),tCu=T('cuatro'),tMe=T('medio'),tRe=T('reto'),tDe=T('deja'),tV2=T('vaso',tDe),tLl=T('lleno'),tJu=T('junto'),tCa=T('cama'),tAl=T('al',tCa),tOj=T('ojos'),tPr=T('primero'),tV3=T('vaso',tPr),tLu=T('luego'),tPa=T('pantalla'),tMa=T('mañana'),tU1=T('1%'),tSi=T('sígueme'),tU2=T('1%',tSi);
+const SC=[[0,tDo-.12],[tDo-.12,tUn-.15],[tUn-.15,tRe-.25],[tRe-.25,tAl-.12],[tAl-.12,tMa-.15],[tMa-.15,END+2]];
+// nivel del agua del fondo en cada escena
+const LV=[1418,1404,1412,1404,1412,1180];
+function bgl(t){let y=LV[0];SC.forEach(([a],i)=>{if(i)y=lerp(y,LV[i],eio(p(t,a-.15,a+.75)))});return y}
+function scene(t,i,fn){const[a,b]=SC[i];if(t<a||t>b+.25)return'';const n=i?eo(p(t,a,a+.45)):1,u=i==SC.length-1?0:eio(p(t,b-.05,b+.24));if(u>=1)return'';
+ return `<g transform="translate(0,${(1-n)*170-u*130})" opacity="${cl(n*1.7)*(1-u)}">${fn()}</g>`}
+function phone(on,t){return `<rect x="-120" y="-430" width="240" height="430" rx="40" fill="#0b0720" stroke="${PL}" stroke-width="6"/><rect x="-102" y="-412" width="204" height="394" rx="26" fill="url(#ph)" opacity="${on}"/><rect x="-34" y="-400" width="68" height="16" rx="8" fill="#0b0720"/>`+(on>0?g(0,0,tx('7:00',0,-285,62,'#fff',{f:'I'})+[0,1,2].map(i=>`<rect x="-82" y="${-245+i*66}" width="164" height="50" rx="14" fill="#fff" opacity=".28"/><circle cx="-56" cy="${-220+i*66}" r="13" fill="#fff" opacity=".8"/>`).join(''),{al:on}):'')}
+function draw(t){uid=0;let s=`<defs><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD9FF"/><stop offset=".45" stop-color="#7C8CFF"/><stop offset="1" stop-color="#6B3FE8"/></linearGradient><linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A3FF"/><stop offset="1" stop-color="#6B3FE8"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#A98BFF" stop-opacity=".5"/><stop offset="1" stop-color="#A98BFF" stop-opacity="0"/></radialGradient><radialGradient id="lm"><stop offset="0" stop-color="#FFE3B0" stop-opacity=".5"/><stop offset="1" stop-color="#FFE3B0" stop-opacity="0"/></radialGradient></defs>`;
+ // 0 · el vaso se vacía mientras pasan 8 horas
+ s+=scene(t,0,()=>{const k=p(t,0,tAg+.15),lv=lerp(.9,0,eio(k)),h=Math.min(8,Math.floor(k*8.35)),f=eo(p(t,tAg+.1,tAg+.3));
+  let o=title('8 HORAS',1,{z:112,y:350})+title('SIN AGUA',1,{z:112,y:485,fill:AQ});
+  o+=`<circle cx="540" cy="930" r="520" fill="url(#gl)"/>`;
+  o+=g(540,1290,glass(620,440,320,lv,t,{a:9}),{r:Math.sin(t*5)*.8*(1-k)});
+  o+=g(540,1010,`<rect x="-150" y="-92" width="300" height="150" rx="75" fill="${NV}" opacity=".88"/>`+tx(h+' h',0,20,92,W),{k:1+.12*Math.exp(-((k*8.35)%1)*7)*(k<1?1:0)+.08*f});
+  o+=g(905,700,moon(64),{r:-10,al:1-k*.35});
+  [[-1,150,760],[1,930,990],[-1,190,1080]].forEach(([d,x,y],i)=>{const q=(t*.55+i*.33)%1;o+=g(x,y-q*170,drop(20+i*4),{al:Math.sin(q*Math.PI)*.9*(1-k*.4)})});return o});
+ // 1 · dormido: se va el agua al respirar y al sudar
+ s+=scene(t,1,()=>{const br=Math.sin(t*2.6),r1=p(t,tRes-.1,tRes+.25),r2=p(t,tSud-.1,tSud+.25);let o=title('DORMIDO TAMBIÉN',eo(p(t,tDo-.1,tDo+.2)),{z:68,y:345})+title('LA PIERDES',eo(p(t,tPi-.15,tPi+.15)),{z:92,y:462,fill:AQ});
+  // ventana con luna
+  o+=g(870,720,`<rect x="-150" y="-150" width="300" height="300" rx="34" fill="#22185a" stroke="${MID}" stroke-width="12"/>`+g(22,-12,moon(66),{r:-8})+`<circle cx="-86" cy="-76" r="5" fill="#fff"/><circle cx="-60" cy="70" r="4" fill="#fff"/><circle cx="96" cy="-96" r="4" fill="#fff"/>`);
+  // cama
+  o+=`<rect x="70" y="860" width="46" height="420" rx="20" fill="#5a3fb8"/><rect x="960" y="1040" width="42" height="240" rx="20" fill="#5a3fb8"/><rect x="100" y="1140" width="880" height="110" rx="34" fill="#4a3399"/><rect x="120" y="1070" width="850" height="96" rx="40" fill="#E9E2FF"/>`;
+  o+=`<rect x="130" y="985" width="330" height="120" rx="56" fill="#fff"/><rect x="130" y="1050" width="330" height="55" rx="28" fill="#cfc2f7" opacity=".6"/>`;
+  // cabeza de lado, cuerpo cobijado
+  o+=g(330,960+br*3,`<circle r="98" fill="#F2C6A4"/><path d="M-98,6 A98,98 0 0 1 74,-64 Q30,-46 -4,-58 Q-40,-20 -62,34 Q-88,40 -98,6Z" fill="#2a1a52"/><circle cx="-42" cy="22" r="20" fill="#E5B08B"/><path d="M8,2 q17,16 34,0" fill="none" stroke="#2a1a52" stroke-width="7" stroke-linecap="round"/><path d="M96,8 q24,14 0,28" fill="#F2C6A4"/><ellipse cx="62" cy="56" rx="${11+br*3}" ry="${9+br*3}" fill="#9b4a5c"/><circle cx="22" cy="40" r="15" fill="#ee9f92" opacity=".6"/>`,{r:-14});
+  o+=`<path d="M400,1150 C410,${1010-br*6} 520,${930-br*12} 650,${950-br*12} C800,${970-br*6} 900,1010 975,1060 L985,1165 Q985,1190 960,1190 L425,1190 Q400,1190 400,1150Z" fill="${PU}"/><path d="M400,1150 C410,${1010-br*6} 455,${965-br*8} 520,${948-br*10} C485,1010 470,1080 470,1190 L425,1190 Q400,1190 400,1150Z" fill="#CDBDFF"/><path d="M620,1190 Q640,1060 700,985 M800,1190 Q810,1100 850,1040" stroke="#6B3FE8" stroke-width="8" fill="none" stroke-linecap="round" opacity=".6"/>`;
+  // vapor al respirar
+  for(let i=0;i<7;i++){const q=(t*.6+i/7)%1;o+=g(425+q*150+Math.sin(q*6+i)*16,935-q*230,drop(12+q*12),{al:Math.sin(q*Math.PI)*r1,r:18})}
+  // gotas al sudar
+  for(let i=0;i<5;i++){const q=(t*.7+i/5)%1;o+=g(238+i*42,880-q*150-(i%2)*18,drop(13+(i%3)*4),{al:Math.sin(q*Math.PI)*r2})}
+  o+=label('al respirar',535,650,p(t,tRes-.1,tRes+.25))+label('al sudar',205,745,p(t,tSud-.1,tSud+.25));return o});
+ // 2 · un vaso diario = 4.5 garrafones
+ s+=scene(t,2,()=>{const m=eio(p(t,tAn-.1,tAn+.45));let o=title('1 VASO DIARIO',1-p(t,tAn-.1,tAn+.12),{z:80,y:380})+title('EN UN AÑO',eo(p(t,tAn-.05,tAn+.25)),{z:92,y:380});
+  if(m<1)o+=g(540,1230,`<circle cy="-300" r="430" fill="url(#gl)"/>`+glass(560,410,300,.88*eo(p(t,tUn-.1,tVd+.5)),t,{a:9}),{k:lerp(1,.3,m),al:1-p(m,.45,1)});
+  if(m>0){[[230,820],[540,820],[850,820],[385,1230],[695,1230]].forEach(([x,y],i)=>{const st=i<4?tCu-.15+i*.24:tMe-.12,mx=i==4?.55:1,c=eb(p(t,tAn+.02+i*.05,tAn+.4+i*.05));o+=g(x,y,jug(mx*eio(p(t,st,st+.45)),t+i),{k:c*(i<3?1.03:1.03)})});
+   const n=eb(p(t,tMe-.1,tMe+.25));o+=g(905,1030,`<circle r="92" fill="${PU}"/>`+tx('4.5',0,25,72,'#fff'),{k:n,r:8});
+   o+=tx('250 ml × 365 días = 91 litros',540,1318,60,W,{f:'C',al:eo(p(t,tCu,tCu+.4))})}return o});
+ // 3 · reto: vaso lleno junto a la cama
+ s+=scene(t,3,()=>{const f=eio(p(t,tDe-.05,tLl+.35)),on=p(t,tDe-.2,tDe)*(1-p(t,tLl+.25,tLl+.4)),L=eo(p(t,tJu-.1,tCa+.2));let o=title('RETO DE HOY',eb(p(t,tRe-.2,tRe+.15)),{z:78,y:370,box:1});
+  // cama a la izquierda entra
+  o+=g(lerp(-420,0,L),0,`<rect x="-30" y="810" width="52" height="470" rx="22" fill="#5a3fb8"/><rect x="-60" y="1120" width="500" height="130" rx="34" fill="#4a3399"/><rect x="-60" y="1040" width="495" height="104" rx="42" fill="#E9E2FF"/><rect x="20" y="950" width="300" height="122" rx="56" fill="#fff"/><path d="M250,1165 C250,1060 330,1015 450,1030 L450,1185 Q450,1200 430,1200 L270,1200 Q250,1200 250,1165Z" fill="${PU}"/>`);
+  // buró
+  o+=`<ellipse cx="750" cy="780" rx="420" ry="420" fill="url(#lm)" opacity="${.5+.5*L}"/><rect x="520" y="1040" width="460" height="42" rx="18" fill="#7a5be0"/><rect x="552" y="1082" width="396" height="190" rx="18" fill="#4a3399"/><rect x="584" y="1112" width="332" height="96" rx="14" fill="#5a3fb8"/><circle cx="750" cy="1160" r="13" fill="${W}"/>`;
+  // lámpara
+  o+=g(880,1040,`<rect x="-9" y="-210" width="18" height="200" fill="${PL}"/><ellipse rx="58" ry="14" cy="-6" fill="${PL}"/><path d="M-50,-330 L50,-330 L88,-200 L-88,-200Z" fill="#FFE3B0"/>`);
+  // chorro
+  if(on>0){const y=1016-f*300;o+=`<path d="M${655+Math.sin(t*20)*2},470 C650,600 ${657+Math.sin(t*17)*3},700 655,${y}" stroke="url(#wt)" stroke-width="${26*on}" fill="none" stroke-linecap="round"/><path d="M650,480 L651,${y}" stroke="#fff" stroke-width="${6*on}" opacity=".6"/>`}
+  o+=g(655,1040,glass(350,250,186,.9*f,t,{a:4+8*on}));
+  if(L>0)o+=tx('para cuando despiertes',560,1325,66,W,{f:'C',al:eo(p(t,tCa,tCa+.35))});return o});
+ // 4 · abre los ojos: 1 vaso, 2 pantalla
+ s+=scene(t,4,()=>{const d=eio(p(t,tV3,tLu+.1)),ph=eio(p(t,tPa-.15,tPa+.2)),a=eb(p(t,tPr-.12,tPr+.2)),b=eb(p(t,tLu-.1,tLu+.2));
+  let o=title('PRIMERO EL VASO',eo(p(t,tPr-.1,tPr+.15))*(1-p(t,tLu-.15,tLu)),{z:70,y:385})+title('LUEGO LA PANTALLA',eo(p(t,tLu-.05,tLu+.2)),{z:62,y:385});
+  o+=`<circle cx="340" cy="850" r="400" fill="url(#gl)"/>`;
+  o+=g(345,1230,glass(560,390,284,lerp(.9,.06,d),t,{a:6+8*Math.sin(d*Math.PI)}),{r:Math.sin(d*Math.PI)*5});
+  o+=g(800,1230,phone(ph,t),{k:1.12,al:.45+.55*b});
+  o+=g(345,560,`<circle r="62" fill="${AQ}"/>`+tx('1',0,24,66,NV),{k:a})+g(800,640,`<circle r="62" fill="${PL}"/>`+tx('2',0,24,66,NV),{k:b});
+  return o});
+ // 5 · cierre
+ s+=scene(t,5,()=>{const f=eio(p(t,tSi-.15,tSi+.35)),fall=p(t,tMa-.1,tU1-.05),u=eb(p(t,tU1-.08,tU1+.25));let o=title('MAÑANA, OTRO',eo(p(t,tMa-.1,tMa+.15)),{z:80,y:370});
+  const y=lerp(lerp(560,850,fall*fall),730,f),k=lerp(lerp(.5,1,u),.8,f);
+  for(let i=0;i<3;i++){const q=p(t,tU1+i*.16,tU1+1.1+i*.16);if(q>0&&q<1)o+=`<ellipse cx="540" cy="900" rx="${160+q*400}" ry="${(160+q*400)*.92}" fill="none" stroke="${AQ}" stroke-width="${7*(1-q)}" opacity="${1-q}"/>`}
+  o+=g(540,y,`<circle r="420" fill="url(#gl)"/>`+drop(230,'url(#wt)',0)+(u>0?tx('1%',0,95,170,'#fff',{al:cl(u*2)}):''),{k});
+  if(f>0)o+=g(540,1085+(1-f)*300,`<circle r="94" fill="${W}"/><clipPath id="lc"><circle r="87"/></clipPath><image href="logo.png" x="-87" y="-87" width="174" height="174" clip-path="url(#lc)"/>`+tx('@supernova.digitall',0,172,58,W,{f:'I'})+tx('un 1% cada día',0,250,68,'#fff',{f:'C',al:eo(p(t,tU2-.3,tU2+.1))}),{al:f});return o});
+ // párpados: abren con "abrir los ojos"
+ const c=t<tAl-.1?p(t,tAl-.32,tAl-.12):1-eio(p(t,tAl+.1,tOj+.25));if(c>0&&t>tAl-.35){const h=c*1000;s+=`<path d="M0,0 H1080 V${h-140*c} Q540,${h+140*c} 0,${h-140*c}Z" fill="#080418"/><path d="M0,1920 H1080 V${1920-h+140*c} Q540,${1920-h-140*c} 0,${1920-h+140*c}Z" fill="#080418"/>`}
+ return s}
+function back(t){const y=bgl(t);let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0829"/><stop offset=".55" stop-color="#21154f"/><stop offset="1" stop-color="#3a2280"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b57d8"/><stop offset=".35" stop-color="#4a2fb0"/><stop offset="1" stop-color="#1d1050"/></linearGradient><radialGradient id="ha"><stop offset="0" stop-color="#7c4df0" stop-opacity=".45"/><stop offset="1" stop-color="#7c4df0" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#sk)"/><ellipse cx="540" cy="820" rx="800" ry="700" fill="url(#ha)"/>`;
+ for(let i=0;i<60;i++)s+=`<circle cx="${rnd(i)*1080}" cy="${rnd(i+200)*1100}" r="${1+rnd(i+50)*2}" fill="#fff" opacity="${(.2+.4*rnd(i+7))*(.7+.3*Math.sin(t*2+i))}"/>`;
+ s+=`<path d="M${wave(0,1080,y-36,16,t*.5+2,.006,40)}L1080,1920 L0,1920Z" fill="#6f63f0" opacity=".28"/><path d="M${wave(0,1080,y-14,14,t*.6+4,.007,40)}L1080,1920 L0,1920Z" fill="#8FA8FF" opacity=".25"/><path d="M${wave(0,1080,y,14,t*.7,.0065,40)}L1080,1920 L0,1920Z" fill="url(#sea)" opacity=".92"/><path d="M${wave(0,1080,y,14,t*.7,.0065,40)}" fill="none" stroke="#C9E8FF" stroke-width="5" opacity=".7"/>`;
+ for(let i=0;i<20;i++){const q=(t*(.1+rnd(i)*.12)+rnd(i+11))%1,by=lerp(1920,y+30,q);s+=`<circle cx="${rnd(i+3)*1080+Math.sin(t*1.5+i)*12}" cy="${by}" r="${4+rnd(i+8)*12}" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-width="2.5" opacity="${.5*Math.sin(q*Math.PI)}"/>`}
+ return s}
+window.setT=t=>{document.getElementById('bg').innerHTML=back(t);document.getElementById('sv').innerHTML=draw(t);caption(t);document.getElementById('grain').style.backgroundImage='url(grain'+(Math.floor(t*12)%4)+'.png)'};
+Promise.all(['60px U','700 60px I','60px C'].map(f=>document.fonts.load(f))).then(()=>setT(0));
+</script></body></html>
