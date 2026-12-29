@@ -1,0 +1,115 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:O;font-weight:900;src:url(node_modules/@fontsource/overpass/files/overpass-latin-900-normal.woff2)}
+@font-face{font-family:O;font-weight:700;src:url(node_modules/@fontsource/overpass/files/overpass-latin-700-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{background:#0d0826;width:1080px;height:1920px;overflow:hidden;font-family:O,sans-serif;color:#F4F0FF}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden}
+svg{position:absolute;inset:0}
+#grain{position:absolute;inset:0;opacity:.07;z-index:14;pointer-events:none;mix-blend-mode:overlay}
+#vig{position:absolute;inset:0;background:radial-gradient(860px 1200px at 50% 45%,transparent 58%,rgba(5,2,18,.6) 100%);z-index:12}
+.pill{position:absolute;top:92px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:12px 28px 12px 14px;border-radius:40px;background:#191136;box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 2px rgba(185,163,255,.35);font:700 30px/1 O;letter-spacing:.1em;z-index:20;white-space:nowrap}
+.pill img{width:52px;height:52px;border-radius:50%}.pill span{position:relative;top:4px}.pill b{color:#B9A3FF}
+#cap{position:absolute;top:1420px;left:50px;right:50px;height:150px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;font:900 68px/1 O;letter-spacing:-.015em;z-index:20}
+#cap span{padding:18px 16px 6px;border-radius:14px;color:rgba(244,240,255,.6);text-shadow:0 3px 10px rgba(8,3,30,.75)}
+#cap span.on{color:#fff}#cap span.hot{background:#8B5CF6;color:#fff;text-shadow:none}
+</style></head><body><div id="st"><svg id="bg" width="1080" height="1920"></svg><svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div class="pill"><img src="logo.png"><span>1% MEJOR · <b>DÍA N</b></span></div><div id="cap"></div><div id="vig"></div><div id="grain"></div></div>
+<script>
+const OFF=0.25,END=25.6,WD=[{"t": "El", "s": 0.0, "e": 0.16}, {"t": "que", "s": 0.2, "e": 0.24}, {"t": "no", "s": 0.32, "e": 0.4}, {"t": "revisa", "s": 0.48, "e": 0.8}, {"t": "su", "s": 0.88, "e": 0.96}, {"t": "semana,", "s": 1.04, "e": 1.68}, {"t": "la", "s": 1.76, "e": 1.84}, {"t": "repite.", "s": 1.92, "e": 2.48}, {"t": "Una", "s": 2.96, "e": 3.12}, {"t": "semana", "s": 3.2, "e": 3.6}, {"t": "tiene", "s": 3.68, "e": 3.92}, {"t": "diez", "s": 4.0, "e": 4.24}, {"t": "mil", "s": 4.4, "e": 4.56}, {"t": "ochenta", "s": 4.64, "e": 5.04}, {"t": "minutos.", "s": 5.12, "e": 5.76}, {"t": "El", "s": 6.08, "e": 6.16}, {"t": "domingo,", "s": 6.24, "e": 6.8}, {"t": "aparta", "s": 6.88, "e": 7.28}, {"t": "diez.", "s": 7.4, "e": 7.76}, {"t": "Contesta", "s": 8.16, "e": 8.56}, {"t": "tres", "s": 8.64, "e": 8.8}, {"t": "cosas:", "s": 8.96, "e": 9.76}, {"t": "qué", "s": 9.84, "e": 9.92}, {"t": "salió", "s": 9.96, "e": 10.2}, {"t": "bien,", "s": 10.24, "e": 10.88}, {"t": "qué", "s": 10.96, "e": 11.04}, {"t": "salió", "s": 11.12, "e": 11.36}, {"t": "mal", "s": 11.44, "e": 11.68}, {"t": "y", "s": 11.92, "e": 12.0}, {"t": "qué", "s": 12.16, "e": 12.32}, {"t": "vas", "s": 12.44, "e": 12.56}, {"t": "a", "s": 12.587, "e": 12.613}, {"t": "cambiar.", "s": 12.64, "e": 13.2}, {"t": "Reto", "s": 13.76, "e": 14.0}, {"t": "de", "s": 14.08, "e": 14.16}, {"t": "hoy:", "s": 14.2, "e": 14.88}, {"t": "pon", "s": 14.96, "e": 15.04}, {"t": "una", "s": 15.12, "e": 15.2}, {"t": "alarma", "s": 15.32, "e": 15.6}, {"t": "para", "s": 15.68, "e": 15.76}, {"t": "el", "s": 15.8, "e": 15.84}, {"t": "domingo", "s": 15.96, "e": 16.32}, {"t": "y", "s": 16.48, "e": 16.56}, {"t": "escríbele", "s": 16.68, "e": 17.2}, {"t": "esas", "s": 17.28, "e": 17.68}, {"t": "tres", "s": 17.76, "e": 17.92}, {"t": "preguntas.", "s": 18.0, "e": 18.72}, {"t": "Mañana,", "s": 19.12, "e": 19.76}, {"t": "otro", "s": 19.92, "e": 20.16}, {"t": "1%.", "s": 20.24, "e": 21.44}, {"t": "Sígueme:", "s": 21.467, "e": 22.24}, {"t": "un", "s": 22.32, "e": 22.4}, {"t": "1%", "s": 22.56, "e": 23.36}, {"t": "cada", "s": 23.6, "e": 23.84}, {"t": "día.", "s": 23.92, "e": 24.48}];
+const words=WD.map(w=>({t:w.t,s:w.s+OFF,e:w.e+OFF}));
+const chunks=[];let cur=[];words.forEach(w=>{cur.push(w);if(cur.length>=4||/[.,:?]$/.test(w.t)){chunks.push(cur);cur=[]}});if(cur.length)chunks.push(cur);
+const cap=document.getElementById('cap');
+function caption(t){let c=chunks.find((ch,i)=>t>=ch[0].s-.05&&t<(chunks[i+1]?chunks[i+1][0].s-.05:END-.35));if(!c){cap.innerHTML='';cap.dataset.k='';return}
+ const key=''+c[0].s;if(cap.dataset.k!=key){cap.dataset.k=key;cap.innerHTML=c.map(w=>`<span>${w.t.replace(/[.,:]$/,'')}</span>`).join('')}
+ [...cap.children].forEach((sp,i)=>{const w=c[i];sp.className=t>=w.s?(t<w.e+.08?'hot':'on'):''});cap.style.transform=`translateY(${Math.max(0,1-(t-c[0].s)/.18)*20}px)`}
+const T=(k,after=0)=>{const w=words.find(x=>x.s>=after&&x.t.toLowerCase().replace(/[.,:]$/,'')==k);if(!w)throw new Error('no '+k);return w.s};
+const W='#F4F0FF',PU='#8B5CF6',PL='#B9A3FF',AM='#FFC97A',NV='#170f38',MID='#33246c',DK='#0d0826';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,lerp=(a,b,k)=>a+(b-a)*k,
+eb=x=>{x=cl(x);const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const rnd=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const g=(x,y,s,{r=0,k=1,al=1}={})=>al<=0||k<=0?'':`<g transform="translate(${x},${y}) rotate(${r}) scale(${k})" opacity="${al}">${s}</g>`;
+const tx=(s,x,y,z,f=W,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${z}" font-weight="${o.w||900}" letter-spacing="${o.ls||0}" fill="${f}" style="font-family:O" opacity="${o.al??1}">${s}</text>`;
+const title=(s,k,y,z=84,f=W)=>k<=0?'':g(540,y+(1-k)*30,tx(s,0,0,z,f,{ls:-1}),{al:cl(k*1.6)});
+const DAY=['L','M','M','J','V','S','D'];
+// rutas: se muestrean una vez
+function route(d){const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',d);const L=e.getTotalLength(),n=600,P=[];for(let i=0;i<=n;i++){const q=e.getPointAtLength(L*i/n);P.push([q.x,q.y])}
+ return{d,L,at:s=>{const u=cl(s/L)*n,i=Math.min(n-1,Math.floor(u)),f=u-i;return[lerp(P[i][0],P[i+1][0],f),lerp(P[i][1],P[i+1][1],f)]}}}
+const sub=(R,a,b,loop)=>{let d='',n=Math.max(2,Math.ceil((b-a)/9));for(let i=0;i<=n;i++){let s=lerp(a,b,i/n);if(loop)s=((s%R.L)+R.L)%R.L;const q=R.at(s);d+=`${i?'L':'M'}${q[0].toFixed(1)},${q[1].toFixed(1)}`}return d};
+const oct=(cx,cy,r,c)=>{const k=r*.42,m=c;// octágono con esquinas suaves, arranca arriba al centro
+ return `M${cx},${cy-r} H${cx+k-m} Q${cx+k},${cy-r} ${cx+k+m*.7},${cy-r+m*.7} L${cx+r-m*.7},${cy-k-m*.7} Q${cx+r},${cy-k} ${cx+r},${cy-k+m} V${cy+k-m} Q${cx+r},${cy+k} ${cx+r-m*.7},${cy+k+m*.7} L${cx+k+m*.7},${cy+r-m*.7} Q${cx+k},${cy+r} ${cx+k-m},${cy+r} H${cx-k+m} Q${cx-k},${cy+r} ${cx-k-m*.7},${cy+r-m*.7} L${cx-r+m*.7},${cy+k+m*.7} Q${cx-r},${cy+k} ${cx-r},${cy+k-m} V${cy-k+m} Q${cx-r},${cy-k} ${cx-r+m*.7},${cy-k-m*.7} L${cx-k-m*.7},${cy-r+m*.7} Q${cx-k},${cy-r} ${cx-k+m},${cy-r} Z`};
+const line=(d,c=PU,w=26,al=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${al}"/>`;
+// tren que sigue la ruta; s = punta
+function train(R,s,{loop=0,n=3,len=92,w=54}={}){let o='';for(let i=n-1;i>=0;i--){const b=s-i*(len+w*.2+8),a=b-len+w*.8;if(!loop&&b<0)continue;const d=sub(R,loop?a:Math.max(0,a),b,loop);
+  o+=line(d,'#05020f',w+16,.55)+line(d,W,w)+`<path d="${d}" fill="none" stroke="#4a3399" stroke-width="${w*.4}" stroke-dasharray="17 9" stroke-dashoffset="-5"/>`}
+ const q=R.at(loop?((s%R.L)+R.L)%R.L:s);return o+`<circle cx="${q[0]}" cy="${q[1]}" r="60" fill="url(#am)"/><circle cx="${q[0]}" cy="${q[1]}" r="11" fill="${AM}"/>`}
+const stn=(x,y,r=30,on=0,k=1)=>g(x,y,`<circle r="${r}" fill="${DK}" stroke="${on?AM:W}" stroke-width="${r*.36}"/>`+(on?`<circle r="${r*.42}" fill="${AM}"/>`:''),{k});
+const RING=route(oct(540,900,350,60)),RS=[0,1,2,3,4,5,6].map(i=>RING.L*(i/7));
+const tSe=T('semana'),tRep=T('repite'),tUn=T('una'),tDi=T('diez'),tMi=T('minutos'),tDo=T('domingo'),tAp=T('aparta'),tD2=T('diez',tAp),tCo=T('contesta'),tTr=T('tres'),tBi=T('bien'),tQ1=T('qué'),tQ2=T('qué',tBi),tMl=T('mal'),tQ3=T('qué',tMl),tCm=T('cambiar'),tRe=T('reto'),tPo=T('pon'),tAl=T('alarma'),tD3=T('domingo',tAl),tEs=T('escríbele'),tEt=T('esas'),tPg=T('preguntas'),tMa=T('mañana'),tU1=T('1%'),tSi=T('sígueme'),tU2=T('1%',tSi);
+const CUT=[tUn-.16,tCo-.16,tRe-.2,tMa-.16];const SC=[[0,CUT[0]],[CUT[0],CUT[1]],[CUT[1],CUT[2]],[CUT[2],CUT[3]],[CUT[3],END+2]];
+const scene=(t,i,fn)=>t<SC[i][0]||t>=SC[i][1]?'':fn();
+const VL=route('M205,430 V1330'),LOOP=oct(330,1050,200,36),OUT=route(`M330,1250 H${330-84+36} Q246,1250 ${246-25},1225 L${155},1159 Q130,1134 130,1098 V1002 Q130,966 155,941 L221,875 Q246,850 282,850 H378 Q414,850 439,875 L700,1136 Q760,1190 760,1090 V610`);
+const ic={ok:`<path d="M-24,2 L-7,20 L26,-18" fill="none" stroke="${DK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`,no:`<path d="M-19,-19 L19,19 M19,-19 L-19,19" stroke="${DK}" stroke-width="13" stroke-linecap="round"/>`,ch:`<path d="M-24,20 V4 Q-24,-12 -8,-12 H20 M6,-28 L22,-12 L6,4" fill="none" stroke="${DK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`};
+const bell=(c)=>`<path d="M-34,22 Q-26,10 -26,-8 Q-26,-40 0,-42 Q26,-40 26,-8 Q26,10 34,22Z" fill="${c}"/><circle cy="32" r="10" fill="${c}"/><circle cy="-46" r="7" fill="${c}"/>`;
+function draw(t){let s=`<defs><radialGradient id="am"><stop offset="0" stop-color="${AM}" stop-opacity=".75"/><stop offset="1" stop-color="${AM}" stop-opacity="0"/></radialGradient><radialGradient id="gl"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".42"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient><linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1c63"/><stop offset="1" stop-color="#171038"/></linearGradient></defs>`;
+ // 0 · la semana que da vueltas
+ s+=scene(t,0,()=>{const lap=1.02,q=t/lap+.18,n=Math.floor(q)+1,f=q%1,hit=Math.exp(-f*7),sp=RING.L*q;
+  let o=title('¿OTRA VEZ LA',1,335,96)+title('MISMA SEMANA?',1,440,96,PL);
+  o+=`<circle cx="540" cy="900" r="560" fill="url(#gl)"/>`+line(RING.d,'#05020f',52,.5)+line(RING.d,PU,30);
+  RS.forEach((a,i)=>{const[x,y]=RING.at(a),dx=(540-x)/350,dy=(900-y)/350,near=Math.exp(-Math.pow(Math.min(Math.abs(f*7-i),7-Math.abs(f*7-i)),2)*2.2);o+=stn(x,y,32,0,1+near*.18)+tx(DAY[i],x+dx*88,y+dy*88+19,56,near>.35?W:PL)});
+  o+=train(RING,sp,{loop:1});
+  const rp=eb(p(t,tRep-.08,tRep+.2));
+  o+=g(540,900,tx('VUELTA',0,-62,46,PL,{ls:6,w:700})+tx(n,0,92,190,W),{k:1+.1*hit});
+  if(rp>0)o+=g(540,1066,`<rect x="-150" y="-40" width="300" height="78" rx="39" fill="${PU}"/>`+tx('se repite',0,15,46,'#fff'),{k:rp});return o});
+ // 1 · 1,008 puntos = una semana, de 10 en 10 minutos
+ s+=scene(t,1,()=>{const f=p(t,tDi-.1,tMi+.35),N=Math.floor(eio(f)*1008),dm=eo(p(t,tDo-.1,tDo+.3)),on=eb(p(t,tD2-.1,tD2+.25));
+  let o='';const a=1-p(t,tDo-.2,tDo-.05);
+  if(a>0)o+=g(540,370,tx((N*10).toLocaleString('en-US'),0,0,170,W,{ls:-4}),{al:a,k:1+.06*Math.exp(-p(t,tMi+.35,tMi+1)*9)*(f>=1?1:0)})+g(540,450,tx('minutos tiene tu semana',0,0,52,PL,{w:700}),{al:a});
+  o+=title('EL DOMINGO,',eo(p(t,tDo-.05,tDo+.2)),345,96)+title('APARTA 10',eo(p(t,tAp-.05,tAp+.2)),448,96,AM);
+  const bw=134,x0=540-bw*3.5,y0=540;
+  for(let d=0;d<7;d++){const dd=d==6?1:1-dm*.78,bx=x0+d*bw;
+   if(d==6)o+=`<rect x="${bx+2}" y="${y0-24}" width="${bw-4}" height="818" rx="26" fill="${PU}" opacity="${dm*.35}" stroke="${PL}" stroke-width="4"/>`;
+   let h='';for(let i=0;i<144;i++){const id=d*144+i;h+=`<circle cx="${bx+bw/2+((i%6)-2.5)*18}" cy="${y0+8+Math.floor(i/6)*29.5}" r="${id<N?7:4}" fill="${id<N?(d==6?W:PL):'#4a3a86'}"/>`}
+   o+=`<g opacity="${dd}">${h}${tx(DAY[d],bx+bw/2,y0+770,54,d==6?W:PL)}</g>`}
+  if(on>0){const X=x0+6*bw+bw/2+.5*18,Y=y0+8+19*29.5;o+=g(X,Y,`<circle r="120" fill="url(#am)"/><circle r="${17+2*Math.sin(t*9)}" fill="${AM}"/>`,{k:on})+`<path d="M${X-24},${Y} H${lerp(X-24,680,on)}" stroke="${AM}" stroke-width="7" stroke-linecap="round"/>`+g(500,Y,`<rect x="-190" y="-76" width="380" height="152" rx="34" fill="${AM}"/>`+tx('10 MIN',0,30,88,DK),{k:on})}
+  return o});
+ // 2 · tres estaciones, tres preguntas
+ s+=scene(t,2,()=>{const Y=[600,860,1120],st=[tQ1,tQ2,tQ3],tt=[['¿Qué salió','bien?'],['¿Qué salió','mal?'],['¿Qué voy a','cambiar?']],ik=['ok','no','ch'];
+  let o=title('TRES PREGUNTAS',eo(p(t,tTr-.35,tTr)),370,100);
+  o+=`<circle cx="540" cy="860" r="560" fill="url(#gl)"/>`+line('M205,430 V1330','#05020f',52,.5)+line('M205,430 V1330','#4a3399',30);
+  let pos=[430,Y[0],Y[1],Y[2]],y=430;st.forEach((a,i)=>{y=lerp(y,pos[i+1],eio(p(t,a-.42,a+.05)))});
+  if(y>432)o+=line(`M205,430 V${y}`,PU,30);
+  Y.forEach((yy,i)=>{const k=eb(p(t,st[i]-.08,st[i]+.28)),lit=t>st[i];o+=stn(205,yy,36,0,1);
+   o+=g(640,yy,`<rect x="-330" y="-98" width="660" height="196" rx="30" fill="#1b1242" stroke="${MID}" stroke-width="4"/>`,{al:.75*(1-cl(k))});
+   if(k>0)o+=g(640,yy,`<path d="M-392,0 L-326,-26 V26Z" fill="${W}"/><rect x="-330" y="-98" width="660" height="196" rx="30" fill="${W}"/><circle cx="-232" r="60" fill="${[PL,AM,PU][i]}"/>`+g(-232,0,i==2?ic[ik[i]].replaceAll(DK,'#fff'):ic[ik[i]])+tx(tt[i][0],-142,-12,64,DK,{a:'start',w:700,ls:-1})+tx(tt[i][1],-142,66,80,DK,{a:'start',ls:-1}),{k:.7+.3*k,al:cl(k*2)})});
+  o+=train(VL,cl(y-430+34,0,900),{n:3,len:78});return o});
+ // 3 · reto: la alarma del domingo
+ s+=scene(t,3,()=>{const k=eb(p(t,tRe-.1,tRe+.25)),up=eo(p(t,tRe,tPo+.1)),tg=eio(p(t,tAl-.05,tAl+.2)),rg=t>tAl?Math.sin((t-tAl)*38)*Math.exp(-(t-tAl)*2.6)*22:0,dq=eb(p(t,tD3-.08,tD3+.2));
+  let o=`<circle cx="540" cy="900" r="600" fill="url(#gl)"/>`+g(540,355,`<rect x="-300" y="-72" width="600" height="116" rx="58" fill="${PU}"/>`+tx('RETO DE HOY',0,14,76,'#fff'),{k});
+  let i=`<rect x="-330" y="0" width="660" height="960" rx="84" fill="#05020f" stroke="${PL}" stroke-width="7"/><rect x="-306" y="24" width="612" height="912" rx="62" fill="url(#ph)"/><rect x="-80" y="44" width="160" height="34" rx="17" fill="#05020f"/>`;
+  i+=g(0,190,bell(tg>.5?AM:'#6f5fb0'),{r:rg,k:1.45})+(tg>.5?[0,1].map(j=>{const q=p(t,tAl+.1+j*.18,tAl+.9+j*.18);return q>0&&q<1?`<circle cy="186" r="${70+q*110}" fill="none" stroke="${AM}" stroke-width="${6*(1-q)}" opacity="${1-q}"/>`:''}).join(''):'');
+  i+=`<rect x="-272" y="300" width="544" height="196" rx="38" fill="#fff" opacity=".1"/>`+tx('7:00',-238,396,96,W,{a:'start',ls:-2})+tx('pm',-20,396,46,PL,{a:'start',w:700});
+  i+=`<rect x="122" y="334" width="120" height="66" rx="33" fill="${tg>.5?PU:'#4a3a86'}"/><circle cx="${lerp(155,209,tg)}" cy="367" r="26" fill="#fff"/>`;
+  DAY.forEach((d,j)=>{const x=-222+j*74,sel=j==6;if(sel)i+=g(x,447,`<circle r="28" fill="${AM}"/>`,{k:dq});i+=tx(d,x,460,36,sel&&dq>.5?DK:'#9a8bd0')});
+  const Q=['¿Qué salió bien?','¿Qué salió mal?','¿Qué voy a cambiar?'],ty=[tEs,tEt+.1,tPg-.15];
+  i+=tx('Revisar mi semana',-262,582,50,W,{a:'start',al:eo(p(t,tEs-.15,tEs+.1))});
+  Q.forEach((q,j)=>{const n=Math.round(p(t,ty[j],ty[j]+.5)*q.length);i+=`<rect x="-272" y="${612+j*100}" width="544" height="84" rx="24" fill="#fff" opacity="${n?.12:.05}"/>`;if(n)i+=`<circle cx="-234" cy="${654+j*100}" r="12" fill="${[PL,AM,PU][j]}"/>`+tx(q.slice(0,n),-202,669+j*100,46,W,{a:'start',w:700})});
+  return o+g(540,lerp(1500,432,up),i,{k:.965})});
+ // 4 · el tren sale de la vuelta y sube
+ s+=scene(t,4,()=>{const f=eio(p(t,tSi-.15,tSi+.35)),go=eio(p(t,CUT[3]-.1,tU1+.05)),u=eb(p(t,tU1-.06,tU1+.28));let o=title('MAÑANA, OTRO',eo(p(t,tMa-.1,tMa+.15)),355,100);
+  if(f<1){let m=line(LOOP,'#05020f',48,.5)+line(LOOP,'#4a3399',26)+line(sub(OUT,OUT.L*.46,OUT.L),'#05020f',52,.5)+line(sub(OUT,OUT.L*.46,OUT.L),PU,30);
+   for(let i=0;i<7;i++){const a=i/7*Math.PI*2-1.2,R0=route.lp||(route.lp=route(LOOP)),[x,y]=R0.at(R0.L*i/7);m+=stn(x,y,17)}
+   m+=tx('misma semana',330,1062,40,PL,{w:700});
+   [[600,1036]].forEach(([x,y])=>m+=stn(x,y,24));
+   m+=train(OUT,lerp(OUT.L*.2,OUT.L-120,go),{n:3,len:80,w:48});o+=g(0,0,m,{al:1-f})}
+  for(let i=0;i<3;i++){const q=p(t,tU1+i*.16,tU1+1.1+i*.16);if(q>0&&q<1)o+=`<circle cx="${lerp(760,540,f)}" cy="610" r="${150+q*300}" fill="none" stroke="${AM}" stroke-width="${7*(1-q)}" opacity="${1-q}"/>`}
+  o+=g(lerp(760,540,f),lerp(610,650,f),`<circle r="330" fill="url(#gl)"/><circle r="150" fill="${DK}" stroke="${W}" stroke-width="26"/>`+tx('1%',0,46,132,W,{ls:-4}),{k:lerp(lerp(.45,1,u),1.12,f)});
+  if(f>0)o+=g(540,1010+(1-f)*300,`<circle r="94" fill="${W}"/><clipPath id="lc"><circle r="87"/></clipPath><image href="logo.png" x="-87" y="-87" width="174" height="174" clip-path="url(#lc)"/>`+tx('@supernova.digitall',0,182,62,W)+tx('un 1% cada día',0,262,56,PL,{w:700,al:eo(p(t,tU2-.3,tU2+.1))}),{al:f});return o});
+ // cortina: un vagón que pasa
+ CUT.forEach(c=>{const q=p(t,c-.25,c+.27);if(q>0&&q<1){const x=lerp(-2150,1130,q);let v=`<rect x="0" y="-20" width="2100" height="1960" rx="150" fill="#6d42e0"/><rect x="0" y="1240" width="2100" height="70" fill="${PL}"/><rect x="0" y="1330" width="2100" height="18" fill="${W}" opacity=".7"/>`;
+  for(let i=0;i<4;i++)v+=`<rect x="${110+i*490}" y="420" width="410" height="640" rx="56" fill="#1a1140"/><path d="M${170+i*490},1000 L${330+i*490},480 H${420+i*490} L${260+i*490},1000Z" fill="#fff" opacity=".08"/>`;s+=g(x,0,v)}});
+ return s}
+function back(t){let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0826"/><stop offset=".6" stop-color="#1a1142"/><stop offset="1" stop-color="#241556"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#sk)"/>`;const o=Math.sin(t*.25)*26;
+ const L=['M-60,300 H240 L520,580 V1000 L820,1300 V1980','M1140,240 H900 L620,520 H300 L-60,880','M-60,1500 H300 L560,1240 H860 L1140,960','M160,-40 V420 L420,680 V1980','M960,-40 V700 L640,1020 V1500 L300,1840 H-60'];
+ s+=`<g transform="translate(${o},${-o*.6})">`;L.forEach((d,i)=>s+=line(d,i%2?'#3d2b86':'#33246c',13,.42));[[240,300],[520,800],[820,1500],[620,520],[300,1500],[860,1240],[160,200],[420,900],[960,400],[640,1250],[420,1700]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="13" fill="#0d0826" stroke="#54419f" stroke-width="6" opacity=".7"/>`);return s+'</g>'}
+window.setT=t=>{document.getElementById('bg').innerHTML=back(t);document.getElementById('sv').innerHTML=draw(t);caption(t);document.getElementById('grain').style.backgroundImage='url(grain'+(Math.floor(t*12)%4)+'.png)'};
+Promise.all(['900 60px O','700 60px O'].map(f=>document.fonts.load(f))).then(()=>setT(0));
+</script></body></html>
